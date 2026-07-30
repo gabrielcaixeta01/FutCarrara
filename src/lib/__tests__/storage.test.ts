@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
-  clearLastResult,
   loadLastResult,
   loadSelection,
   saveLastResult,
@@ -64,10 +63,11 @@ describe('storage (com sessionStorage)', () => {
     expect(loadLastResult()).toEqual(withStarters);
   });
 
-  it('clearLastResult apaga o resultado', () => {
+  it('um sorteio novo substitui o anterior', () => {
     saveLastResult(RESULT);
-    clearLastResult();
-    expect(loadLastResult()).toBeNull();
+    const novo: DrawResult = { ...RESULT, seed: 999 };
+    saveLastResult(novo);
+    expect(loadLastResult()?.seed).toBe(999);
   });
 
   it('JSON corrompido não derruba: retorna null', () => {
@@ -110,11 +110,10 @@ describe('storage (com sessionStorage)', () => {
 });
 
 describe('storage (sem window — SSR)', () => {
-  it('load retorna null e save/clear não lançam', () => {
+  it('load retorna null e save não lança', () => {
     expect(loadLastResult()).toBeNull();
     expect(loadSelection()).toBeNull();
     expect(() => saveLastResult(RESULT)).not.toThrow();
     expect(() => saveSelection({ selectedIds: [], guests: [] })).not.toThrow();
-    expect(() => clearLastResult()).not.toThrow();
   });
 });

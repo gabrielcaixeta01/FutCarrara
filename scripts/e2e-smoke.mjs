@@ -2,7 +2,8 @@
  * Smoke test do fluxo principal, contra o build estático em ./out:
  *
  *   seleciona 10 → recarrega (seleção sobrevive) → sorteia 2×5 →
- *   resultado com seed → destaques renderizam.
+ *   resultado com as seleções → passar por /sorteio não apaga os times →
+ *   destaques renderizam.
  *
  * Uso:  npm run build && npm run test:e2e
  * Requer o Chromium do Playwright (uma vez): npx playwright install chromium
@@ -88,17 +89,41 @@ try {
   await page.waitForTimeout(SPLASH_MS);
 
   console.log('resultado');
-  const teamCard = (n) =>
-    page.locator('section', { has: page.locator(`h2:text-is("Time ${n}")`) });
-  check((await teamCard(1).count()) === 1, 'Time 1 renderiza');
-  check((await teamCard(2).count()) === 1, 'Time 2 renderiza');
+  // Os times são identificados por seleção da Copa (lib/teams.ts), não por
+  // "Time 1"/"Time 2": o card é um <section> com a bandeira e o nome num <h2>.
+  const teamCards = page.locator('section:has(h2)');
+  check((await teamCards.count()) === 2, '2 times renderizam');
+
+  const nomes = await teamCards.locator('h2').allInnerTexts();
+  check(nomes.length === 2 && nomes[0] !== nomes[1], 'seleções distintas por time');
+  check(
+    nomes.every((n) => n.trim().length > 0),
+    `seleções nomeadas (${nomes.join(' × ')})`,
+  );
   check(
     (await page.locator('section li').count()) === 10,
     '10 jogadores nos times',
   );
   check(
-    (await page.getByText(/Sorteio #/).count()) === 1,
-    'seed do sorteio visível',
+    (await page.locator('button', { hasText: /Mandar pro grupo|Copiar pra WhatsApp/ }).count()) === 1,
+    'botão de compartilhar presente',
+  );
+
+  // --- Passar por /sorteio não pode apagar os times --------------------------
+  // Regressão: a nav de baixo tem "Sorteio" e "Times" lado a lado, e o app
+  // limpava o resultado ao montar /sorteio — quem fosse conferir a seleção
+  // perdia os times que já tinham ido pro grupo.
+  console.log('resultado sobrevive à navegação');
+  const antes = await page.locator('section li').allInnerTexts();
+  await page.locator('nav a[href="/sorteio"]').click();
+  await page.waitForURL('**/sorteio', { timeout: 5000 });
+  await page.locator('nav a[href="/resultado"]').click();
+  await page.waitForURL('**/resultado', { timeout: 5000 });
+  const depois = await page.locator('section li').allInnerTexts();
+  check(depois.length === 10, 'times continuam lá depois de passar no sorteio');
+  check(
+    JSON.stringify(antes) === JSON.stringify(depois),
+    'e são exatamente os mesmos times',
   );
 
   // --- Destaques -------------------------------------------------------------

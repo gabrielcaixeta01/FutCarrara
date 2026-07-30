@@ -12,6 +12,12 @@ import type { Player, Team, DrawResult, Format } from '@/types';
 const PER_TEAM: readonly number[] = [5, 6, 7];
 const NUM_TEAMS: readonly number[] = [2, 3, 4];
 
+// Orçamento da busca. Medido no elenco real: passar de 4 reinícios ou de 1000
+// iterações não muda mais nada em nenhum formato. ~3ms por sorteio num laptop;
+// mesmo uma ordem de grandeza mais lento no celular, é um clique só.
+const RESTARTS = 4;
+const ITERATIONS = 1000;
+
 /** PRNG determinístico. Mesma seed → mesma sequência. */
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -41,15 +47,6 @@ function sum(players: readonly Player[]): number {
   return s;
 }
 
-/** Desvio-padrão populacional dos skills de um time. */
-function stdDev(players: readonly Player[]): number {
-  if (players.length === 0) return 0;
-  const mean = sum(players) / players.length;
-  let acc = 0;
-  for (const p of players) acc += (p.skill - mean) ** 2;
-  return Math.sqrt(acc / players.length);
-}
-
 function spreadOf(groups: readonly Player[][]): number {
   let min = Infinity;
   let max = -Infinity;
@@ -61,20 +58,107 @@ function spreadOf(groups: readonly Player[][]): number {
   return max - min;
 }
 
-/** Custo: spread domina; desvio interno médio é só desempate. */
+/**
+ * Quanto os times diferem em FORMATO: compara o melhor de cada time com o
+ * melhor dos outros, o segundo com o segundo, e assim por diante. Zero = todos
+ * os times têm exatamente o mesmo perfil de habilidade.
+ *
+ * É isto que impede "seis medianos" de empatar com "dois monstros + duas
+ * pernas de pau": as duas divisões têm a mesma soma, mas formatos opostos — e
+ * na quadra a segunda não é equilibrada, porque os monstros tocam mais na bola.
+ */
+function shapeSpread(groups: readonly Player[][]): number {
+  const profiles = groups.map((g) =>
+    g.map((p) => p.skill).sort((a, b) => b - a),
+  );
+  let acc = 0;
+  for (let rank = 0; rank < profiles[0]!.length; rank++) {
+    let min = Infinity;
+    let max = -Infinity;
+    for (const prof of profiles) {
+      const v = prof[rank]!;
+      if (v < min) min = v;
+      if (v > max) max = v;
+    }
+    acc += max - min;
+  }
+  return acc;
+}
+
+/**
+ * Custo: a soma manda, o formato desempata.
+ *
+ * O spread anda de 0.5 em 0.5, então cada passo vale 50 aqui. `shapeSpread` é
+ * no máximo `perTeam * 5` (35 no maior formato), sempre abaixo de 50: nunca
+ * compensa piorar a soma pra melhorar o formato. A ordem é estrita.
+ */
 function cost(groups: readonly Player[][]): number {
-  let stdAcc = 0;
-  for (const g of groups) stdAcc += stdDev(g);
-  return spreadOf(groups) * 100 + stdAcc / groups.length;
+  return spreadOf(groups) * 100 + shapeSpread(groups);
+}
+
+/** Distribui em serpentina (1-2-3-3-2-1). Já chega perto do ótimo. */
+function snakeDraft(ordered: readonly Player[], numTeams: number): Player[][] {
+  const groups: Player[][] = Array.from({ length: numTeams }, () => []);
+  for (let i = 0; i < ordered.length; i++) {
+    const round = Math.floor(i / numTeams);
+    const pos = i % numTeams;
+    const team = round % 2 === 0 ? pos : numTeams - 1 - pos;
+    groups[team]!.push(ordered[i]!);
+  }
+  return groups;
+}
+
+/**
+ * Busca local: troca dois jogadores entre times e mantém a troca quando o custo
+ * NÃO PIORA. Muta `groups` e devolve o custo final.
+ *
+ * Aceitar o empate é o que faz a diferença: o custo é cheio de platôs (muitas
+ * divisões têm exatamente a mesma soma) e um subir-morro estrito fica preso no
+ * primeiro deles. Medido no elenco real, em 4×5: com desempate estrito o pior
+ * spread era 2.0; aceitar empate levou a 1.0; os reinícios fecharam em 0.5.
+ */
+function improve(
+  groups: Player[][],
+  numTeams: number,
+  perTeam: number,
+  rng: () => number,
+): number {
+  let current = cost(groups);
+  for (let k = 0; k < ITERATIONS; k++) {
+    const ta = Math.floor(rng() * numTeams);
+    let tb = Math.floor(rng() * numTeams);
+    if (ta === tb) tb = (tb + 1) % numTeams;
+
+    const i = Math.floor(rng() * perTeam);
+    const j = Math.floor(rng() * perTeam);
+
+    const ga = groups[ta]!;
+    const gb = groups[tb]!;
+    const tmp = ga[i]!;
+    ga[i] = gb[j]!;
+    gb[j] = tmp;
+
+    const next = cost(groups);
+    if (next <= current) {
+      current = next;
+    } else {
+      // reverte
+      const back = ga[i]!;
+      ga[i] = gb[j]!;
+      gb[j] = back;
+    }
+  }
+  return current;
 }
 
 /**
  * Sorteia times equilibrados.
  * Lança se `pool.length !== numTeams * perTeam`.
  *
+ * Repete 4 vezes, ficando com a melhor tentativa:
  * 1. snake draft sobre o pool embaralhado
- * 2. local search (~2000 swaps), aceita se reduzir o custo
- * 3. custo = spread * 100 + média do desvio-padrão interno
+ * 2. busca local (1000 trocas), mantendo o que não piora
+ * 3. custo = spread * 100 + diferença de formato entre os times
  */
 export function drawTeams(
   pool: readonly Player[],
@@ -92,43 +176,20 @@ export function drawTeams(
   const s = seed ?? 0;
   const rng = mulberry32(s);
 
-  // Embaralha primeiro (desempate aleatório), depois ordena por skill desc.
-  // Sort estável → mantém a ordem embaralhada entre skills iguais.
-  const ordered = shuffle(pool, rng).sort((a, b) => b.skill - a.skill);
-
-  // Snake draft.
-  const groups: Player[][] = Array.from({ length: numTeams }, () => []);
-  for (let i = 0; i < ordered.length; i++) {
-    const round = Math.floor(i / numTeams);
-    const pos = i % numTeams;
-    const team = round % 2 === 0 ? pos : numTeams - 1 - pos;
-    groups[team]!.push(ordered[i]!);
-  }
-
-  // Local search: troca dois jogadores entre times, aceita se reduz custo.
-  let current = cost(groups);
-  for (let k = 0; k < 2000; k++) {
-    const ta = Math.floor(rng() * numTeams);
-    let tb = Math.floor(rng() * numTeams);
-    if (ta === tb) tb = (tb + 1) % numTeams;
-
-    const i = Math.floor(rng() * perTeam);
-    const j = Math.floor(rng() * perTeam);
-
-    const ga = groups[ta]!;
-    const gb = groups[tb]!;
-    const tmp = ga[i]!;
-    ga[i] = gb[j]!;
-    gb[j] = tmp;
-
-    const next = cost(groups);
-    if (next < current) {
-      current = next;
-    } else {
-      // reverte
-      const back = ga[i]!;
-      ga[i] = gb[j]!;
-      gb[j] = back;
+  // Vários pontos de partida: cada embaralhamento gera uma serpentina diferente
+  // e a busca local pára num mínimo diferente. Fica o melhor. Continua
+  // determinístico — todos os reinícios saem do mesmo rng, na mesma ordem.
+  let groups: Player[][] = [];
+  let best = Infinity;
+  for (let r = 0; r < RESTARTS; r++) {
+    // Embaralha primeiro (desempate aleatório), depois ordena por skill desc.
+    // Sort estável → mantém a ordem embaralhada entre skills iguais.
+    const ordered = shuffle(pool, rng).sort((a, b) => b.skill - a.skill);
+    const candidate = snakeDraft(ordered, numTeams);
+    const c = improve(candidate, numTeams, perTeam, rng);
+    if (c < best) {
+      best = c;
+      groups = candidate;
     }
   }
 

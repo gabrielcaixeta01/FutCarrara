@@ -6,12 +6,7 @@ import Link from 'next/link';
 import type { Format, Player, Skill } from '@/types';
 import { ROSTER } from '@/lib/roster';
 import { drawTeams, validFormats } from '@/lib/balance';
-import {
-  clearLastResult,
-  loadSelection,
-  saveLastResult,
-  saveSelection,
-} from '@/lib/storage';
+import { loadSelection, saveLastResult, saveSelection } from '@/lib/storage';
 import { normalizeText, uid } from '@/lib/utils';
 import { LEVELS_DESC, levelName, levelOf } from '@/lib/levels';
 import { PlayerTile } from '@/components/sorteio/PlayerTile';
@@ -30,7 +25,11 @@ export default function SorteioPage() {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    clearLastResult();
+    // Não apague o último resultado aqui. A nav de baixo tem "Sorteio" e
+    // "Times" lado a lado: passar por esta tela pra conferir a seleção não pode
+    // destruir os times que já foram pro grupo do WhatsApp. Quem substitui o
+    // resultado é o próprio sorteio, via saveLastResult() em runDraw().
+    //
     // Recupera a seleção da sessão: um reload acidental (troca de app no
     // celular) não apaga os toques. Morre quando o app fecha.
     const stored = loadSelection();

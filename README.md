@@ -55,9 +55,13 @@ Se algum desses virar necessidade real, aí sim se discute backend. Não antes.
 
 ## Algoritmo de balanceamento
 
+Quatro tentativas independentes; fica a melhor. Cada tentativa é:
+
 1. **Snake draft** — ordena por skill (desc) e distribui em serpentina (1-2-3-3-2-1). Já chega perto do ótimo.
-2. **Local search** — ~2000 iterações trocando dois jogadores de times diferentes; aceita a troca se reduzir o custo.
-3. **Função de custo** — prioriza minimizar `max(soma) - min(soma)` entre os times. Desempata pelo menor desvio-padrão *dentro* de cada time, o que evita o cenário "3 craques + 3 pernas de pau" empatando com "6 medianos".
+2. **Busca local** — 1000 iterações trocando dois jogadores de times diferentes; mantém a troca quando o custo **não piora**. Aceitar o empate é o que permite atravessar os platôs (várias divisões têm exatamente a mesma soma) em vez de travar no primeiro deles.
+3. **Função de custo** — minimiza `max(soma) - min(soma)` entre os times. Desempata pelo **formato**: compara o melhor de cada time com o melhor dos outros, o segundo com o segundo, e assim por diante. É isso que impede "seis medianos" de empatar com "dois monstros + duas pernas de pau" — mesma soma, times opostos na quadra, porque os monstros tocam mais na bola.
+
+O desempate por formato substituiu o desvio-padrão interno, que puxava para o lado errado: premiava o time homogêneo e, na média, deixava a dupla de craques se juntar. Medido no elenco real, em 4×5 e 200 sorteios, a diferença da dupla top caiu de 3.0 para 1.0 no pior caso — e o spread melhorou junto (pior caso de 1.0 para 0.5). Os limites estão travados em `balance.test.ts`.
 
 Roda em milissegundos no browser. É uma função pura em `src/lib/balance.ts` — sem I/O, sem estado, totalmente testável.
 

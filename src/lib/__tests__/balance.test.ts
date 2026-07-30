@@ -58,6 +58,83 @@ describe('drawTeams', () => {
   });
 });
 
+/**
+ * Soma igual não basta: "seis medianos" e "dois monstros + duas pernas de pau"
+ * empatam na soma e são times completamente diferentes na quadra. O custo
+ * desempata pelo FORMATO — o melhor de cada time contra o melhor dos outros, o
+ * segundo contra o segundo, e assim por diante.
+ *
+ * Os limites abaixo são calibrados contra a implementação anterior (que
+ * desempatava pelo desvio-padrão interno) no mesmo pool e nas mesmas seeds:
+ * ela chegava a 8.5 de diferença de formato e 3.0 na dupla top. São testes de
+ * regressão de verdade — afrouxar o desempate faz os dois falharem.
+ */
+describe('formato dos times (não concentra os craques)', () => {
+  // Distribuição parecida com a do elenco real.
+  const REALISTA = [
+    5, 5, 4.5, 4.5, 4.5, 4, 4, 4, 3.5, 3.5,
+    3.5, 3, 3, 3, 2.5, 2.5, 2, 1.5, 1, 1,
+  ];
+  const SEEDS = 100;
+
+  /** Perfis lado a lado: soma das diferenças posição a posição. 0 = idênticos. */
+  const shapeSpread = (teams: { players: Player[] }[]): number => {
+    const profiles = teams.map((t) =>
+      t.players.map((p) => p.skill).sort((a, b) => b - a),
+    );
+    let acc = 0;
+    for (let rank = 0; rank < profiles[0]!.length; rank++) {
+      const col = profiles.map((p) => p[rank]!);
+      acc += Math.max(...col) - Math.min(...col);
+    }
+    return acc;
+  };
+
+  /** Diferença entre a soma dos 2 melhores do time mais forte e do mais fraco. */
+  const topPairSpread = (teams: { players: Player[] }[]): number => {
+    const tops = teams.map((t) => {
+      const [a, b] = t.players.map((p) => p.skill).sort((x, y) => y - x);
+      return a! + b!;
+    });
+    return Math.max(...tops) - Math.min(...tops);
+  };
+
+  it.each([
+    [4, 5],
+    [3, 6],
+    [2, 6],
+  ])('mantém os perfis parecidos em %ix%i', (numTeams, perTeam) => {
+    const pool = mk(REALISTA.slice(0, numTeams * perTeam));
+    let worst = 0;
+    for (let seed = 0; seed < SEEDS; seed++) {
+      const { teams } = drawTeams(pool, numTeams, perTeam, seed);
+      worst = Math.max(worst, shapeSpread(teams));
+    }
+    // Implementação anterior: 8.5 em 4×5.
+    expect(worst).toBeLessThanOrEqual(5);
+  });
+
+  it('não deixa a dupla de craques cair toda no mesmo time', () => {
+    const pool = mk(REALISTA);
+    let worst = 0;
+    for (let seed = 0; seed < SEEDS; seed++) {
+      const { teams } = drawTeams(pool, 4, 5, seed);
+      worst = Math.max(worst, topPairSpread(teams));
+    }
+    // Implementação anterior: 3.0.
+    expect(worst).toBeLessThanOrEqual(1.5);
+  });
+
+  it('e nada disso custa spread: continua fechando fino', () => {
+    const pool = mk(REALISTA);
+    let worst = 0;
+    for (let seed = 0; seed < SEEDS; seed++) {
+      worst = Math.max(worst, drawTeams(pool, 4, 5, seed).spread);
+    }
+    expect(worst).toBeLessThanOrEqual(0.5);
+  });
+});
+
 describe('rerollStarters', () => {
   // 18 confirmados → 3×6, então há starters.
   const pool3 = mk([5, 5, 5, 4, 4, 4, 3, 3, 3, 3, 2, 2, 2, 2, 1, 1, 1, 0]);

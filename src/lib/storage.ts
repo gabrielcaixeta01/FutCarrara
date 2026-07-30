@@ -114,16 +114,6 @@ export function loadLastResult(): DrawResult | null {
   }
 }
 
-export function clearLastResult(): void {
-  const store = ss();
-  if (!store) return;
-  try {
-    store.removeItem(RESULT_KEY);
-  } catch {
-    // best-effort.
-  }
-}
-
 // --- Seleção em andamento (transitória) --------------------------------------
 // Ids do elenco marcados + visitantes da tela de sorteio. Um reload no meio da
 // seleção (troca de app no celular recarrega a página) não apaga 20 toques.
