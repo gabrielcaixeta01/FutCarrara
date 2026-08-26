@@ -100,11 +100,9 @@ export default function SorteioPage() {
     [activePlayers],
   );
 
-  // Só formatos que fecham exato — o admin seleciona o número certo.
-  const formats = useMemo(
-    () => validFormats(count).filter((f) => f.leftover === 0),
-    [count],
-  );
+  // Todos os arranjos que dividem o total sem deixar ninguém de fora. Times
+  // podem ficar desiguais em um jogador (17 → 6-6-5); quem escolhe é o admin.
+  const formats = useMemo(() => validFormats(count), [count]);
 
   function toggle(id: string) {
     setSelectedIds((prev) =>
@@ -146,9 +144,9 @@ export default function SorteioPage() {
   }
 
   function runDraw(format: Format) {
-    // count === total garantido: só formatos leftover === 0 aparecem.
+    // count === soma(sizes) garantido: validFormats só devolve arranjo exato.
     const seed = Date.now();
-    const result = drawTeams(pool, format.numTeams, format.perTeam, seed);
+    const result = drawTeams(pool, format.sizes, seed);
     saveLastResult(result);
     router.push('/resultado');
   }

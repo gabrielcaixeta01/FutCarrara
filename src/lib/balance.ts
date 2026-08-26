@@ -9,7 +9,8 @@ import type { Player, Team, DrawResult, Format } from '@/types';
 // Fonte única dos formatos. Inline porque este arquivo não importa valor de
 // lugar nenhum (ver CLAUDE.md → "balance.ts não importa nada"): a UI deriva a
 // lista chamando validFormats(), em vez de manter a própria cópia.
-const PER_TEAM: readonly number[] = [5, 6, 7];
+const MIN_PER_TEAM = 5;
+const MAX_PER_TEAM = 7;
 const NUM_TEAMS: readonly number[] = [2, 3, 4];
 
 // Orçamento da busca. Medido no elenco real: passar de 4 reinícios ou de 1000
@@ -59,6 +60,24 @@ function spreadOf(groups: readonly Player[][]): number {
 }
 
 /**
+ * Spread das MÉDIAS. É o número honesto quando os times têm tamanhos
+ * diferentes: num 6-6-5, o time de 5 sempre soma menos sem estar mais fraco.
+ *
+ * Com todos do mesmo tamanho é a soma dividida por uma constante — ou seja,
+ * ordena os candidatos exatamente como `spreadOf` ordenava.
+ */
+function avgSpreadOf(groups: readonly Player[][]): number {
+  let min = Infinity;
+  let max = -Infinity;
+  for (const g of groups) {
+    const a = sum(g) / g.length;
+    if (a < min) min = a;
+    if (a > max) max = a;
+  }
+  return max - min;
+}
+
+/**
  * Quanto os times diferem em FORMATO: compara o melhor de cada time com o
  * melhor dos outros, o segundo com o segundo, e assim por diante. Zero = todos
  * os times têm exatamente o mesmo perfil de habilidade.
@@ -71,8 +90,11 @@ function shapeSpread(groups: readonly Player[][]): number {
   const profiles = groups.map((g) =>
     g.map((p) => p.skill).sort((a, b) => b - a),
   );
+  // Só até o tamanho do menor time: num 6-6-5 o 6º melhor não tem com quem ser
+  // comparado, e cobrá-lo do time menor seria puni-lo por ter um jogador a menos.
+  const ranks = Math.min(...profiles.map((p) => p.length));
   let acc = 0;
-  for (let rank = 0; rank < profiles[0]!.length; rank++) {
+  for (let rank = 0; rank < ranks; rank++) {
     let min = Infinity;
     let max = -Infinity;
     for (const prof of profiles) {
@@ -86,24 +108,37 @@ function shapeSpread(groups: readonly Player[][]): number {
 }
 
 /**
- * Custo: a soma manda, o formato desempata.
+ * Custo: a média manda, o formato desempata.
  *
- * O spread anda de 0.5 em 0.5, então cada passo vale 50 aqui. `shapeSpread` é
- * no máximo `perTeam * 5` (35 no maior formato), sempre abaixo de 50: nunca
- * compensa piorar a soma pra melhorar o formato. A ordem é estrita.
+ * O peso 10000 mantém a ordem estrita. Com tamanhos diferentes o menor passo de
+ * média possível é 1/(2 * maior time) ≈ 0.071 → 71 aqui, ainda acima do teto de
+ * `shapeSpread` (menor time × 5 = 35): nunca compensa piorar a média pra
+ * melhorar o formato.
  */
 function cost(groups: readonly Player[][]): number {
-  return spreadOf(groups) * 100 + shapeSpread(groups);
+  return avgSpreadOf(groups) * 10000 + shapeSpread(groups);
 }
 
-/** Distribui em serpentina (1-2-3-3-2-1). Já chega perto do ótimo. */
-function snakeDraft(ordered: readonly Player[], numTeams: number): Player[][] {
+/**
+ * Distribui em serpentina (1-2-3-3-2-1). Já chega perto do ótimo.
+ *
+ * Respeita `sizes`: time que encheu é pulado, então um 6-6-5 termina com o
+ * time menor sem o último (e mais fraco) da fila — a busca local corrige daí.
+ */
+function snakeDraft(
+  ordered: readonly Player[],
+  sizes: readonly number[],
+): Player[][] {
+  const numTeams = sizes.length;
   const groups: Player[][] = Array.from({ length: numTeams }, () => []);
-  for (let i = 0; i < ordered.length; i++) {
-    const round = Math.floor(i / numTeams);
-    const pos = i % numTeams;
-    const team = round % 2 === 0 ? pos : numTeams - 1 - pos;
-    groups[team]!.push(ordered[i]!);
+  let i = 0;
+  for (let round = 0; i < ordered.length; round++) {
+    for (let pos = 0; pos < numTeams && i < ordered.length; pos++) {
+      const team = round % 2 === 0 ? pos : numTeams - 1 - pos;
+      if (groups[team]!.length >= sizes[team]!) continue;
+      groups[team]!.push(ordered[i]!);
+      i++;
+    }
   }
   return groups;
 }
@@ -117,23 +152,22 @@ function snakeDraft(ordered: readonly Player[], numTeams: number): Player[][] {
  * primeiro deles. Medido no elenco real, em 4×5: com desempate estrito o pior
  * spread era 2.0; aceitar empate levou a 1.0; os reinícios fecharam em 0.5.
  */
-function improve(
-  groups: Player[][],
-  numTeams: number,
-  perTeam: number,
-  rng: () => number,
-): number {
+function improve(groups: Player[][], rng: () => number): number {
+  const numTeams = groups.length;
   let current = cost(groups);
   for (let k = 0; k < ITERATIONS; k++) {
     const ta = Math.floor(rng() * numTeams);
     let tb = Math.floor(rng() * numTeams);
     if (ta === tb) tb = (tb + 1) % numTeams;
 
-    const i = Math.floor(rng() * perTeam);
-    const j = Math.floor(rng() * perTeam);
-
     const ga = groups[ta]!;
     const gb = groups[tb]!;
+
+    // Índice dentro de CADA time: com tamanhos diferentes eles não coincidem.
+    // A troca é 1 por 1, então os tamanhos nunca mudam.
+    const i = Math.floor(rng() * ga.length);
+    const j = Math.floor(rng() * gb.length);
+
     const tmp = ga[i]!;
     ga[i] = gb[j]!;
     gb[j] = tmp;
@@ -152,24 +186,31 @@ function improve(
 }
 
 /**
- * Sorteia times equilibrados.
- * Lança se `pool.length !== numTeams * perTeam`.
+ * Sorteia times equilibrados nos tamanhos pedidos.
+ *
+ * `sizes` é um time por posição: `[5, 5, 5, 5]` são quatro times de cinco,
+ * `[6, 6, 5]` são dois de seis e um de cinco. Lança se a soma não bater com o
+ * pool ou se algum tamanho for inválido.
  *
  * Repete 4 vezes, ficando com a melhor tentativa:
- * 1. snake draft sobre o pool embaralhado
+ * 1. snake draft sobre o pool embaralhado, respeitando os tamanhos
  * 2. busca local (1000 trocas), mantendo o que não piora
- * 3. custo = spread * 100 + diferença de formato entre os times
+ * 3. custo = spread das médias * 10000 + diferença de formato entre os times
  */
 export function drawTeams(
   pool: readonly Player[],
-  numTeams: number,
-  perTeam: number,
+  sizes: readonly number[],
   seed?: number,
   starterSeed?: number,
 ): DrawResult {
-  if (pool.length !== numTeams * perTeam) {
+  const numTeams = sizes.length;
+  if (numTeams < 2 || sizes.some((n) => !Number.isInteger(n) || n < 1)) {
+    throw new Error(`Tamanhos inválidos: [${sizes.join(', ')}].`);
+  }
+  const need = sizes.reduce((a, b) => a + b, 0);
+  if (pool.length !== need) {
     throw new Error(
-      `Conta não fecha: ${pool.length} jogadores para ${numTeams}×${perTeam}.`,
+      `Conta não fecha: ${pool.length} jogadores para [${sizes.join('-')}].`,
     );
   }
 
@@ -185,8 +226,8 @@ export function drawTeams(
     // Embaralha primeiro (desempate aleatório), depois ordena por skill desc.
     // Sort estável → mantém a ordem embaralhada entre skills iguais.
     const ordered = shuffle(pool, rng).sort((a, b) => b.skill - a.skill);
-    const candidate = snakeDraft(ordered, numTeams);
-    const c = improve(candidate, numTeams, perTeam, rng);
+    const candidate = snakeDraft(ordered, sizes);
+    const c = improve(candidate, rng);
     if (c < best) {
       best = c;
       groups = candidate;
@@ -208,6 +249,7 @@ export function drawTeams(
     teams,
     seed: s,
     spread: spreadOf(groups),
+    avgSpread: Math.round(avgSpreadOf(groups) * 100) / 100,
   };
 
   if (numTeams >= 3) {
@@ -255,19 +297,43 @@ export function pickRotation(numTeams: number, seed: number): number[] {
 
 /**
  * Arranjos possíveis para N confirmados.
- * Ordenado por menor sobra, depois por mais times.
- * Ex.: validFormats(20) → [{4,5,0}, {3,6,2}, {2,7,6}, ...]
+ *
+ * Divide N o mais igual possível entre 2, 3 e 4 times e aceita o arranjo quando
+ * TODO time cabe na régua de tamanho (5 a 7). Times podem ficar desiguais em um
+ * jogador — 17 vira `6-6-5` — mas ninguém fica de fora: o app não modela sobra.
+ *
+ * Ordenado por mais times primeiro (20 → 4×5 antes de 3 times 7-7-6) e, dentro
+ * disso, pelos arranjos mais parelhos.
+ * Ex.: validFormats(17) → [{ numTeams: 3, sizes: [6, 6, 5] }]
  */
 export function validFormats(n: number): Format[] {
   const out: Format[] = [];
   for (const numTeams of NUM_TEAMS) {
-    for (const perTeam of PER_TEAM) {
-      const need = numTeams * perTeam;
-      if (need <= n) {
-        out.push({ numTeams, perTeam, leftover: n - need });
-      }
+    const base = Math.floor(n / numTeams);
+    const rest = n % numTeams;
+    // `rest` times ganham um a mais. Diferença máxima entre times: 1 jogador.
+    const sizes = Array.from({ length: numTeams }, (_, i) =>
+      i < rest ? base + 1 : base,
+    );
+    if (sizes.every((size) => size >= MIN_PER_TEAM && size <= MAX_PER_TEAM)) {
+      out.push({ numTeams, sizes });
     }
   }
-  out.sort((a, b) => a.leftover - b.leftover || b.numTeams - a.numTeams);
+  out.sort(
+    (a, b) => spreadOfSizes(a.sizes) - spreadOfSizes(b.sizes) || b.numTeams - a.numTeams,
+  );
   return out;
+}
+
+/** Diferença entre o maior e o menor time. 0 = todos iguais. */
+function spreadOfSizes(sizes: readonly number[]): number {
+  return Math.max(...sizes) - Math.min(...sizes);
+}
+
+/** Rótulo curto do formato: "4×5" quando todos iguais, "6-6-5" quando não. */
+export function formatLabel(format: Format): string {
+  const [first] = format.sizes;
+  return format.sizes.every((size) => size === first)
+    ? `${format.numTeams}×${first}`
+    : format.sizes.join('-');
 }

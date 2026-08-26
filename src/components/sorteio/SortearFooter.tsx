@@ -3,57 +3,53 @@
 import { useState } from 'react';
 import { Shuffle } from 'lucide-react';
 import type { Format } from '@/types';
-import { validFormats } from '@/lib/balance';
+import { formatLabel, validFormats } from '@/lib/balance';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
 /**
- * Totais que fecham em times iguais, derivados do próprio balance.ts — a fonte
- * única dos formatos. O `n` alto em validFormats é só pra enumerar todas as
- * combinações; o total real é numTeams×perTeam. Empate de total fica com o
- * arranjo de mais times (20 → 4×5, não “2×10”), como o sorteio prefere.
+ * Totais que fecham em algum arranjo, derivados do próprio balance.ts — a fonte
+ * única dos formatos. O `n` alto é só pra varrer o intervalo todo; o que importa
+ * é quais totais têm arranjo válido, pra sugerir o alvo mais próximo.
  */
 const EXACT: readonly { total: number; label: string }[] = (() => {
-  const byTotal = new Map<number, string>();
-  const all = [...validFormats(999)].sort((a, b) => b.numTeams - a.numTeams);
-  for (const f of all) {
-    const total = f.numTeams * f.perTeam;
-    if (!byTotal.has(total)) byTotal.set(total, `${f.numTeams}×${f.perTeam}`);
+  const out: { total: number; label: string }[] = [];
+  for (let total = 1; total <= 40; total++) {
+    const [best] = validFormats(total);
+    if (best) out.push({ total, label: formatLabel(best) });
   }
-  return [...byTotal.entries()]
-    .map(([total, label]) => ({ total, label }))
-    .sort((a, b) => a.total - b.total);
+  return out;
 })();
 
-/** Instrução acionável quando N não fecha: o que fazer pra chegar num total exato. */
+/** Instrução acionável quando N não fecha: o que fazer pra chegar num total válido. */
 function suggestion(n: number): string {
   const below = [...EXACT].reverse().find((e) => e.total < n);
   const above = EXACT.find((e) => e.total > n);
   const parts: string[] = [];
   if (below) parts.push(`tire ${n - below.total} (${below.label})`);
   if (above) parts.push(`chame +${above.total - n} (${above.label})`);
-  return `${n} não fecha em times iguais — ${parts.join(' ou ')}.`;
+  return `${n} não dá pra dividir — ${parts.join(' ou ')}.`;
 }
 
 interface Props {
   count: number;
-  /** Já filtrados para leftover === 0. */
+  /** Arranjos possíveis para o total atual. Vazio = não dá pra dividir. */
   formats: Format[];
   onPick: (format: Format) => void;
   onClear: () => void;
 }
 
 /**
- * Barra fixa de status + ação. Dentro de {2,3,4}×{5,6,7} cada total fecha em
- * no máximo UM formato, então isto nunca é uma escolha entre botões: quando
- * fecha, existe um único CTA grande de sortear; quando não fecha, uma
- * instrução do que mudar. Sempre visível, pra tela ter um lugar só de status.
+ * Barra fixa de status + ação. Um total pode fechar em mais de um arranjo
+ * (20 → 4 times de 5 ou 3 times de 7-7-6): o primeiro vira o CTA grande e os
+ * outros ficam como botões menores embaixo. Quando nenhum fecha, uma instrução
+ * do que mudar. Sempre visível, pra tela ter um lugar só de status.
  */
 export function SortearFooter({ count, formats, onPick, onClear }: Props) {
   // Limpar descarta dezenas de toques (e visitantes configurados) de uma vez:
   // vale uma pausa antes de acontecer.
   const [confirmClear, setConfirmClear] = useState(false);
 
-  const format = formats[0];
+  const [format, ...others] = formats;
 
   return (
     <>
@@ -80,16 +76,33 @@ export function SortearFooter({ count, formats, onPick, onClear }: Props) {
           </div>
 
           {format ? (
-            <button
-              type="button"
-              onClick={() => onPick(format)}
-              className="flex h-14 w-full items-center justify-center gap-2.5 rounded-xl bg-grass text-pitch transition-all hover:bg-grass-soft active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-grass-soft"
-            >
-              <Shuffle className="size-6" strokeWidth={2.5} />
-              <span className="font-display text-2xl uppercase leading-none tracking-wide">
-                Sortear {format.numTeams}×{format.perTeam}
-              </span>
-            </button>
+            <>
+              <button
+                type="button"
+                onClick={() => onPick(format)}
+                className="flex h-14 w-full items-center justify-center gap-2.5 rounded-xl bg-grass text-pitch transition-all hover:bg-grass-soft active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-grass-soft"
+              >
+                <Shuffle className="size-6" strokeWidth={2.5} />
+                <span className="font-display text-2xl uppercase leading-none tracking-wide">
+                  Sortear {formatLabel(format)}
+                </span>
+              </button>
+
+              {others.length > 0 && (
+                <div className="flex gap-2">
+                  {others.map((f) => (
+                    <button
+                      key={f.numTeams}
+                      type="button"
+                      onClick={() => onPick(f)}
+                      className="h-10 flex-1 rounded-xl border border-line text-sm font-medium text-ink-soft transition-colors hover:border-grass hover:text-grass-soft"
+                    >
+                      ou {formatLabel(f)}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
           ) : (
             <p className="pb-0.5 text-sm text-ink-soft">
               {count === 0

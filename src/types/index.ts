@@ -36,8 +36,10 @@ export interface Team {
 export interface DrawResult {
   teams: Team[];
   seed: number;
-  /** max(total) - min(total). 0 = perfeito. */
+  /** max(total) - min(total). 0 = perfeito. Só compara direito times do mesmo tamanho. */
   spread: number;
+  /** max(média) - min(média), 2 casas. O número honesto quando os times têm tamanhos diferentes. */
+  avgSpread: number;
   /** Índices dos 2 times que começam. Só quando numTeams >= 3. */
   starters?: [number, number];
   /** Índice do próximo time a entrar — o 3º da mesma ordem que define os starters. */
@@ -46,9 +48,12 @@ export interface DrawResult {
   starterSeed?: number;
 }
 
-/** Arranjo possível para N confirmados. */
+/**
+ * Arranjo possível para N confirmados: um tamanho por time.
+ * Todo mundo joga — `sizes` sempre soma N. Times podem ficar desiguais em um
+ * jogador (17 → `[6, 6, 5]`).
+ */
 export interface Format {
   numTeams: number;
-  perTeam: number;
-  leftover: number;
+  sizes: number[];
 }

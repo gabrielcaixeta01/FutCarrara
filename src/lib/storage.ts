@@ -81,6 +81,7 @@ function isDrawResult(v: unknown): v is DrawResult {
     v.teams.every(isTeam) &&
     typeof v.seed === 'number' &&
     typeof v.spread === 'number' &&
+    typeof v.avgSpread === 'number' &&
     (v.starters === undefined || isStarters(v.starters)) &&
     (v.next === undefined || typeof v.next === 'number') &&
     (v.starterSeed === undefined || typeof v.starterSeed === 'number')

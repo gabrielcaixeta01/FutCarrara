@@ -63,13 +63,19 @@ export default function ResultadoPage() {
   function reshuffle() {
     if (!result) return;
     const pool = result.teams.flatMap((t) => t.players);
-    const perTeam = result.teams[0]?.players.length ?? 0;
-    const next = drawTeams(pool, result.teams.length, perTeam, Date.now());
+    // Mantém os mesmos tamanhos do sorteio atual, inclusive um 6-6-5.
+    const sizes = result.teams.map((t) => t.players.length);
+    const next = drawTeams(pool, sizes, Date.now());
 
     setResult(next);
     saveLastResult(next);
     setConfirmReshuffle(false);
   }
+
+  // Times de tamanhos diferentes (6-6-5): aí vale dizer quantos são em cada.
+  const unevenSizes = result
+    ? new Set(result.teams.map((t) => t.players.length)).size > 1
+    : false;
 
   // Seleções sorteadas pela seed (estáveis no reroll de starters).
   const selecoes = result ? teamSelecoes(result.seed, result.teams.length) : [];
@@ -132,6 +138,7 @@ export default function ResultadoPage() {
                   selecao={selecoes[i]!}
                   team={team}
                   showLevels={showLevels}
+                  showSize={unevenSizes}
                 />
               </div>
             ))}

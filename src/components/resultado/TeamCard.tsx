@@ -10,9 +10,14 @@ interface Props {
   selecao: Selecao;
   team: Team;
   showLevels: boolean;
+  /**
+   * Mostra quantos jogadores o time tem. Só liga quando os times do sorteio têm
+   * tamanhos diferentes (um 6-6-5) — com todos iguais seria ruído.
+   */
+  showSize?: boolean;
 }
 
-export function TeamCard({ selecao, team, showLevels }: Props) {
+export function TeamCard({ selecao, team, showLevels, showSize }: Props) {
   const color = selecaoColor(selecao.name);
 
   return (
@@ -42,11 +47,14 @@ export function TeamCard({ selecao, team, showLevels }: Props) {
             {selecao.name}
           </h2>
         </div>
-        {showLevels && (
-          <span className="shrink-0 text-xs font-medium tabular-nums text-ink-soft/80">
-            {team.avg.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
-          </span>
-        )}
+        <div className="flex shrink-0 items-center gap-2 text-xs font-medium tabular-nums text-ink-soft/80">
+          {showSize && <span>{team.players.length} jogadores</span>}
+          {showLevels && (
+            <span>
+              {team.avg.toLocaleString('pt-BR', { maximumFractionDigits: 2 })}
+            </span>
+          )}
+        </div>
       </header>
 
       <ul className="space-y-1.5 p-4">

@@ -36,6 +36,7 @@ const RESULT: DrawResult = {
   ],
   seed: 123,
   spread: 0,
+  avgSpread: 0,
 };
 
 describe('storage (com sessionStorage)', () => {

@@ -28,6 +28,7 @@ const result = (
   teams,
   seed: 1,
   spread: 0,
+  avgSpread: 0,
   ...(starters ? { starters } : {}),
   ...(next !== undefined ? { next } : {}),
 });
