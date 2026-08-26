@@ -13,6 +13,7 @@ import { PlayerTile } from '@/components/sorteio/PlayerTile';
 import { LevelGroupHeader } from '@/components/ui/LevelGroupHeader';
 import { SearchField } from '@/components/ui/SearchField';
 import { GuestAdder } from '@/components/sorteio/GuestAdder';
+import { PasteList } from '@/components/sorteio/PasteList';
 import { GuestCard } from '@/components/sorteio/GuestCard';
 import { SortearFooter } from '@/components/sorteio/SortearFooter';
 
@@ -165,6 +166,12 @@ export default function SorteioPage() {
       </header>
 
       <div className="space-y-4 px-4 pt-4">
+        <PasteList
+          roster={ROSTER}
+          onApply={setSelectedIds}
+          onAddGuest={addGuest}
+        />
+
         <GuestAdder onAdd={addGuest} />
 
         {guests.length > 0 && (
