@@ -20,7 +20,7 @@ export function PlayerTile({ name, selected, onToggle }: Props) {
       className={cn(
         'relative flex min-h-16 items-center justify-center rounded-xl border p-3 text-center text-sm font-medium transition-all active:scale-[0.96] focus:outline-none focus-visible:ring-2',
         selected
-          ? 'border-grass bg-grass font-semibold text-pitch shadow-[0_6px_18px_-6px_rgba(34,197,94,0.5)] focus-visible:ring-grass-soft'
+          ? 'border-grass bg-grass font-semibold text-pitch shadow-[0_6px_18px_-6px_rgba(45,212,191,0.45)] focus-visible:ring-grass-soft'
           : 'border-line bg-pitch-soft text-ink hover:border-ink-soft/40 focus-visible:ring-ink-soft',
       )}
     >

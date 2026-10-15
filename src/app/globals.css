@@ -1,23 +1,27 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Campo em camadas — do gramado escuro à superfície levantada */
-  --color-pitch: #0b1a12;
-  --color-pitch-soft: #11251b;
-  --color-pitch-raised: #18321f;
-  --color-line: #21402f;
+  /* Edição casado: o Carrara casou na praia, então o campo virou mar ao
+     entardecer. Os nomes dos tokens ficaram (pitch/grass/...) pra não mexer em
+     todo componente — só os valores mudaram. */
 
-  /* Grama — o acento */
-  --color-grass: #22c55e;
-  --color-grass-soft: #4ade80;
-  --color-grass-deep: #15803d;
+  /* Mar à noite, em camadas — do fundo à superfície levantada */
+  --color-pitch: #0a1820;
+  --color-pitch-soft: #0f2129;
+  --color-pitch-raised: #152c36;
+  --color-line: #1f3c48;
 
-  /* Refletor (usar com muita parcimônia) */
-  --color-flood: #fbe38a;
+  /* Água turquesa — o acento */
+  --color-grass: #2dd4bf;
+  --color-grass-soft: #5eead4;
+  --color-grass-deep: #0f766e;
 
-  /* Texto tingido de campo, não slate puro */
-  --color-ink: #eaf2ec;
-  --color-ink-soft: #8ea79a;
+  /* Areia ao pôr do sol (usar com muita parcimônia) */
+  --color-flood: #f3d9a4;
+
+  /* Texto marfim, cor do vestido — não branco puro */
+  --color-ink: #f6f1e7;
+  --color-ink-soft: #9fb2b6;
 
   --font-display: var(--font-anton), 'Arial Narrow', sans-serif;
   --font-body: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
@@ -30,19 +34,25 @@
 body {
   min-height: 100dvh;
   background-color: var(--color-pitch);
-  /* Refletor: brilho de grama sutil no topo, some ao rolar */
-  background-image: radial-gradient(
-    140% 70% at 50% -18%,
-    color-mix(in oklab, var(--color-grass) 15%, transparent),
-    transparent 55%
-  );
+  /* Água no topo, areia quente no pé. Os dois somem ao rolar. */
+  background-image:
+    radial-gradient(
+      140% 70% at 50% -18%,
+      color-mix(in oklab, var(--color-grass) 14%, transparent),
+      transparent 55%
+    ),
+    radial-gradient(
+      120% 50% at 50% 115%,
+      color-mix(in oklab, var(--color-flood) 7%, transparent),
+      transparent 60%
+    );
   color: var(--color-ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
-/* A duração vive no TS (SplashScreen/MounjaroEasterEgg) e chega aqui como
+/* A duração vive no TS (SplashScreen) e chega aqui como
    --splash-duration. O valor abaixo é só fallback: não edite os dois. */
 .splash-screen {
   position: fixed;
@@ -56,12 +66,6 @@ body {
 /* Abertura do app: precisa cobrir a página já no primeiro frame, senão o
    conteúdo aparece atrás antes da splash subir. Só some no fim. */
 .splash-screen--boot {
-  animation: splash-screen-boot var(--splash-duration, 2800ms) ease-in forwards;
-}
-
-/* Easter egg: usa o mesmo ciclo da splash inicial para manter a animação idêntica. */
-.splash-screen--interactive {
-  z-index: 70;
   animation: splash-screen-boot var(--splash-duration, 2800ms) ease-in forwards;
 }
 
@@ -80,39 +84,70 @@ body {
   animation: splash-screen-zoom var(--splash-duration, 2800ms) forwards;
 }
 
-/* Abertura em tela cheia. A figurinha tem canvas 512x512, mas só uma faixa
-   central é opaca — medido: conteúdo 290x512, ou 56.6% da largura. Para o rosto
-   encostar nas bordas da tela o canvas precisa ser MAIOR que a viewport; as
-   margens transparentes sobram para fora e ninguém vê. Dividir pelo pico de
-   escala evita que o rosto vaze no fim, quando o zoom chega a 1.05.
-   O limite por 100dvh segura o caso paisagem, onde a altura é que aperta. */
-.splash-screen__card--boot {
-  --sticker-content-ratio: 0.566;
-  --sticker-peak-scale: 1.05;
-  width: min(
-    calc(100vw / var(--sticker-content-ratio) / var(--sticker-peak-scale)),
-    100dvh
-  );
-  /* Centralizado na mão: o card é mais largo que a viewport de propósito, e o
-     `place-items: center` do grid prende item que transborda no início em vez
-     de centralizar (alinhamento "seguro"), o que jogava o rosto para a direita.
-     `translate` é aplicado antes de `transform`, então não briga com o zoom. */
+/* Abertura da edição casado: a foto do altar ocupa a tela toda (cover) e o
+   zoom do card vira um Ken Burns leve. A foto é retrato, então em paisagem o
+   cover corta em cima e embaixo — o casal fica no centro e sobrevive. */
+.splash-screen__card--wedding {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  translate: -50% -50%;
+  inset: 0;
+  aspect-ratio: auto;
+  /* O zoom de entrada do card (de 0.86) mostraria as bordas da foto; aqui é o
+     contrário, começa grande e assenta. */
+  animation-name: splash-wedding-settle;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-.splash-screen__card--boot .splash-screen__image {
-  object-fit: contain;
+@keyframes splash-wedding-settle {
+  from {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+
+  20% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
 }
 
-/* Easter egg: entra como popup sobre o app, então mantém cara de card. */
-.splash-screen__card--interactive {
-  width: min(74vw, 19rem);
-  border-radius: 2rem;
-  overflow: hidden;
-  box-shadow: 0 24px 80px -30px rgb(0 0 0 / 0.85);
+.splash-screen__card--wedding .splash-screen__image {
+  object-position: 50% 22%;
+}
+
+/* Véu escuro no pé pra o título ler sobre a areia clara da foto. */
+.splash-screen__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent 40%,
+    color-mix(in oklab, var(--color-pitch) 70%, transparent) 72%,
+    var(--color-pitch) 100%
+  );
+}
+
+.splash-screen__title {
+  position: absolute;
+  inset-inline: 0;
+  bottom: max(3.5rem, calc(env(safe-area-inset-bottom) + 2.5rem));
+  z-index: 2;
+  text-align: center;
+  animation: splash-title-rise 900ms 350ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes splash-title-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .splash-screen__image {
@@ -235,11 +270,8 @@ body {
   }
 
   .splash-screen--boot,
-  .splash-screen__card {
-    animation: none;
-  }
-
-  .splash-screen--interactive {
+  .splash-screen__card,
+  .splash-screen__title {
     animation: none;
   }
 }

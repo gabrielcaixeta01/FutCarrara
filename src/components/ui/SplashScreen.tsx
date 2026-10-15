@@ -35,15 +35,26 @@ export function SplashScreen() {
       style={{ '--splash-duration': `${DEFAULT_DURATION_MS}ms` } as CSSProperties}
     >
       <div className="splash-screen__backdrop" />
-      <div className="splash-screen__card splash-screen__card--boot">
+      <div className="splash-screen__card splash-screen__card--wedding">
         <Image
-          src="/splash.webp"
+          src="/casado/altar.webp"
           alt=""
-          width={512}
-          height={512}
+          fill
+          sizes="100vw"
           priority
           className="splash-screen__image"
         />
+      </div>
+      <div className="splash-screen__shade" />
+      <div className="splash-screen__title">
+        <p className="text-[0.7rem] font-bold uppercase tracking-[0.35em] text-flood">
+          Edição recém-casado
+        </p>
+        <p className="mt-2 font-display text-6xl uppercase leading-[0.85] text-ink">
+          Fut
+          <br />
+          Carrara
+        </p>
       </div>
     </div>
   );

@@ -8,6 +8,14 @@ import { cn } from '@/lib/utils';
  * espírito do roster: pra mudar a resenha, edite aqui e faça deploy.
  */
 const PHRASES = [
+  // Edição casado
+  'Ele disse sim. O sorteio diz onde ele joga.',
+  'Primeiro fut de casado: a patroa liberou.',
+  'Lua de mel acabou. A bola voltou.',
+  'Aceita o time que o sorteio te deu?',
+  'Até que o apito final os separe.',
+  'O noivo pede: nada de carrinho.',
+  // Clássicas
   'O algoritmo não tem amigo.',
   'Fim da panelinha do Carrara.',
   'Quem chega por último vai pro gol.',

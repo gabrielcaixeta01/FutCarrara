@@ -30,7 +30,7 @@ export function MobileNav() {
                 className={cn(
                   'flex flex-1 flex-col items-center gap-1 rounded-[1.4rem] py-2.5 text-[10px] font-bold uppercase tracking-wide transition-all duration-200',
                   active
-                    ? 'bg-grass text-pitch shadow-[0_6px_18px_-4px_rgba(34,197,94,0.6)]'
+                    ? 'bg-grass text-pitch shadow-[0_6px_18px_-4px_rgba(45,212,191,0.55)]'
                     : 'text-ink-soft hover:text-ink',
                 )}
               >

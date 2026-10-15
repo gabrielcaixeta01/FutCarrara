@@ -1,91 +1,147 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Shuffle, Star, Users, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Heart, Shuffle, Star, Users, type LucideIcon } from 'lucide-react';
 import { HomeTagline } from '@/components/home/HomeTagline';
-import { MounjaroEasterEgg } from '@/components/ui/MounjaroEasterEgg';
+import { WeddingMemories } from '@/components/home/WeddingMemories';
 
 export default function HomePage() {
   return (
-    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col px-6 pt-16">
-      <MounjaroEasterEgg />
-      {/* Assinatura: risca do meio-campo + círculo central, bem sutil */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-88 overflow-hidden opacity-[0.13]"
-      >
-        <svg
-          viewBox="0 0 400 400"
-          className="absolute left-1/2 -top-28 w-[135%] -translate-x-1/2 text-grass"
-        >
-          <circle cx="200" cy="200" r="118" fill="none" stroke="currentColor" strokeWidth="2" />
-          <circle cx="200" cy="200" r="4" fill="currentColor" />
-          <line x1="0" y1="200" x2="400" y2="200" stroke="currentColor" strokeWidth="2" />
-        </svg>
-      </div>
+    <main className="relative mx-auto flex min-h-dvh max-w-md flex-col">
+      <WeddingMemories />
 
-      <header className="team-reveal space-y-4">
-        <h1 className="font-display text-[4.25rem] uppercase leading-[0.82] tracking-tight text-ink">
-          Fut
-          <br />
-          Carrara
-        </h1>
-        <HomeTagline />
+      {/* Capa da edição casado: o casal indo pro mar. A foto vai ancorada no
+          pé (o céu sobra em cima, onde mora o botão das memórias) e o título
+          entra por baixo do casal, no degradê que funde a foto com o fundo. */}
+      <header>
+        <div className="relative h-108 overflow-hidden">
+          <Image
+            src="/casado/praia.webp"
+            alt="Carrara e a esposa de mãos dadas, indo pro mar"
+            fill
+            priority
+            sizes="(max-width: 448px) 100vw, 448px"
+            className="object-cover object-bottom"
+          />
+          {/* Topo escuro: o status bar do iOS é translúcido e o céu é claro */}
+          <div
+            aria-hidden
+            className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-pitch/70 to-transparent"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-x-0 bottom-0 h-36 bg-linear-to-t from-pitch via-pitch/70 to-transparent"
+          />
+        </div>
+
+        <div className="team-reveal relative -mt-12 space-y-3 px-6">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-flood/40 bg-pitch/60 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-flood backdrop-blur-sm">
+            <Heart className="size-3 fill-current" />
+            Edição recém-casado
+          </span>
+          <h1 className="font-display text-[4.25rem] uppercase leading-[0.82] tracking-tight text-ink">
+            Fut
+            <br />
+            Carrara
+          </h1>
+          <HomeTagline />
+        </div>
       </header>
 
-      {/* Herói: sortear é o motivo do app existir, então ocupa o palco sozinho.
-          É o único bloco verde-cheio do app — o resto da página fica quieto. */}
-      <div className="team-reveal mt-10" style={{ animationDelay: '90ms' }}>
-        <Link
-          href="/sorteio"
-          className="group relative block overflow-hidden rounded-3xl bg-linear-to-br from-grass to-grass-deep p-6 text-pitch transition-all active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-grass-soft focus-visible:ring-offset-2 focus-visible:ring-offset-pitch"
-        >
-          {/* Meio-campo como marca d'água, cortado pela borda do card */}
-          <svg
-            aria-hidden
-            viewBox="0 0 200 200"
-            className="pointer-events-none absolute -bottom-16 -right-10 size-48 opacity-[0.14]"
+      <div className="px-6">
+        {/* Herói: sortear é o motivo do app existir, então ocupa o palco sozinho.
+            É o único bloco de cor cheia do app — o resto da página fica quieto. */}
+        <div className="team-reveal mt-8" style={{ animationDelay: '90ms' }}>
+          <Link
+            href="/sorteio"
+            className="group relative block overflow-hidden rounded-3xl bg-linear-to-br from-grass to-grass-deep p-6 text-pitch transition-all active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-grass-soft focus-visible:ring-offset-2 focus-visible:ring-offset-pitch"
           >
-            <circle cx="100" cy="100" r="70" fill="none" stroke="currentColor" strokeWidth="3" />
-            <circle cx="100" cy="100" r="3" fill="currentColor" />
-            <line x1="0" y1="100" x2="200" y2="100" stroke="currentColor" strokeWidth="3" />
-          </svg>
+            {/* Ondas como marca d'água, cortadas pela borda do card */}
+            <svg
+              aria-hidden
+              viewBox="0 0 200 120"
+              className="pointer-events-none absolute -bottom-6 -right-8 w-56 opacity-[0.16]"
+            >
+              {[30, 55, 80].map((y) => (
+                <path
+                  key={y}
+                  d={`M0 ${y} q25 -16 50 0 t50 0 t50 0 t50 0`}
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="5"
+                  strokeLinecap="round"
+                />
+              ))}
+            </svg>
 
-          <div className="flex items-start justify-between">
-            <span className="flex size-12 items-center justify-center rounded-2xl bg-pitch text-grass">
-              <Shuffle className="size-6" strokeWidth={2.5} />
+            <div className="flex items-start justify-between">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-pitch text-grass">
+                <Shuffle className="size-6" strokeWidth={2.5} />
+              </span>
+              <ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />
+            </div>
+
+            <span className="mt-6 block font-display text-5xl uppercase leading-[0.9] tracking-tight">
+              Tirar
+              <br />
+              times
             </span>
-            <ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />
+            <p className="mt-3 max-w-52 text-sm font-semibold leading-snug text-pitch/80">
+              Marca quem veio. O sorteio faz o resto.
+            </p>
+          </Link>
+        </div>
+
+        <nav className="mt-3 grid grid-cols-2 gap-3">
+          <div className="team-reveal" style={{ animationDelay: '170ms' }}>
+            <SecondaryCard
+              href="/elenco"
+              icon={Users}
+              title="Elenco"
+              desc="Quem é quem no grupo."
+            />
           </div>
+          <div className="team-reveal" style={{ animationDelay: '240ms' }}>
+            <SecondaryCard
+              href="/destaques"
+              icon={Star}
+              title="Cartas"
+              desc="Os mitos da pelada."
+            />
+          </div>
+        </nav>
 
-          <span className="mt-6 block font-display text-5xl uppercase leading-[0.9] tracking-tight">
-            Tirar
-            <br />
-            times
-          </span>
-          <p className="mt-3 max-w-52 text-sm font-semibold leading-snug text-pitch/80">
-            Marca quem veio. O sorteio faz o resto.
-          </p>
-        </Link>
+        <WeddingPolaroid />
       </div>
-
-      <nav className="mt-3 grid grid-cols-2 gap-3">
-        <div className="team-reveal" style={{ animationDelay: '170ms' }}>
-          <SecondaryCard
-            href="/elenco"
-            icon={Users}
-            title="Elenco"
-            desc="Quem é quem no grupo."
-          />
-        </div>
-        <div className="team-reveal" style={{ animationDelay: '240ms' }}>
-          <SecondaryCard
-            href="/destaques"
-            icon={Star}
-            title="Cartas"
-            desc="Os mitos da pelada."
-          />
-        </div>
-      </nav>
     </main>
+  );
+}
+
+/** O mural do casamento: a foto P&B como polaroid torta, com a legenda da resenha. */
+function WeddingPolaroid() {
+  return (
+    <section
+      className="team-reveal mt-10 flex flex-col items-center"
+      style={{ animationDelay: '320ms' }}
+    >
+      <figure className="w-64 -rotate-3 rounded-sm bg-ink p-3 pb-4 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.9)]">
+        <div className="relative aspect-square overflow-hidden rounded-xs">
+          <Image
+            src="/casado/beijo.webp"
+            alt="Carrara e a esposa se abraçando na praia, no dia do casamento"
+            fill
+            sizes="232px"
+            className="object-cover"
+          />
+        </div>
+        <figcaption className="mt-3 text-center font-display text-xl uppercase leading-none tracking-wide text-pitch">
+          Ele disse sim
+        </figcaption>
+      </figure>
+      <p className="mt-6 max-w-64 text-center text-sm text-ink-soft">
+        Primeiro fut do Carrara casado.{' '}
+        <span className="text-flood">Pega leve na canela do noivo.</span>
+      </p>
+    </section>
   );
 }
 

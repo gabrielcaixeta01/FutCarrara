@@ -24,7 +24,7 @@ export interface HighlightPlayer {
   accent: string;
   /** Versões especiais declaradas à mão. Sem tier, a régua do rating decide
       (bronze até 64, prata até 74, ouro dali pra cima — ver HighlightCard). */
-  tier?: 'icon' | 'totw' | 'goat';
+  tier?: 'icon' | 'totw' | 'goat' | 'wedding';
 }
 
 /** Rating = média simples dos seis atributos, arredondada. */
@@ -41,20 +41,50 @@ export function ratingOf(player: HighlightPlayer): number {
 
 export const HIGHLIGHTS: HighlightPlayer[] = [
   {
-    id: 'destaque-caixeta',
-    name: 'Caixeta',
-    role: 'GOAT',
+    id: 'destaque-carrara-casado',
+    name: 'Carrara Casado',
+    role: 'NOIVO',
     foot: 'R',
-    image: '/Caixeta.webp',
-    imageAlt: 'Caixeta, a lenda do grupo',
+    image: '/CarraraCasado.webp',
+    imageAlt: 'Carrara de terno no dia do casamento',
     pace: 99,
     shot: 99,
     pass: 99,
-    dribble: 99,
-    defense: 97,
+    dribble: 98,
+    defense: 99,
     physical: 99,
-    accent: 'from-[#39301a] via-[#14100a] to-black',
-    tier: 'goat',
+    accent: 'from-[#fdfaf3] via-[#e9f3ef] to-[#a9dcd3]',
+    tier: 'wedding',
+  },
+  {
+    id: 'destaque-thiago-minhoca',
+    name: 'Thiago Minhoca',
+    role: 'PISO',
+    foot: 'R',
+    image: '/ThiagoMinhoca.webp',
+    imageAlt: 'Thiago fazendo a minhoca no chão da festa de casamento',
+    pace: 41,
+    shot: 70,
+    pass: 72,
+    dribble: 99,
+    defense: 30,
+    physical: 96,
+    accent: 'from-emerald-200/40 via-teal-700/22 to-stone-950/45',
+  },
+  {
+    id: 'destaque-caixeta',
+    name: 'Caixeta',
+    role: 'MEI',
+    foot: 'R',
+    image: '/Caixeta.webp',
+    imageAlt: 'Caixeta',
+    pace: 80,
+    shot: 84,
+    pass: 85,
+    dribble: 83,
+    defense: 78,
+    physical: 82,
+    accent: 'from-yellow-100/50 via-amber-500/18 to-stone-950/40',
   },
   {
     id: 'destaque-1',
@@ -102,6 +132,21 @@ export const HIGHLIGHTS: HighlightPlayer[] = [
     physical: 12,
     accent: 'from-[#26241d] via-[#171512] to-[#070605]',
     tier: 'totw',
+  },
+  {
+    id: 'destaque-hungry-aquino',
+    name: 'Hungry Aquino',
+    role: 'FOME',
+    foot: 'R',
+    image: '/HungryAquino.webp',
+    imageAlt: 'Aquino sem camisa, comendo um lanche e olhando o celular',
+    pace: 6,
+    shot: 58,
+    pass: 12,
+    dribble: 9,
+    defense: 94,
+    physical: 97,
+    accent: 'from-orange-200/45 via-red-700/22 to-stone-950/45',
   },
   {
     id: 'destaque-4',

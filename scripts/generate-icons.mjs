@@ -6,9 +6,9 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const BG = '#0b1a12';
-const LINE = '#1e4030';
-const FG = '#eaf6ec';
+const BG = '#0a1820';
+const LINE = '#1f4a52';
+const FG = '#f6f1e7';
 
 // scale < 1 encolhe o conteúdo para a safe zone de ícones maskable.
 function iconSvg(scale) {

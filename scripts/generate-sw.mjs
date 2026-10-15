@@ -12,9 +12,14 @@ export function routeForFile(relPath) {
   return `/${posix.slice(0, -'.html'.length)}`;
 }
 
+// Vídeo fica fora do SW: o cache não responde Range e o Safari não toca sem isso.
+// Também não faz sentido baixar MBs de vídeo no install de todo mundo.
+export const VIDEO_EXT = /\.(mp4|mov|m4v|webm)$/i;
+
 export function shouldPrecache(relPath) {
   const posix = relPath.split(sep).join('/');
   if (posix === '404.html' || posix === 'sw.js') return false;
+  if (VIDEO_EXT.test(posix)) return false;
   return posix.split('/').every((segment) => !segment.startsWith('.'));
 }
 

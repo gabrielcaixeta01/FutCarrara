@@ -7,7 +7,14 @@ export interface HighlightStat {
   value: string;
 }
 
-export type HighlightTier = 'bronze' | 'silver' | 'gold' | 'icon' | 'totw' | 'goat';
+export type HighlightTier =
+  | 'bronze'
+  | 'silver'
+  | 'gold'
+  | 'icon'
+  | 'totw'
+  | 'goat'
+  | 'wedding';
 
 interface Props {
   player: HighlightPlayer;
@@ -104,6 +111,19 @@ const TIERS: Record<HighlightTier, TierStyle> = {
     secondary: 'text-[#e5cd85] drop-shadow-[0_1px_3px_rgba(0,0,0,0.85)]',
     muted: 'text-[#cdb268] drop-shadow-[0_1px_3px_rgba(0,0,0,0.9)]',
     line: 'bg-[#f8e7ad]/25',
+  },
+  /* Edição casado: carta pérola, moldura de marfim com fio turquesa (o mar do
+     casamento). Clara como a icon, mas fria em vez de dourada. */
+  wedding: {
+    frame: `bg-[linear-gradient(160deg,#ffffff,#cfe9e4_26%,#f6f1e7_50%,#5fb8ab_76%,#e9f6f3)] drop-shadow-[0_14px_36px_rgba(45,212,191,0.3)]`,
+    depth:
+      'bg-[radial-gradient(circle_at_50%_0%,rgba(255,255,255,0.6),transparent_55%),linear-gradient(180deg,transparent_45%,rgba(15,118,110,0.22))]',
+    veil: 'bg-[radial-gradient(ellipse_at_top_left,rgba(253,250,243,0.92),transparent_70%)]',
+    sheen: 'bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.6),transparent)]',
+    primary: 'text-[#0f3d3a] drop-shadow-[0_1px_2px_rgba(255,255,255,0.7)]',
+    secondary: 'text-[#145a54] drop-shadow-[0_1px_2px_rgba(255,255,255,0.6)]',
+    muted: 'text-[#4b7f79]',
+    line: 'bg-[#0f3d3a]/25',
   },
 };
 

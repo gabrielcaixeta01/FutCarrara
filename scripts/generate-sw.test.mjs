@@ -26,6 +26,12 @@ describe('shouldPrecache', () => {
     expect(shouldPrecache('_next/static/.hidden')).toBe(false);
   });
 
+  it('exclui vídeo', () => {
+    expect(shouldPrecache('casado/minhoca.mp4')).toBe(false);
+    expect(shouldPrecache('clipe.MOV')).toBe(false);
+    expect(shouldPrecache('casado/praia.webp')).toBe(true);
+  });
+
   it('inclui html, txt, assets e manifest', () => {
     expect(shouldPrecache('index.html')).toBe(true);
     expect(shouldPrecache('index.txt')).toBe(true);
