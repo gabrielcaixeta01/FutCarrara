@@ -30,7 +30,25 @@ describe('PlayerPhoto', () => {
   });
 });
 
+describe('PlayerPhoto com foto', () => {
+  it('renderiza a foto já na primeira renderização, sem passar pela silhueta', () => {
+    const markup = renderToStaticMarkup(
+      <PlayerPhoto name={player.name} photo="/players/teste.webp" size="md" />,
+    );
+
+    expect(markup).toContain('src="/players/teste.webp"');
+    expect(markup).not.toContain('silhueta.webp');
+  });
+});
+
 describe('PlayerCard', () => {
+  it('posiciona a foto sobre a janela da moldura', () => {
+    const markup = renderToStaticMarkup(<PlayerCard player={player} />);
+
+    expect(markup).toContain('left:12.63%');
+    expect(markup).toContain('top:8.99%');
+  });
+
   it('renderiza a frente por padrão, com tier derivado e proporção da moldura', () => {
     const markup = renderToStaticMarkup(<PlayerCard player={player} />);
 

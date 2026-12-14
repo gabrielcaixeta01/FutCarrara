@@ -24,12 +24,29 @@ const STAT_KEYS = [
   'physical',
 ] as const;
 
-function areaStyle({ x, y, w, h }: { x: number; y: number; w: number; h: number }) {
+// Nomes longos encolhem para caber na faixa, em vez de serem cortados.
+function nameSize(name: string) {
+  if (name.length > 14) return 'text-[3.4cqw]';
+  if (name.length > 10) return 'text-[4.2cqw]';
+  return 'text-[5cqw]';
+}
+
+function areaStyle({
+  x,
+  y,
+  w,
+  h,
+}: {
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+}) {
   return {
-    left: `${x * 100}%`,
-    top: `${y * 100}%`,
-    width: `${w * 100}%`,
-    height: `${h * 100}%`,
+    left: `${+(x * 100).toFixed(2)}%`,
+    top: `${+(y * 100).toFixed(2)}%`,
+    width: `${+(w * 100).toFixed(2)}%`,
+    height: `${+(h * 100).toFixed(2)}%`,
   } satisfies CSSProperties;
 }
 
@@ -54,21 +71,26 @@ export function PlayerCard({
       }
     >
       {side === 'back' ? (
-        <img
-          src="/figurinhas/verso-carta.webp"
-          alt={`Verso da carta de ${player.name}`}
-          loading="lazy"
-          decoding="async"
-          className="absolute inset-0 size-full"
-        />
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element -- export estático, sem otimizador */}
+          <img
+            src="/figurinhas/verso-carta.webp"
+            alt={`Verso da carta de ${player.name}`}
+            loading="lazy"
+            decoding="async"
+            className="absolute inset-0 size-full"
+          />
+        </>
       ) : (
         <>
           <PlayerPhoto
             name={player.name}
             photo={player.photo}
             size="lg"
-            className="absolute z-0 size-full rounded-none bg-paper-soft"
+            className="absolute z-0 !size-auto rounded-none bg-paper-soft"
+            style={areaStyle(CARD_FRAME.photoWindow)}
           />
+          {/* eslint-disable-next-line @next/next/no-img-element -- export estático, sem otimizador */}
           <img
             src={`/figurinhas/moldura-${tierOf(overall)}.webp`}
             alt=""
@@ -86,7 +108,10 @@ export function PlayerCard({
           </div>
 
           <p
-            className="absolute z-20 flex items-center justify-center overflow-hidden whitespace-nowrap px-[1cqw] text-center font-display text-[5cqw] font-bold uppercase leading-none text-[#1b1a17]"
+            className={cn(
+              'absolute z-20 flex items-center justify-center overflow-hidden whitespace-nowrap px-[1cqw] text-center font-display font-bold uppercase leading-none text-ink',
+              nameSize(player.name),
+            )}
             style={areaStyle(CARD_FRAME.nameBanner)}
           >
             {player.name}
@@ -99,7 +124,7 @@ export function PlayerCard({
             return (
               <div
                 key={key}
-                className="absolute z-20 flex flex-col items-center justify-center gap-[0.3cqw] overflow-hidden text-[#1b1a17]"
+                className="absolute z-20 flex flex-col items-center justify-center gap-[0.3cqw] overflow-hidden text-ink"
                 style={areaStyle(cell)}
               >
                 <span className="font-mono text-[2.4cqw] font-bold leading-none">
