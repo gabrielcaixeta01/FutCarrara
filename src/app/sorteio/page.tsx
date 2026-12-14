@@ -122,11 +122,11 @@ export default function SorteioPage() {
     });
   }
 
-  function addGuest(name: string) {
+  function addGuest(name: string, skill: Skill = 2.5) {
     const guest: Player = {
       id: uid(),
       name,
-      skill: 3,
+      skill,
       active: true,
       guest: true,
     };
@@ -210,6 +210,7 @@ export default function SorteioPage() {
                 <PlayerTile
                   key={p.id}
                   name={p.name}
+                  photo={p.photo}
                   selected={selectedSet.has(p.id)}
                   onToggle={() => toggle(p.id)}
                 />
@@ -244,6 +245,7 @@ export default function SorteioPage() {
                       <PlayerTile
                         key={p.id}
                         name={p.name}
+                        photo={p.photo}
                         selected={selectedSet.has(p.id)}
                         onToggle={() => toggle(p.id)}
                       />

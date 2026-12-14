@@ -97,7 +97,7 @@ export default function ResultadoPage() {
             ) : (
               <Eye className="size-4" />
             )}
-            {showLevels ? 'ocultar níveis' : 'ver níveis'}
+            {showLevels ? 'ocultar overall' : 'ver overall'}
           </button>
         )}
       </header>

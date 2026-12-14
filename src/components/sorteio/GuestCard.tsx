@@ -2,7 +2,10 @@
 
 import { X } from 'lucide-react';
 import type { Player, Skill } from '@/types';
-import { SkillSelect } from '@/components/ui/SkillSelect';
+import { defaultOverall } from '@/lib/cards';
+import { OverallBadge } from '@/components/ui/OverallBadge';
+import { OverallSlider } from '@/components/ui/OverallSlider';
+import { PlayerPhoto } from '@/components/ui/PlayerPhoto';
 
 interface Props {
   guest: Player;
@@ -10,31 +13,30 @@ interface Props {
   onRemove: () => void;
 }
 
-/**
- * Card de visitante: nível editável inline, badge e X pra remover.
- * O nível é só inteiro — não dá pra cravar meio ponto de quem ninguém conhece —
- * então aqui nunca aparece o ▲.
- */
+/** Card de visitante: silhueta, overall e slider pra reajustar (aceita meio ponto). */
 export function GuestCard({ guest, onSkill, onRemove }: Props) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-field bg-field/10 px-3 py-2.5">
-      <div className="min-w-0 flex-1">
+      <PlayerPhoto
+        name={guest.name}
+        photo={guest.photo}
+        size="sm"
+        className="rounded-full"
+      />
+      <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="truncate font-medium text-ink">
-            {guest.name}
-          </span>
+          <span className="truncate font-medium text-ink">{guest.name}</span>
           <span className="rounded-full bg-field/20 px-2 py-0.5 text-xs font-medium text-field">
             visitante
           </span>
+          <OverallBadge overall={defaultOverall(guest.skill)} />
         </div>
+        <OverallSlider
+          value={guest.skill}
+          onChange={onSkill}
+          ariaLabel={`Overall de ${guest.name}`}
+        />
       </div>
-
-      <SkillSelect
-        value={guest.skill}
-        onChange={onSkill}
-        ariaLabel={`Nível de ${guest.name}`}
-        wholeLevelsOnly
-      />
 
       <button
         type="button"

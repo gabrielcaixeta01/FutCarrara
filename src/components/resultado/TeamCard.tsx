@@ -3,7 +3,9 @@
 import type { Team } from '@/types';
 import type { Selecao } from '@/lib/teams';
 import { cn } from '@/lib/utils';
-import { LevelStars } from '@/components/ui/LevelStars';
+import { overallOf } from '@/lib/cards';
+import { OverallBadge } from '@/components/ui/OverallBadge';
+import { PlayerPhoto } from '@/components/ui/PlayerPhoto';
 import { selecaoColor } from './teamColors';
 
 interface Props {
@@ -64,6 +66,12 @@ export function TeamCard({ selecao, team, showLevels, showSize }: Props) {
             className="flex items-center justify-between gap-2 text-ink"
           >
             <span className="flex min-w-0 items-center gap-2">
+              <PlayerPhoto
+                name={p.name}
+                photo={p.photo}
+                size="sm"
+                className="rounded-full"
+              />
               <span className="truncate">{p.name}</span>
               {p.guest && (
                 <span className="shrink-0 rounded-full bg-field/15 px-1.5 py-0.5 text-xs text-field">
@@ -71,7 +79,9 @@ export function TeamCard({ selecao, team, showLevels, showSize }: Props) {
                 </span>
               )}
             </span>
-            {showLevels && <LevelStars skill={p.skill} />}
+            {showLevels && (
+              <OverallBadge overall={overallOf(p)} className="text-base" />
+            )}
           </li>
         ))}
       </ul>
