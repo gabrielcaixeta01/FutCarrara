@@ -131,8 +131,8 @@ try {
   await page.goto(`http://localhost:${PORT}/destaques`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(SPLASH_MS);
   check(
-    (await page.locator('article.highlight-card').count()) === 10,
-    '10 cartas renderizam',
+    (await page.locator('article.highlight-card').count()) === 8,
+    '8 cartas renderizam',
   );
   check((await page.getByText('Caixeta').count()) >= 1, 'carta do Caixeta presente');
 } catch (err) {

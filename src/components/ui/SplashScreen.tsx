@@ -1,6 +1,5 @@
 'use client';
 
-import Image from 'next/image';
 import { useEffect, useState, type CSSProperties } from 'react';
 
 const DEFAULT_DURATION_MS = 2800;
@@ -34,27 +33,17 @@ export function SplashScreen() {
       className="splash-screen splash-screen--boot"
       style={{ '--splash-duration': `${DEFAULT_DURATION_MS}ms` } as CSSProperties}
     >
-      <div className="splash-screen__backdrop" />
-      <div className="splash-screen__card splash-screen__card--wedding">
-        <Image
-          src="/casado/altar.webp"
-          alt=""
-          fill
-          sizes="100vw"
-          priority
-          className="splash-screen__image"
-        />
-      </div>
-      <div className="splash-screen__shade" />
-      <div className="splash-screen__title">
-        <p className="text-[0.7rem] font-bold uppercase tracking-[0.35em] text-field-deep">
-          Edição recém-casado
-        </p>
-        <p className="mt-2 font-display text-6xl uppercase leading-[0.85] text-ink">
+      <div className="splash-screen__title px-6">
+        <p className="font-display text-[4.25rem] uppercase leading-[0.82] tracking-tight text-ink">
           Fut
           <br />
           Carrara
         </p>
+        <div className="splash-screen__sticker mx-auto mt-6 w-fit rounded-md border-[5px] border-paper-raised bg-field px-5 py-1 shadow-[0_3px_0_0_var(--color-line)] outline outline-1 outline-line">
+          <span className="font-display text-6xl leading-none tracking-tight text-sun">
+            2027
+          </span>
+        </div>
       </div>
     </div>
   );
