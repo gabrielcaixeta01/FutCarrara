@@ -8,7 +8,7 @@
  * - `skill`: 0–5 em passos de 0.5. Ver o glossário no CLAUDE.md.
  * - `active: false` = aposentado. Fica no elenco, some do sorteio.
  */
-import type { Player, Skill } from '@/types';
+import type { CardStats, Player, Skill } from '@/types';
 import { normalizeText } from '@/lib/utils';
 
 /** Nome do grupo. Vai no cabeçalho do texto do WhatsApp. */
@@ -25,13 +25,32 @@ function slug(name: string): string {
     .replace(/^-+|-+$/g, '');
 }
 
-const PLAYERS: Array<{ name: string; skill: Skill; active: boolean }> = [
+const PLAYERS: Array<{
+  name: string;
+  skill: Skill;
+  active: boolean;
+  photo?: string;
+  stats?: CardStats;
+}> = [
   { name: 'Jaques', skill: 5, active: true },
   { name: 'Luis H', skill: 5, active: true },
   { name: 'Diego S', skill: 5, active: true },
   { name: 'Thiago M', skill: 5, active: true },
   { name: 'Carrara', skill: 5, active: true },
-  { name: 'Nenzin', skill: 4.5, active: true },
+  {
+    name: 'Nenzin',
+    skill: 4.5,
+    active: true,
+    photo: '/players/nenzin.webp',
+    stats: {
+      pace: 85,
+      shot: 70,
+      pass: 89,
+      dribble: 85,
+      defense: 78,
+      physical: 79,
+    },
+  },
   { name: 'Léo', skill: 4.5, active: true },
   { name: 'PZ', skill: 4.5, active: true },
   { name: 'Pedro T(Bolt)', skill: 4, active: true },
@@ -40,7 +59,20 @@ const PLAYERS: Array<{ name: string; skill: Skill; active: boolean }> = [
   { name: 'JP', skill: 4, active: true },
   { name: 'Cauê', skill: 4, active: true },
   { name: 'Carone', skill: 4, active: true },
-  { name: 'Caixeta', skill: 4, active: true },
+  {
+    name: 'Caixeta',
+    skill: 4,
+    active: true,
+    photo: '/players/caixeta.webp',
+    stats: {
+      pace: 80,
+      shot: 84,
+      pass: 85,
+      dribble: 83,
+      defense: 78,
+      physical: 82,
+    },
+  },
   { name: 'Paim', skill: 3.5, active: true },
   { name: 'Lyra', skill: 3.5, active: true },
   { name: 'Igor', skill: 3.5, active: true },
@@ -53,14 +85,40 @@ const PLAYERS: Array<{ name: string; skill: Skill; active: boolean }> = [
   { name: 'Cristiano', skill: 3.5, active: true },
   { name: 'Felipe Fidalgo', skill: 3.5, active: true },
   { name: 'Trento', skill: 3.5, active: true },
-  { name: 'Saad', skill: 3, active: true },
+  {
+    name: 'Saad',
+    skill: 3,
+    active: true,
+    photo: '/players/saad.webp',
+    stats: {
+      pace: 75,
+      shot: 10,
+      pass: 89,
+      dribble: 88,
+      defense: 91,
+      physical: 78,
+    },
+  },
   { name: 'Paulo Ricco', skill: 3, active: true },
   { name: 'Adriano', skill: 3, active: true },
   { name: 'Serra', skill: 3, active: true },
   { name: 'Nicholas', skill: 3, active: true },
   { name: 'Marcelo', skill: 3, active: true },
   { name: 'Guilherme Galo', skill: 2.5, active: true },
-  { name: 'Aquino', skill: 2.5, active: true },
+  {
+    name: 'Aquino',
+    skill: 2.5,
+    active: true,
+    photo: '/players/aquino.webp',
+    stats: {
+      pace: 2,
+      shot: 77,
+      pass: 56,
+      dribble: 3,
+      defense: 40,
+      physical: 32,
+    },
+  },
   { name: 'Samuca', skill: 2.5, active: true },
   { name: 'Max', skill: 2.5, active: true },
   { name: 'Gadelha', skill: 2.5, active: true },
@@ -83,4 +141,6 @@ export const ROSTER: readonly Player[] = PLAYERS.map((p) => ({
   name: p.name,
   skill: p.skill,
   active: p.active,
+  ...(p.photo ? { photo: p.photo } : {}),
+  ...(p.stats ? { stats: p.stats } : {}),
 }));

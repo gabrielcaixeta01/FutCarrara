@@ -6,6 +6,7 @@
  * O rating NÃO é declarado: é a média dos seis atributos (`ratingOf`).
  * Mexeu num stat, o overall e o tier da moldura acompanham sozinhos.
  */
+import { ratingOf as statsRating } from '@/lib/cards';
 
 export interface HighlightPlayer {
   id: string;
@@ -29,14 +30,7 @@ export interface HighlightPlayer {
 
 /** Rating = média simples dos seis atributos, arredondada. */
 export function ratingOf(player: HighlightPlayer): number {
-  const sum =
-    player.pace +
-    player.shot +
-    player.pass +
-    player.dribble +
-    player.defense +
-    player.physical;
-  return Math.round(sum / 6);
+  return statsRating(player);
 }
 
 export const HIGHLIGHTS: HighlightPlayer[] = [

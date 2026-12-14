@@ -14,10 +14,24 @@ export type Skill =
 /** Todos os valores de skill, do mais alto pro mais baixo. */
 export const SKILL_VALUES: Skill[] = [5, 4.5, 4, 3.5, 3, 2.5, 2, 1.5, 1, 0.5, 0];
 
+/** Os seis atributos de uma carta (0–99). Não têm relação direta com `skill`. */
+export interface CardStats {
+  pace: number;
+  shot: number;
+  pass: number;
+  dribble: number;
+  defense: number;
+  physical: number;
+}
+
 export interface Player {
   id: string;
   name: string;
   skill: Skill;
+  /** Foto da carta, caminho em /public (webp). */
+  photo?: string;
+  /** Atributos declarados à mão. Sem isso, a carta deriva do skill. */
+  stats?: CardStats;
   /** Aposentado: continua no elenco, mas não aparece no sorteio. */
   active: boolean;
   /** Visitante do sorteio de hoje. Só estado de tela; não existe no elenco. */
