@@ -9,13 +9,13 @@ import { isHalf, levelLabel, levelOf } from '@/lib/levels';
 function StarSlot({ fill }: { fill: 0 | 0.5 | 1 }) {
   return (
     <span className="relative inline-flex size-3">
-      <Star className="size-3 fill-pitch-raised text-pitch-raised" />
+      <Star className="size-3 fill-paper-raised text-paper-raised" />
       {fill > 0 && (
         <span
           className="absolute inset-0 overflow-hidden"
           style={fill === 0.5 ? { width: '50%' } : undefined}
         >
-          <Star className="size-3 fill-grass text-grass" />
+          <Star className="size-3 fill-field text-field" />
         </span>
       )}
     </span>

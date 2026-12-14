@@ -25,7 +25,7 @@ export function SearchField({
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
         aria-label={ariaLabel}
-        className="h-12 w-full rounded-2xl border border-line bg-pitch-soft/70 pl-11 pr-4 text-base text-ink placeholder:text-ink-soft/70 focus:border-grass focus:outline-none focus-visible:ring-2 focus-visible:ring-grass/50"
+        className="h-12 w-full rounded-2xl border border-line bg-paper-soft/70 pl-11 pr-4 text-base text-ink placeholder:text-ink-soft/70 focus:border-field focus:outline-none focus-visible:ring-2 focus-visible:ring-field/50"
       />
     </div>
   );

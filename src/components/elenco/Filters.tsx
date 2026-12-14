@@ -46,15 +46,15 @@ export function Filters({
               className={cn(
                 'flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm transition-all active:scale-[0.96] disabled:opacity-40',
                 selected
-                  ? 'border-grass bg-grass font-medium text-pitch'
-                  : 'border-line bg-pitch-soft text-ink-soft hover:border-ink-soft/40',
+                  ? 'border-field bg-field font-medium text-paper'
+                  : 'border-line bg-paper-soft text-ink-soft hover:border-ink-soft/40',
               )}
             >
               {levelName(level)}
               <span
                 className={cn(
                   'tabular-nums text-xs',
-                  selected ? 'text-pitch/70' : 'text-ink-soft/75',
+                  selected ? 'text-paper/70' : 'text-ink-soft/75',
                 )}
               >
                 {count}
@@ -67,7 +67,7 @@ export function Filters({
       <div
         role="group"
         aria-label="Filtrar por status"
-        className="flex w-full rounded-xl border border-line bg-pitch-soft p-1"
+        className="flex w-full rounded-xl border border-line bg-paper-soft p-1"
       >
         {STATUS_OPTIONS.map((s) => (
           <button
@@ -78,7 +78,7 @@ export function Filters({
             className={cn(
               'flex-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
               status === s.value
-                ? 'bg-grass text-pitch'
+                ? 'bg-field text-paper'
                 : 'text-ink-soft hover:text-ink',
             )}
           >

@@ -28,9 +28,9 @@ export function LevelGroupHeader({ label, count, selection }: Props) {
           className={cn(
             'flex size-5 shrink-0 items-center justify-center rounded border transition-colors',
             selection.state === 'all'
-              ? 'border-grass bg-grass text-pitch'
+              ? 'border-field bg-field text-paper'
               : selection.state === 'partial'
-                ? 'border-grass text-grass'
+                ? 'border-field text-field'
                 : 'border-ink-soft/40',
           )}
         >
@@ -45,7 +45,7 @@ export function LevelGroupHeader({ label, count, selection }: Props) {
       <span
         className={cn(
           'text-xs font-medium tabular-nums',
-          hasSelected ? 'text-grass-soft' : 'text-ink-soft',
+          hasSelected ? 'text-field-soft' : 'text-ink-soft',
         )}
       >
         {hasSelected
@@ -74,7 +74,7 @@ export function LevelGroupHeader({ label, count, selection }: Props) {
       }
       aria-label={`Selecionar todos: ${label} (${count})`}
       onClick={selection.onToggleAll}
-      className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-grass"
+      className="flex w-full items-center gap-3 rounded-lg py-1.5 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-field"
     >
       {inner}
     </button>

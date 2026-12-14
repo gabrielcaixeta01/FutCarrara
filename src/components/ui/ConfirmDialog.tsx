@@ -48,7 +48,7 @@ export function ConfirmDialog({
         aria-modal="true"
         aria-labelledby="confirm-title"
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-sm rounded-2xl border border-line bg-pitch-soft p-6 shadow-xl"
+        className="w-full max-w-sm rounded-2xl border border-line bg-paper-soft p-6 shadow-xl"
       >
         <h2 id="confirm-title" className="text-lg font-semibold text-ink">
           {title}
@@ -59,7 +59,7 @@ export function ConfirmDialog({
             ref={cancelRef}
             type="button"
             onClick={onCancel}
-            className="h-12 flex-1 rounded-xl border border-line font-medium text-ink transition-colors hover:bg-line focus:outline-none focus-visible:ring-2 focus-visible:ring-grass"
+            className="h-12 flex-1 rounded-xl border border-line font-medium text-ink transition-colors hover:bg-line focus:outline-none focus-visible:ring-2 focus-visible:ring-field"
           >
             Cancelar
           </button>
@@ -69,7 +69,7 @@ export function ConfirmDialog({
             className={cn(
               'h-12 flex-1 rounded-xl font-semibold transition-colors focus:outline-none focus-visible:ring-2',
               tone === 'primary'
-                ? 'bg-grass text-pitch hover:bg-grass-soft focus-visible:ring-grass-soft'
+                ? 'bg-field text-paper hover:bg-field-soft focus-visible:ring-field-soft'
                 : 'bg-red-600 text-white hover:bg-red-500 focus-visible:ring-red-400',
             )}
           >

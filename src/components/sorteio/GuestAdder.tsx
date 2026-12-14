@@ -31,7 +31,7 @@ export function GuestAdder({ onAdd }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line font-medium text-ink-soft transition-colors hover:border-grass hover:text-grass-soft"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line font-medium text-ink-soft transition-colors hover:border-field hover:text-field-soft"
       >
         <Plus className="size-5" />
         Adicionar visitante
@@ -47,12 +47,12 @@ export function GuestAdder({ onAdd }: Props) {
         onChange={(e) => setName(e.target.value)}
         placeholder="Nome do visitante"
         autoComplete="off"
-        className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-pitch-soft px-4 text-base text-ink placeholder:text-ink-soft/75 focus:border-grass focus:outline-none focus-visible:ring-2 focus-visible:ring-grass"
+        className="h-12 min-w-0 flex-1 rounded-xl border border-line bg-paper-soft px-4 text-base text-ink placeholder:text-ink-soft/75 focus:border-field focus:outline-none focus-visible:ring-2 focus-visible:ring-field"
       />
       <button
         type="submit"
         disabled={!name.trim()}
-        className="flex h-12 shrink-0 items-center gap-1 rounded-xl bg-grass px-4 font-semibold text-pitch transition-colors hover:bg-grass-soft disabled:cursor-not-allowed disabled:opacity-40"
+        className="flex h-12 shrink-0 items-center gap-1 rounded-xl bg-field px-4 font-semibold text-paper transition-colors hover:bg-field-soft disabled:cursor-not-allowed disabled:opacity-40"
       >
         <Plus className="size-5" />
         Add
@@ -64,7 +64,7 @@ export function GuestAdder({ onAdd }: Props) {
           setOpen(false);
           setName('');
         }}
-        className="flex size-12 shrink-0 items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-pitch-soft hover:text-ink"
+        className="flex size-12 shrink-0 items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-paper-soft hover:text-ink"
       >
         <X className="size-5" />
       </button>

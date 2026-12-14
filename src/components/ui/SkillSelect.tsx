@@ -37,7 +37,7 @@ export function SkillSelect({
         aria-label={ariaLabel}
         value={value}
         onChange={(e) => onChange(Number(e.target.value) as Skill)}
-        className="h-12 w-full appearance-none rounded-xl border border-line bg-pitch-soft pl-3 pr-8 text-sm font-medium text-grass-soft focus:border-grass focus:outline-none focus-visible:ring-2 focus-visible:ring-grass"
+        className="h-12 w-full appearance-none rounded-xl border border-line bg-paper-soft pl-3 pr-8 text-sm font-medium text-field-soft focus:border-field focus:outline-none focus-visible:ring-2 focus-visible:ring-field"
       >
         {options.map((s) => (
           <option key={s} value={s}>

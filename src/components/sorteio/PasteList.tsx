@@ -65,7 +65,7 @@ export function PasteList({ roster, onApply, onAddGuest }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line font-medium text-ink-soft transition-colors hover:border-grass hover:text-grass-soft"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line font-medium text-ink-soft transition-colors hover:border-field hover:text-field-soft"
       >
         <ClipboardList className="size-5" />
         Colar lista
@@ -74,7 +74,7 @@ export function PasteList({ roster, onApply, onAddGuest }: Props) {
   }
 
   return (
-    <div className="space-y-3 rounded-2xl border border-line bg-pitch-soft/40 p-3">
+    <div className="space-y-3 rounded-2xl border border-line bg-paper-soft/40 p-3">
       <div className="flex items-start gap-2">
         <textarea
           ref={textareaRef}
@@ -82,13 +82,13 @@ export function PasteList({ roster, onApply, onAddGuest }: Props) {
           onChange={(e) => setText(e.target.value)}
           rows={5}
           placeholder={'Cole aqui a lista do grupo\n\n1. Fulano\n2. Beltrano'}
-          className="min-h-32 min-w-0 flex-1 rounded-xl border border-line bg-pitch-soft px-4 py-3 text-base text-ink placeholder:text-ink-soft/60 focus:border-grass focus:outline-none focus-visible:ring-2 focus-visible:ring-grass"
+          className="min-h-32 min-w-0 flex-1 rounded-xl border border-line bg-paper-soft px-4 py-3 text-base text-ink placeholder:text-ink-soft/60 focus:border-field focus:outline-none focus-visible:ring-2 focus-visible:ring-field"
         />
         <button
           type="button"
           aria-label="Fechar"
           onClick={close}
-          className="flex size-12 shrink-0 items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-pitch-soft hover:text-ink"
+          className="flex size-12 shrink-0 items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-paper-soft hover:text-ink"
         >
           <X className="size-5" />
         </button>
@@ -98,14 +98,14 @@ export function PasteList({ roster, onApply, onAddGuest }: Props) {
         <div className="space-y-3">
           {result.matched.length > 0 && (
             <section className="space-y-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-grass-soft">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-field-soft">
                 Reconhecidos · {result.matched.length}
               </h2>
               <ul className="flex flex-wrap gap-1.5">
                 {result.matched.map((m) => (
                   <li
                     key={m.player.id}
-                    className="flex items-center gap-1 rounded-lg bg-grass/15 px-2 py-1 text-sm text-grass-soft"
+                    className="flex items-center gap-1 rounded-lg bg-field/15 px-2 py-1 text-sm text-field-soft"
                   >
                     <Check className="size-3.5" />
                     {m.player.name}
@@ -144,8 +144,8 @@ export function PasteList({ roster, onApply, onAddGuest }: Props) {
                           className={cn(
                             'rounded-lg border px-2 py-1 text-sm transition-colors',
                             picks[a.raw] === c.id
-                              ? 'border-grass bg-grass/15 text-grass-soft'
-                              : 'border-line text-ink-soft hover:border-grass',
+                              ? 'border-field bg-field/15 text-field-soft'
+                              : 'border-line text-ink-soft hover:border-field',
                           )}
                         >
                           {c.name}
@@ -178,8 +178,8 @@ export function PasteList({ roster, onApply, onAddGuest }: Props) {
                         className={cn(
                           'flex items-center gap-1 rounded-lg border px-2 py-1 text-sm transition-colors',
                           done
-                            ? 'border-grass/40 text-grass-soft'
-                            : 'border-dashed border-line text-ink-soft hover:border-grass hover:text-grass-soft',
+                            ? 'border-field/40 text-field-soft'
+                            : 'border-dashed border-line text-ink-soft hover:border-field hover:text-field-soft',
                         )}
                       >
                         {done ? (
@@ -203,7 +203,7 @@ export function PasteList({ roster, onApply, onAddGuest }: Props) {
             type="button"
             onClick={apply}
             disabled={ids.length === 0}
-            className="h-12 w-full rounded-xl bg-grass font-semibold text-pitch transition-colors hover:bg-grass-soft disabled:cursor-not-allowed disabled:opacity-40"
+            className="h-12 w-full rounded-xl bg-field font-semibold text-paper transition-colors hover:bg-field-soft disabled:cursor-not-allowed disabled:opacity-40"
           >
             Selecionar {ids.length}
           </button>

@@ -54,10 +54,10 @@ export function SortearFooter({ count, formats, onPick, onClear }: Props) {
   return (
     <>
       <div className="fixed inset-x-0 bottom-[calc(7rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-md px-4">
-        <div className="space-y-2 rounded-2xl border border-line/70 bg-pitch-soft/95 p-3 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.85)] backdrop-blur-xl">
+        <div className="space-y-2 rounded-2xl border border-line/70 bg-paper-soft/95 p-3 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.85)] backdrop-blur-xl">
           <div className="flex items-center justify-between text-sm">
             <span>
-              <span className="font-bold tabular-nums text-grass-soft">
+              <span className="font-bold tabular-nums text-field-soft">
                 {count}
               </span>{' '}
               <span className="text-ink-soft">
@@ -80,7 +80,7 @@ export function SortearFooter({ count, formats, onPick, onClear }: Props) {
               <button
                 type="button"
                 onClick={() => onPick(format)}
-                className="flex h-14 w-full items-center justify-center gap-2.5 rounded-xl bg-grass text-pitch transition-all hover:bg-grass-soft active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-grass-soft"
+                className="flex h-14 w-full items-center justify-center gap-2.5 rounded-xl bg-field text-paper transition-all hover:bg-field-soft active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-field-soft"
               >
                 <Shuffle className="size-6" strokeWidth={2.5} />
                 <span className="font-display text-2xl uppercase leading-none tracking-wide">
@@ -95,7 +95,7 @@ export function SortearFooter({ count, formats, onPick, onClear }: Props) {
                       key={f.numTeams}
                       type="button"
                       onClick={() => onPick(f)}
-                      className="h-10 flex-1 rounded-xl border border-line text-sm font-medium text-ink-soft transition-colors hover:border-grass hover:text-grass-soft"
+                      className="h-10 flex-1 rounded-xl border border-line text-sm font-medium text-ink-soft transition-colors hover:border-field hover:text-field-soft"
                     >
                       ou {formatLabel(f)}
                     </button>

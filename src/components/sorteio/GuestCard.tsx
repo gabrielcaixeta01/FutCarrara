@@ -17,13 +17,13 @@ interface Props {
  */
 export function GuestCard({ guest, onSkill, onRemove }: Props) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-grass bg-grass/10 px-3 py-2.5">
+    <div className="flex items-center gap-3 rounded-xl border border-field bg-field/10 px-3 py-2.5">
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <span className="truncate font-medium text-ink">
             {guest.name}
           </span>
-          <span className="rounded-full bg-grass/20 px-2 py-0.5 text-xs font-medium text-grass-soft">
+          <span className="rounded-full bg-field/20 px-2 py-0.5 text-xs font-medium text-field-soft">
             visitante
           </span>
         </div>

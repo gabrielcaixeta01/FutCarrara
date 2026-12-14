@@ -10,7 +10,7 @@ export default function DestaquesPage() {
         <div className="flex items-center justify-between gap-3">
           <Link
             href="/"
-            className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-pitch-soft px-3.5 text-sm font-semibold text-ink-soft transition-colors hover:text-ink"
+            className="inline-flex h-10 items-center gap-2 rounded-full border border-line bg-paper-soft px-3.5 text-sm font-semibold text-ink-soft transition-colors hover:text-ink"
           >
             <ChevronLeft className="size-4" />
             Voltar
@@ -19,7 +19,7 @@ export default function DestaquesPage() {
         </div>
 
         <div className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-grass-soft">
+          <p className="text-xs font-bold uppercase tracking-[0.3em] text-field-soft">
             Jogadores destaque
           </p>
           <h1 className="font-display text-4xl uppercase leading-none tracking-tight text-ink">

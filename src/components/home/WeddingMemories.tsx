@@ -18,10 +18,10 @@ export function WeddingMemories() {
       <button
         type="button"
         aria-label="Ver memórias do casamento"
-        className="absolute right-5 top-5 z-20 inline-flex h-11 items-center gap-2 rounded-full border border-flood/40 bg-pitch-soft/90 pl-1.5 pr-3.5 text-flood shadow-[0_8px_24px_-12px_rgba(0,0,0,0.9)] backdrop-blur-sm transition-transform hover:scale-105 active:scale-95"
+        className="absolute right-5 top-5 z-20 inline-flex h-11 items-center gap-2 rounded-full border border-sun/40 bg-paper-soft/90 pl-1.5 pr-3.5 text-sun shadow-[0_8px_24px_-12px_rgba(0,0,0,0.9)] backdrop-blur-sm transition-transform hover:scale-105 active:scale-95"
         onClick={() => setOpen(true)}
       >
-        <span className="flex size-8 items-center justify-center rounded-full bg-flood text-pitch">
+        <span className="flex size-8 items-center justify-center rounded-full bg-sun text-paper">
           <Play className="ml-0.5 size-4 fill-current" />
         </span>
         <span className="font-display text-[0.72rem] uppercase tracking-[0.18em] text-ink">
@@ -59,19 +59,19 @@ function MemoriesPlayer({ onClose }: { onClose: () => void }) {
       role="dialog"
       aria-modal="true"
       aria-label="Memórias do casamento"
-      className="fixed inset-0 z-70 flex flex-col items-center justify-center gap-4 bg-pitch/90 px-6 backdrop-blur-md"
+      className="fixed inset-0 z-70 flex flex-col items-center justify-center gap-4 bg-paper/90 px-6 backdrop-blur-md"
       onClick={onClose}
     >
       <button
         type="button"
         aria-label="Fechar"
-        className="absolute right-5 top-[max(1.25rem,env(safe-area-inset-top))] flex size-11 items-center justify-center rounded-full border border-line bg-pitch-soft text-ink transition-transform active:scale-95"
+        className="absolute right-5 top-[max(1.25rem,env(safe-area-inset-top))] flex size-11 items-center justify-center rounded-full border border-line bg-paper-soft text-ink transition-transform active:scale-95"
         onClick={onClose}
       >
         <X className="size-5" />
       </button>
 
-      <p className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-flood">
+      <p className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-sun">
         Memórias do casamento
       </p>
 
@@ -83,7 +83,7 @@ function MemoriesPlayer({ onClose }: { onClose: () => void }) {
         loop
         controls
         preload="auto"
-        className="max-h-[72dvh] w-auto max-w-full rounded-3xl border border-flood/30 bg-black shadow-[0_24px_80px_-30px_rgba(0,0,0,0.9)]"
+        className="max-h-[72dvh] w-auto max-w-full rounded-3xl border border-sun/30 bg-black shadow-[0_24px_80px_-30px_rgba(0,0,0,0.9)]"
         onClick={(e) => e.stopPropagation()}
       />
 

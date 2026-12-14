@@ -79,14 +79,14 @@ export default function ElencoPage() {
 
   return (
     <main className="mx-auto min-h-dvh max-w-md pb-28 sm:pb-16">
-      <header className="sticky top-0 z-20 space-y-4 border-b border-line/70 bg-pitch/85 px-4 pb-4 pt-6 backdrop-blur-xl">
+      <header className="sticky top-0 z-20 space-y-4 border-b border-line/70 bg-paper/85 px-4 pb-4 pt-6 backdrop-blur-xl">
         <div className="flex items-end justify-between gap-3">
           <h1 className="font-display text-4xl uppercase leading-none tracking-tight text-ink">
             Elenco
           </h1>
           {players.length > 0 && (
-            <span className="rounded-full border border-line bg-pitch-soft px-3 py-1 text-xs font-medium text-ink-soft">
-              <span className="font-bold text-grass-soft">{activeCount}</span> de{' '}
+            <span className="rounded-full border border-line bg-paper-soft px-3 py-1 text-xs font-medium text-ink-soft">
+              <span className="font-bold text-field-soft">{activeCount}</span> de{' '}
               {players.length}
             </span>
           )}

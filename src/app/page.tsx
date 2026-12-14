@@ -25,16 +25,16 @@ export default function HomePage() {
           {/* Topo escuro: o status bar do iOS é translúcido e o céu é claro */}
           <div
             aria-hidden
-            className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-pitch/70 to-transparent"
+            className="absolute inset-x-0 top-0 h-28 bg-linear-to-b from-paper/70 to-transparent"
           />
           <div
             aria-hidden
-            className="absolute inset-x-0 bottom-0 h-36 bg-linear-to-t from-pitch via-pitch/70 to-transparent"
+            className="absolute inset-x-0 bottom-0 h-36 bg-linear-to-t from-paper via-paper/70 to-transparent"
           />
         </div>
 
         <div className="team-reveal relative -mt-12 space-y-3 px-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-flood/40 bg-pitch/60 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-flood backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sun/40 bg-paper/60 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-sun backdrop-blur-sm">
             <Heart className="size-3 fill-current" />
             Edição recém-casado
           </span>
@@ -53,7 +53,7 @@ export default function HomePage() {
         <div className="team-reveal mt-8" style={{ animationDelay: '90ms' }}>
           <Link
             href="/sorteio"
-            className="group relative block overflow-hidden rounded-3xl bg-linear-to-br from-grass to-grass-deep p-6 text-pitch transition-all active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-grass-soft focus-visible:ring-offset-2 focus-visible:ring-offset-pitch"
+            className="group relative block overflow-hidden rounded-3xl bg-linear-to-br from-field to-field-deep p-6 text-paper transition-all active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-field-soft focus-visible:ring-offset-2 focus-visible:ring-offset-paper"
           >
             {/* Ondas como marca d'água, cortadas pela borda do card */}
             <svg
@@ -74,7 +74,7 @@ export default function HomePage() {
             </svg>
 
             <div className="flex items-start justify-between">
-              <span className="flex size-12 items-center justify-center rounded-2xl bg-pitch text-grass">
+              <span className="flex size-12 items-center justify-center rounded-2xl bg-paper text-field">
                 <Shuffle className="size-6" strokeWidth={2.5} />
               </span>
               <ArrowRight className="size-6 transition-transform group-hover:translate-x-1" />
@@ -85,7 +85,7 @@ export default function HomePage() {
               <br />
               times
             </span>
-            <p className="mt-3 max-w-52 text-sm font-semibold leading-snug text-pitch/80">
+            <p className="mt-3 max-w-52 text-sm font-semibold leading-snug text-paper/80">
               Marca quem veio. O sorteio faz o resto.
             </p>
           </Link>
@@ -133,13 +133,13 @@ function WeddingPolaroid() {
             className="object-cover"
           />
         </div>
-        <figcaption className="mt-3 text-center font-display text-xl uppercase leading-none tracking-wide text-pitch">
+        <figcaption className="mt-3 text-center font-display text-xl uppercase leading-none tracking-wide text-paper">
           Ele disse sim
         </figcaption>
       </figure>
       <p className="mt-6 max-w-64 text-center text-sm text-ink-soft">
         Primeiro fut do Carrara casado.{' '}
-        <span className="text-flood">Pega leve na canela do noivo.</span>
+        <span className="text-sun">Pega leve na canela do noivo.</span>
       </p>
     </section>
   );
@@ -159,9 +159,9 @@ function SecondaryCard({
   return (
     <Link
       href={href}
-      className="group flex h-full flex-col gap-3 rounded-2xl border border-line bg-pitch-soft p-4 transition-colors hover:border-grass/50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-grass"
+      className="group flex h-full flex-col gap-3 rounded-2xl border border-line bg-paper-soft p-4 transition-colors hover:border-field/50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-field"
     >
-      <span className="flex size-10 items-center justify-center rounded-xl bg-pitch-raised text-grass-soft">
+      <span className="flex size-10 items-center justify-center rounded-xl bg-paper-raised text-field-soft">
         <Icon className="size-5" />
       </span>
       <span>

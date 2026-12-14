@@ -90,7 +90,7 @@ export default function ResultadoPage() {
           <button
             type="button"
             onClick={() => setShowLevels((v) => !v)}
-            className="flex items-center gap-1.5 rounded-full border border-line bg-pitch-soft px-3 py-1.5 text-xs font-semibold text-ink-soft transition-colors hover:text-ink"
+            className="flex items-center gap-1.5 rounded-full border border-line bg-paper-soft px-3 py-1.5 text-xs font-semibold text-ink-soft transition-colors hover:text-ink"
           >
             {showLevels ? (
               <EyeOff className="size-4" />
@@ -109,7 +109,7 @@ export default function ResultadoPage() {
           <p className="text-ink-soft">Nenhum sorteio ainda.</p>
           <Link
             href="/sorteio"
-            className="h-11 rounded-xl bg-grass px-5 font-semibold leading-11 text-pitch hover:bg-grass-soft"
+            className="h-11 rounded-xl bg-field px-5 font-semibold leading-11 text-paper hover:bg-field-soft"
           >
             Tirar times
           </Link>
@@ -148,7 +148,7 @@ export default function ResultadoPage() {
             <button
               type="button"
               onClick={sendToWhatsApp}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-grass font-semibold text-pitch transition-colors hover:bg-grass-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-grass-soft"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-field font-semibold text-paper transition-colors hover:bg-field-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-field-soft"
             >
               {copied ? (
                 <Check className="size-5" />
@@ -166,7 +166,7 @@ export default function ResultadoPage() {
             <button
               type="button"
               onClick={() => setConfirmReshuffle(true)}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line font-medium text-ink transition-colors hover:bg-line focus:outline-none focus-visible:ring-2 focus-visible:ring-grass"
+              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-line font-medium text-ink transition-colors hover:bg-line focus:outline-none focus-visible:ring-2 focus-visible:ring-field"
             >
               <RefreshCw className="size-5" />
               Sortear de novo

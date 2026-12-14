@@ -2,22 +2,22 @@
 
 @theme {
   /* Edição casado: o Carrara casou na praia, então o campo virou mar ao
-     entardecer. Os nomes dos tokens ficaram (pitch/grass/...) pra não mexer em
-     todo componente — só os valores mudaram. */
+     entardecer. Os tokens foram renomeados pra nomes neutros (paper/field/sun) no
+     refactor da edição 2027, sem acoplar o nome à paleta. */
 
   /* Mar à noite, em camadas — do fundo à superfície levantada */
-  --color-pitch: #0a1820;
-  --color-pitch-soft: #0f2129;
-  --color-pitch-raised: #152c36;
+  --color-paper: #0a1820;
+  --color-paper-soft: #0f2129;
+  --color-paper-raised: #152c36;
   --color-line: #1f3c48;
 
   /* Água turquesa — o acento */
-  --color-grass: #2dd4bf;
-  --color-grass-soft: #5eead4;
-  --color-grass-deep: #0f766e;
+  --color-field: #2dd4bf;
+  --color-field-soft: #5eead4;
+  --color-field-deep: #0f766e;
 
   /* Areia ao pôr do sol (usar com muita parcimônia) */
-  --color-flood: #f3d9a4;
+  --color-sun: #f3d9a4;
 
   /* Texto marfim, cor do vestido — não branco puro */
   --color-ink: #f6f1e7;
@@ -33,17 +33,17 @@
 
 body {
   min-height: 100dvh;
-  background-color: var(--color-pitch);
+  background-color: var(--color-paper);
   /* Água no topo, areia quente no pé. Os dois somem ao rolar. */
   background-image:
     radial-gradient(
       140% 70% at 50% -18%,
-      color-mix(in oklab, var(--color-grass) 14%, transparent),
+      color-mix(in oklab, var(--color-field) 14%, transparent),
       transparent 55%
     ),
     radial-gradient(
       120% 50% at 50% 115%,
-      color-mix(in oklab, var(--color-flood) 7%, transparent),
+      color-mix(in oklab, var(--color-sun) 7%, transparent),
       transparent 60%
     );
   color: var(--color-ink);
@@ -73,8 +73,8 @@ body {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 42%, color-mix(in oklab, var(--color-grass) 18%, transparent), transparent 42%),
-    linear-gradient(180deg, color-mix(in oklab, var(--color-pitch) 82%, black), color-mix(in oklab, var(--color-pitch-soft) 88%, black));
+    radial-gradient(circle at 50% 42%, color-mix(in oklab, var(--color-field) 18%, transparent), transparent 42%),
+    linear-gradient(180deg, color-mix(in oklab, var(--color-paper) 82%, black), color-mix(in oklab, var(--color-paper-soft) 88%, black));
 }
 
 .splash-screen__card {
@@ -124,8 +124,8 @@ body {
   background: linear-gradient(
     180deg,
     transparent 40%,
-    color-mix(in oklab, var(--color-pitch) 70%, transparent) 72%,
-    var(--color-pitch) 100%
+    color-mix(in oklab, var(--color-paper) 70%, transparent) 72%,
+    var(--color-paper) 100%
   );
 }
 
@@ -240,7 +240,7 @@ body {
 }
 
 ::selection {
-  background: color-mix(in oklab, var(--color-grass) 35%, transparent);
+  background: color-mix(in oklab, var(--color-field) 35%, transparent);
 }
 
 /* Reveal dos times: entrada em cascata quando a tela de resultado monta.
