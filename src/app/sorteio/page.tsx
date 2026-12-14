@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import type { Format, Player, Skill } from '@/types';
+import type { DrawRules, Format, Player, Skill } from '@/types';
 import { ROSTER } from '@/lib/roster';
-import { drawTeams, validFormats } from '@/lib/balance';
+import { drawTeams, validateRules, validFormats } from '@/lib/balance';
 import { loadSelection, saveLastResult, saveSelection } from '@/lib/storage';
 import { normalizeText, uid } from '@/lib/utils';
 import { LEVELS_DESC, levelName, levelOf } from '@/lib/levels';
@@ -15,7 +15,10 @@ import { SearchField } from '@/components/ui/SearchField';
 import { GuestAdder } from '@/components/sorteio/GuestAdder';
 import { PasteList } from '@/components/sorteio/PasteList';
 import { GuestCard } from '@/components/sorteio/GuestCard';
+import { RulesEditor } from '@/components/sorteio/RulesEditor';
 import { SortearFooter } from '@/components/sorteio/SortearFooter';
+
+const NO_RULES: DrawRules = { together: [], apart: [] };
 
 export default function SorteioPage() {
   const router = useRouter();
@@ -23,6 +26,7 @@ export default function SorteioPage() {
   const [query, setQuery] = useState('');
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [guests, setGuests] = useState<Player[]>([]);
+  const [rules, setRules] = useState<DrawRules>(NO_RULES);
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
@@ -37,6 +41,7 @@ export default function SorteioPage() {
     if (stored) {
       setSelectedIds(stored.selectedIds);
       setGuests(stored.guests);
+      if (stored.rules) setRules(stored.rules);
     }
     setHydrated(true);
   }, []);
@@ -44,8 +49,8 @@ export default function SorteioPage() {
   // Só salva depois de hidratar, senão o estado inicial vazio atropela o salvo.
   useEffect(() => {
     if (!hydrated) return;
-    saveSelection({ selectedIds, guests });
-  }, [hydrated, selectedIds, guests]);
+    saveSelection({ selectedIds, guests, rules });
+  }, [hydrated, selectedIds, guests, rules]);
 
   const activePlayers = useMemo(() => ROSTER.filter((p) => p.active), []);
   const activeById = useMemo(
@@ -104,6 +109,12 @@ export default function SorteioPage() {
   // podem ficar desiguais em um jogador (17 → 6-6-5); quem escolhe é o admin.
   const formats = useMemo(() => validFormats(count), [count]);
 
+  // As regras são checadas contra o arranjo principal (o do CTA grande).
+  const rulesError = useMemo(
+    () => (formats[0] ? validateRules(pool, formats[0].sizes, rules) : null),
+    [pool, formats, rules],
+  );
+
   function toggle(id: string) {
     setSelectedIds((prev) =>
       prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
@@ -146,7 +157,7 @@ export default function SorteioPage() {
   function runDraw(format: Format) {
     // count === soma(sizes) garantido: validFormats só devolve arranjo exato.
     const seed = Date.now();
-    const result = drawTeams(pool, format.sizes, seed);
+    const result = drawTeams(pool, format.sizes, seed, undefined, rules);
     saveLastResult(result);
     router.push('/resultado');
   }
@@ -171,6 +182,13 @@ export default function SorteioPage() {
         />
 
         <GuestAdder onAdd={addGuest} />
+
+        <RulesEditor
+          players={pool}
+          sizes={formats[0]?.sizes ?? null}
+          rules={rules}
+          onChange={setRules}
+        />
 
         {guests.length > 0 && (
           <ul className="space-y-2">
@@ -261,10 +279,12 @@ export default function SorteioPage() {
       <SortearFooter
         count={count}
         formats={formats}
+        blocked={rulesError !== null}
         onPick={runDraw}
         onClear={() => {
           setSelectedIds([]);
           setGuests([]);
+          setRules(NO_RULES);
         }}
       />
     </main>

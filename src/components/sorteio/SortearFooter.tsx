@@ -34,6 +34,8 @@ interface Props {
   count: number;
   /** Arranjos possíveis para o total atual. Vazio = não dá pra dividir. */
   formats: Format[];
+  /** Regras sem solução: não deixa sortear até corrigir. */
+  blocked?: boolean;
   onPick: (format: Format) => void;
   onClear: () => void;
 }
@@ -44,7 +46,7 @@ interface Props {
  * outros ficam como botões menores embaixo. Quando nenhum fecha, uma instrução
  * do que mudar. Sempre visível, pra tela ter um lugar só de status.
  */
-export function SortearFooter({ count, formats, onPick, onClear }: Props) {
+export function SortearFooter({ count, formats, blocked = false, onPick, onClear }: Props) {
   // Limpar descarta dezenas de toques (e visitantes configurados) de uma vez:
   // vale uma pausa antes de acontecer.
   const [confirmClear, setConfirmClear] = useState(false);
@@ -79,8 +81,9 @@ export function SortearFooter({ count, formats, onPick, onClear }: Props) {
             <>
               <button
                 type="button"
+                disabled={blocked}
                 onClick={() => onPick(format)}
-                className="flex h-14 w-full items-center justify-center gap-2.5 rounded-xl bg-field text-paper transition-all hover:bg-field-soft active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-field-soft"
+                className="flex h-14 disabled:opacity-40 disabled:active:scale-100 w-full items-center justify-center gap-2.5 rounded-xl bg-field text-paper transition-all hover:bg-field-soft active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-field-soft"
               >
                 <Shuffle className="size-6" strokeWidth={2.5} />
                 <span className="font-display text-2xl uppercase leading-none tracking-wide">
@@ -94,8 +97,9 @@ export function SortearFooter({ count, formats, onPick, onClear }: Props) {
                     <button
                       key={f.numTeams}
                       type="button"
+                      disabled={blocked}
                       onClick={() => onPick(f)}
-                      className="h-10 flex-1 rounded-xl border border-line text-sm font-medium text-ink-soft transition-colors hover:border-field hover:text-field"
+                      className="h-10 flex-1 disabled:opacity-40 rounded-xl border border-line text-sm font-medium text-ink-soft transition-colors hover:border-field hover:text-field"
                     >
                       ou {formatLabel(f)}
                     </button>

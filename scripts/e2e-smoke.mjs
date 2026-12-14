@@ -83,6 +83,39 @@ try {
     'seleção sobrevive ao reload',
   );
 
+  // --- Regras: juntos, separados e contradição --------------------------------
+  console.log('regras');
+  const selA = page.getByLabel('Jogador A');
+  const selB = page.getByLabel('Jogador B');
+  const optName = async (sel, i) =>
+    (await sel.locator('option').nth(i).innerText()).trim();
+  const juntosA = await optName(selA, 1);
+  const juntosB = await optName(selA, 2);
+  const apartA = await optName(selA, 3);
+  const apartB = await optName(selA, 4);
+  await selA.selectOption({ index: 1 });
+  await selB.selectOption({ index: 2 });
+  await page.getByRole('button', { name: 'Juntos', exact: true }).click();
+  await selA.selectOption({ index: 3 });
+  await selB.selectOption({ index: 4 });
+  await page.getByRole('button', { name: 'Separados', exact: true }).click();
+  check(
+    (await page.getByRole('button', { name: 'Remover regra' }).count()) === 2,
+    'duas regras criadas',
+  );
+
+  // Contradição: o mesmo par junto e separado.
+  await selA.selectOption({ index: 1 });
+  await selB.selectOption({ index: 2 });
+  await page.getByRole('button', { name: 'Separados', exact: true }).click();
+  check((await page.locator('section[aria-label="Regras do sorteio"] [role="alert"]').count()) === 1, 'contradição mostra o erro');
+  check(
+    await page.locator('button', { hasText: /Sortear 2×5/ }).isDisabled(),
+    'botão de sortear desabilitado com erro',
+  );
+  await page.getByRole('button', { name: 'Remover regra' }).last().click();
+  check((await page.locator('section[aria-label="Regras do sorteio"] [role="alert"]').count()) === 0, 'erro some ao remover a regra');
+
   // --- Sorteia 2×5 -----------------------------------------------------------
   await page.locator('button', { hasText: /Sortear 2×5/ }).click();
   await page.waitForURL('**/resultado', { timeout: 5000 });
@@ -108,6 +141,22 @@ try {
     (await page.locator('button', { hasText: /Mandar pro grupo|Copiar pra WhatsApp/ }).count()) === 1,
     'botão de compartilhar presente',
   );
+
+  const teamOf = async (name) => {
+    const cards = await teamCards.all();
+    for (let i = 0; i < cards.length; i++) {
+      if ((await cards[i].locator('li', { hasText: name }).count()) > 0) return i;
+    }
+    return -1;
+  };
+  const [tj1, tj2, ta1, ta2] = [
+    await teamOf(juntosA),
+    await teamOf(juntosB),
+    await teamOf(apartA),
+    await teamOf(apartB),
+  ];
+  check(tj1 >= 0 && tj1 === tj2, 'par "juntos" caiu no mesmo time');
+  check(ta1 >= 0 && ta2 >= 0 && ta1 !== ta2, 'par "separados" caiu em times diferentes');
 
   // --- Passar por /sorteio não pode apagar os times --------------------------
   // Regressão: a nav de baixo tem "Sorteio" e "Times" lado a lado, e o app
