@@ -2,8 +2,10 @@
  * Smoke test do fluxo principal, contra o build estático em ./out:
  *
  *   seleciona 10 → recarrega (seleção sobrevive) → sorteia 2×5 →
- *   resultado com as seleções → passar por /sorteio não apaga os times →
- *   destaques renderizam.
+ *   pacotinho abre, "Pular" → resultado com as seleções (batendo com o sorteio
+ *   salvo) → recarregar não revela de novo → passar por /sorteio não apaga os
+ *   times → re-sortear revela de novo (reload no meio, fim sozinho, reduzir
+ *   movimento) → destaques renderizam.
  *
  * Uso:  npm run build && npm run test:e2e
  * Requer o Chromium do Playwright (uma vez): npx playwright install chromium
@@ -33,6 +35,9 @@ const MIME = {
   '.webp': 'image/webp',
   '.json': 'application/json',
   '.woff2': 'font/woff2',
+  // Payload RSC do export. Sem text/plain o Next desiste da navegação
+  // client-side e recarrega a página (com splash); a Vercel serve assim.
+  '.txt': 'text/plain',
 };
 
 const server = http.createServer((req, res) => {
@@ -119,12 +124,31 @@ try {
   // --- Sorteia 2×5 -----------------------------------------------------------
   await page.locator('button', { hasText: /Sortear 2×5/ }).click();
   await page.waitForURL('**/resultado', { timeout: 5000 });
-  await page.waitForTimeout(SPLASH_MS);
 
-  console.log('resultado');
+  // --- Revelação em pacotinho ------------------------------------------------
+  // Navegação client-side: a splash não volta, o pacote abre na hora.
+  console.log('revelação');
   // Os times são identificados por seleção da Copa (lib/teams.ts), não por
   // "Time 1"/"Time 2": o card é um <section> com a bandeira e o nome num <h2>.
   const teamCards = page.locator('section:has(h2)');
+  const reveal = page.getByRole('dialog', { name: 'Revelação do sorteio' });
+  const skip = page.getByRole('button', { name: 'Pular', exact: true });
+  const waitState = (loc, state, timeout) =>
+    loc.waitFor({ state, timeout }).then(
+      () => true,
+      () => false,
+    );
+  check(await waitState(reveal, 'visible', 3000), 'pacotinho aparece depois do sorteio');
+  check(await skip.isVisible(), '"Pular" visível no pacote');
+  check((await teamCards.count()) === 0, 'times escondidos durante a revelação');
+  // Deixa o pacote rasgar e umas cartas caírem; "Pular" continua lá.
+  await page.waitForTimeout(1800);
+  check(await reveal.isVisible(), 'revelação ainda em andamento');
+  check(await skip.isVisible(), '"Pular" visível durante as cartas');
+  await skip.click();
+  check(await waitState(reveal, 'detached', 2000), '"Pular" leva ao resultado');
+
+  console.log('resultado');
   check((await teamCards.count()) === 2, '2 times renderizam');
 
   const nomes = await teamCards.locator('h2').allInnerTexts();
@@ -158,6 +182,34 @@ try {
   check(tj1 >= 0 && tj1 === tj2, 'par "juntos" caiu no mesmo time');
   check(ta1 >= 0 && ta2 >= 0 && ta1 !== ta2, 'par "separados" caiu em times diferentes');
 
+  // A revelação é só apresentação: os times na tela são os do sorteio salvo,
+  // na mesma ordem, jogador por jogador.
+  const matchesSaved = async () => {
+    const saved = await page.evaluate(() =>
+      JSON.parse(sessionStorage.getItem('futcarrara:lastResult') ?? 'null'),
+    );
+    if (!saved || (await teamCards.count()) !== saved.teams.length) return false;
+    for (let i = 0; i < saved.teams.length; i++) {
+      const lis = await teamCards.nth(i).locator('li').allInnerTexts();
+      const names = saved.teams[i].players.map((p) => p.name);
+      if (lis.length !== names.length || !names.every((n, j) => lis[j].includes(n))) {
+        return false;
+      }
+    }
+    return true;
+  };
+  check(await matchesSaved(), 'times na tela batem com o sorteio salvo');
+
+  const antesReload = await page.locator('section li').allInnerTexts();
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(SPLASH_MS);
+  check((await reveal.count()) === 0, 'recarregar vai direto pro resultado');
+  check(
+    JSON.stringify(await page.locator('section li').allInnerTexts()) ===
+      JSON.stringify(antesReload),
+    'e mostra os mesmos times',
+  );
+
   // --- Passar por /sorteio não pode apagar os times --------------------------
   // Regressão: a nav de baixo tem "Sorteio" e "Times" lado a lado, e o app
   // limpava o resultado ao montar /sorteio — quem fosse conferir a seleção
@@ -174,6 +226,40 @@ try {
     JSON.stringify(antes) === JSON.stringify(depois),
     'e são exatamente os mesmos times',
   );
+  check((await reveal.count()) === 0, 'voltar pros times não revela de novo');
+
+  // --- Sortear de novo: seed nova revela de novo -----------------------------
+  console.log('sortear de novo');
+  const resortear = async () => {
+    await page.getByRole('button', { name: 'Sortear de novo' }).click();
+    await page.getByRole('button', { name: 'Sortear', exact: true }).click();
+  };
+
+  // Recarregar no meio da revelação cai direto no resultado.
+  await resortear();
+  check(await waitState(reveal, 'visible', 2000), 're-sortear abre outro pacotinho');
+  await page.waitForTimeout(800);
+  await page.reload({ waitUntil: 'networkidle' });
+  await page.waitForTimeout(SPLASH_MS);
+  check((await reveal.count()) === 0, 'recarregar no meio da revelação vai pro resultado');
+  check((await page.locator('section li').count()) === 10, 'com os 10 jogadores');
+  check(await matchesSaved(), 'e os times do sorteio novo');
+
+  // Sem pular: a revelação termina sozinha, dentro de ~10s.
+  await resortear();
+  check(await waitState(reveal, 'visible', 2000), 'pacotinho de novo');
+  const t0 = Date.now();
+  const ended = await waitState(reveal, 'detached', 11_000);
+  check(ended, `revelação termina sozinha (${Date.now() - t0}ms)`);
+  check(await matchesSaved(), 'e cai no resultado certo');
+
+  // "Reduzir movimento" do sistema: sem pacotinho, resultado direto.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await resortear();
+  await page.waitForTimeout(300);
+  check((await reveal.count()) === 0, 'com reduzir movimento, sem pacotinho');
+  check(await matchesSaved(), 'e o resultado aparece direto');
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
 
   // --- Álbum -----------------------------------------------------------------
   const rosterSrc = readFileSync(new URL('../src/lib/roster.ts', import.meta.url), 'utf8');

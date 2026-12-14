@@ -5,17 +5,26 @@ import Link from 'next/link';
 import { Check, Copy, Eye, EyeOff, RefreshCw, Share2 } from 'lucide-react';
 import type { DrawResult } from '@/types';
 import { drawTeams, rerollStarters } from '@/lib/balance';
-import { loadLastResult, saveLastResult } from '@/lib/storage';
+import { hasSeenReveal, loadLastResult, saveLastResult } from '@/lib/storage';
 import { GROUP_NAME } from '@/lib/roster';
 import { teamSelecoes } from '@/lib/teams';
 import { formatForWhatsApp } from '@/lib/whatsapp';
 import { TeamCard } from '@/components/resultado/TeamCard';
 import { StartersBanner } from '@/components/resultado/StartersBanner';
+import { PackReveal } from '@/components/resultado/PackReveal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
+
+/** Só no client (effect/handler): window não existe no render do export. */
+function prefersReducedMotion(): boolean {
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 export default function ResultadoPage() {
   const [result, setResult] = useState<DrawResult | null>(null);
   const [loading, setLoading] = useState(true);
+  // Pacotinho na frente do resultado: só num sorteio cuja revelação ainda não
+  // foi vista nesta sessão, e nunca com "reduzir movimento".
+  const [revealing, setRevealing] = useState(false);
   const [showLevels, setShowLevels] = useState(false);
   const [copied, setCopied] = useState(false);
   const [confirmReshuffle, setConfirmReshuffle] = useState(false);
@@ -23,8 +32,14 @@ export default function ResultadoPage() {
 
   // sessionStorage só existe no client: por isso o resultado entra num effect.
   // navigator idem — e decidir o rótulo do botão no render quebraria a hidratação.
+  // A decisão do pacotinho sai no mesmo effect, junto com o resultado: nada de
+  // um frame com os times antes do pacote (nem do pacote antes de saber).
   useEffect(() => {
-    setResult(loadLastResult());
+    const loaded = loadLastResult();
+    setResult(loaded);
+    setRevealing(
+      loaded !== null && !hasSeenReveal(loaded.seed) && !prefersReducedMotion(),
+    );
     setLoading(false);
     setCanShare(typeof navigator !== 'undefined' && !!navigator.share);
   }, []);
@@ -53,6 +68,7 @@ export default function ResultadoPage() {
     }
   }
 
+  // Re-sortear quem começa mantém a seed: os times são os mesmos, sem pacotinho.
   function rerollStartersHandler() {
     if (!result) return;
     const next = rerollStarters(result, Date.now());
@@ -72,6 +88,8 @@ export default function ResultadoPage() {
     setResult(next);
     saveLastResult(next);
     setConfirmReshuffle(false);
+    // Seed nova, times novos: abre outro pacotinho.
+    setRevealing(!prefersReducedMotion());
   }
 
   // Times de tamanhos diferentes (6-6-5): aí vale dizer quantos são em cada.
@@ -104,9 +122,17 @@ export default function ResultadoPage() {
         )}
       </header>
 
+      {result && revealing && (
+        <PackReveal
+          key={result.seed}
+          result={result}
+          onDone={() => setRevealing(false)}
+        />
+      )}
+
       {loading ? (
         <p className="py-16 text-center text-sm text-ink-soft/75">Carregando…</p>
-      ) : !result ? (
+      ) : revealing ? null : !result ? (
         <div className="flex flex-col items-center gap-4 py-16 text-center">
           <p className="text-ink-soft">Nenhum sorteio ainda.</p>
           <Link

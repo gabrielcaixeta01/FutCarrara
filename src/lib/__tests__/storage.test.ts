@@ -1,7 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  hasSeenReveal,
   loadLastResult,
   loadSelection,
+  markRevealSeen,
   saveLastResult,
   saveSelection,
   type DrawSelection,
@@ -152,6 +154,26 @@ describe('storage (com sessionStorage)', () => {
     expect(loadSelection()).toBeNull();
   });
 
+  it('revelação vista: false antes de marcar, true depois, false pra outra seed', () => {
+    expect(hasSeenReveal(1)).toBe(false);
+    markRevealSeen(1);
+    expect(hasSeenReveal(1)).toBe(true);
+    expect(hasSeenReveal(2)).toBe(false);
+  });
+
+  it('revelação guarda só o número da seed, sem mexer no resultado', () => {
+    saveLastResult(RESULT);
+    markRevealSeen(RESULT.seed);
+    expect(window.sessionStorage.getItem('futcarrara:revealSeen')).toBe(String(RESULT.seed));
+    expect(loadLastResult()).toEqual(RESULT);
+  });
+
+  it('revelação com valor lixo no storage → false', () => {
+    window.sessionStorage.setItem('futcarrara:revealSeen', 'abc');
+    expect(hasSeenReveal(Number.NaN)).toBe(false);
+    expect(hasSeenReveal(0)).toBe(false);
+  });
+
   it('resultado e seleção não se atropelam (chaves distintas)', () => {
     saveLastResult(RESULT);
     saveSelection({ selectedIds: ['a'], guests: [] });
@@ -166,5 +188,27 @@ describe('storage (sem window — SSR)', () => {
     expect(loadSelection()).toBeNull();
     expect(() => saveLastResult(RESULT)).not.toThrow();
     expect(() => saveSelection({ selectedIds: [], guests: [] })).not.toThrow();
+  });
+
+  it('revelação: storage indisponível → false, sem exceção', () => {
+    expect(() => markRevealSeen(1)).not.toThrow();
+    expect(hasSeenReveal(1)).toBe(false);
+  });
+});
+
+describe('storage (sessionStorage que lança)', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('revelação: getItem/setItem lançando → false, sem exceção', () => {
+    const boom = () => {
+      throw new Error('SecurityError');
+    };
+    vi.stubGlobal('window', {
+      sessionStorage: { getItem: boom, setItem: boom, removeItem: boom },
+    });
+    expect(() => markRevealSeen(1)).not.toThrow();
+    expect(hasSeenReveal(1)).toBe(false);
   });
 });

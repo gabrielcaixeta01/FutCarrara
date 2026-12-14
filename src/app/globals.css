@@ -176,6 +176,125 @@ body {
   animation: team-reveal 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* Revelação em pacotinho (PackReveal). Com "reduzir movimento" ela nem monta. */
+
+/* O pacote chega de cima e assenta, antes de rasgar (~600ms depois). */
+.pack-in {
+  animation: pack-in 380ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+
+@keyframes pack-in {
+  from {
+    opacity: 0;
+    transform: translateY(-24px) rotate(-6deg) scale(1.08);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(-2deg) scale(1);
+  }
+}
+
+/* As linhas de rasgo do topo e do corpo não são complementares: enquanto o topo
+   sobe, aparece um segundo selo "SORTEIO" por alguns frames. Quem esconde é a
+   velocidade: o topo arranca rápido e já está quase transparente em ~90ms. */
+.pack-tear-top {
+  transform-origin: 80% 30%;
+  animation: pack-tear-top 300ms cubic-bezier(0.2, 0.7, 0.4, 1) both;
+}
+
+@keyframes pack-tear-top {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+  }
+
+  30% {
+    opacity: 0.15;
+    transform: translate(-2%, -20%) rotate(-5deg);
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate(-4%, -60%) rotate(-8deg);
+  }
+}
+
+/* O corpo segura um instante (as cartas "saem") e afunda. Acaba antes do
+   quadro dos times assumir (TEAR_MS no componente). */
+.pack-tear-body {
+  animation: pack-tear-body 320ms 120ms ease-in both;
+}
+
+@keyframes pack-tear-body {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  to {
+    opacity: 0;
+    transform: translateY(18%) scale(0.92);
+  }
+}
+
+/* A carta cai no slot de costas (verso) e vira. Duas faces empilhadas, cada uma
+   escondendo as costas; o giro vai em .pack-card. A queda (com opacidade) fica
+   num contêiner por fora: opacity < 1 no mesmo elemento do preserve-3d achata
+   o 3D, e no começo da queda apareceria a frente espelhada em vez do verso. */
+.pack-card {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  transform: perspective(600px) rotateY(180deg);
+}
+
+.pack-card__face {
+  position: absolute;
+  inset: 0;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.pack-card__back {
+  transform: rotateY(180deg);
+}
+
+.pack-card-drop {
+  z-index: 1;
+  animation: pack-card-drop 280ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.pack-card-drop .pack-card {
+  animation: pack-card-flip 300ms 240ms cubic-bezier(0.3, 0.7, 0.3, 1) both;
+}
+
+@keyframes pack-card-drop {
+  from {
+    opacity: 0;
+    transform: translateY(-70%) rotate(-10deg) scale(1.35);
+  }
+
+  40% {
+    opacity: 1;
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) rotate(0deg) scale(1);
+  }
+}
+
+@keyframes pack-card-flip {
+  from {
+    transform: perspective(600px) rotateY(180deg);
+  }
+
+  to {
+    transform: perspective(600px) rotateY(0deg);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

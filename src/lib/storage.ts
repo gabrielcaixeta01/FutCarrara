@@ -1,8 +1,8 @@
 /**
  * Único módulo que toca storage do navegador — hoje só o sessionStorage, para
- * dois dados transitórios: o resultado do sorteio (de /sorteio até /resultado)
- * e a seleção em andamento (sobrevive a um reload acidental no meio dos toques).
- * Os dois morrem quando o app fecha.
+ * dados transitórios: o resultado do sorteio (de /sorteio até /resultado), a
+ * seleção em andamento (sobrevive a um reload acidental no meio dos toques) e a
+ * seed cuja revelação em pacotinho já foi vista. Todos morrem quando o app fecha.
  *
  * O elenco NÃO passa por aqui: é lista estática em `lib/roster.ts`, editada no
  * código. O app não persiste nada do usuário além da sessão.
@@ -16,6 +16,7 @@ import type { Player, Skill, Team, DrawResult, DrawRules } from '@/types';
 
 const RESULT_KEY = 'futcarrara:lastResult';
 const SELECTION_KEY = 'futcarrara:selection';
+const REVEAL_KEY = 'futcarrara:revealSeen';
 
 /** sessionStorage para o resultado do sorteio (transitório, some ao fechar). */
 function ss(): Storage | null {
@@ -132,6 +133,32 @@ export function loadLastResult(): DrawResult | null {
     return isDrawResult(parsed) ? parsed : null;
   } catch {
     return null;
+  }
+}
+
+// --- Revelação já vista (transitória) ----------------------------------------
+// Seed do último sorteio cujo pacotinho já foi aberto. Recarregar /resultado (ou
+// voltar pra ela) não revela de novo; um sorteio novo tem seed nova e revela.
+// Guarda só o número.
+
+export function markRevealSeen(seed: number): void {
+  const store = ss();
+  if (!store) return;
+  try {
+    store.setItem(REVEAL_KEY, String(seed));
+  } catch {
+    // best-effort.
+  }
+}
+
+export function hasSeenReveal(seed: number): boolean {
+  const store = ss();
+  if (!store) return false;
+  try {
+    // Comparação exata do texto: lixo ou string vazia nunca bate com uma seed.
+    return Number.isFinite(seed) && store.getItem(REVEAL_KEY) === String(seed);
+  } catch {
+    return false;
   }
 }
 

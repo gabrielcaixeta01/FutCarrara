@@ -1,0 +1,79 @@
+import { describe, expect, it } from 'vitest';
+import { revealOrder } from '../reveal';
+import type { DrawResult, Player, Skill, Team } from '@/types';
+
+const player = (name: string, skill: Skill): Player => ({
+  id: name,
+  name,
+  skill,
+  active: true,
+});
+
+const team = (players: Player[]): Team => {
+  const total = players.reduce((s, p) => s + p.skill, 0);
+  return { players, total, avg: Math.round((total / players.length) * 100) / 100 };
+};
+
+// 6-6-5: tamanhos diferentes, skills todos distintos dentro de cada faixa.
+const RESULT: DrawResult = {
+  teams: [
+    team([
+      player('A1', 5), player('A2', 4), player('A3', 3),
+      player('A4', 2), player('A5', 1), player('A6', 0),
+    ]),
+    team([
+      player('B1', 4.5), player('B2', 3.5), player('B3', 2.5),
+      player('B4', 1.5), player('B5', 0.5), player('B6', 3),
+    ]),
+    team([
+      player('C1', 4), player('C2', 3), player('C3', 2),
+      player('C4', 1), player('C5', 5),
+    ]),
+  ],
+  seed: 20270101,
+  spread: 0,
+  avgSpread: 0,
+};
+
+const key = (p: { team: number; slot: number }) => `${p.team}:${p.slot}`;
+
+describe('revealOrder', () => {
+  it('é uma permutação de todas as posições (team, slot)', () => {
+    const order = revealOrder(RESULT);
+    const total = RESULT.teams.reduce((n, t) => n + t.players.length, 0);
+    expect(order).toHaveLength(total);
+    expect(new Set(order.map(key)).size).toBe(total);
+    for (const { team: t, slot } of order) {
+      expect(RESULT.teams[t]?.players[slot]).toBeDefined();
+    }
+  });
+
+  it('mesma seed → mesma ordem', () => {
+    expect(revealOrder(RESULT)).toEqual(revealOrder({ ...RESULT }));
+  });
+
+  it('seeds diferentes → ordens diferentes', () => {
+    const a = revealOrder(RESULT).map(key).join();
+    const b = revealOrder({ ...RESULT, seed: RESULT.seed + 1 }).map(key).join();
+    expect(a).not.toBe(b);
+  });
+
+  it('não depende de starters (re-sortear quem começa não muda a ordem)', () => {
+    const withStarters: DrawResult = { ...RESULT, starters: [2, 0], next: 1, starterSeed: 9 };
+    expect(revealOrder(withStarters)).toEqual(revealOrder(RESULT));
+  });
+
+  it('não revela em ordem decrescente de skill (não vaza o ranking)', () => {
+    for (const seed of [RESULT.seed, 1, 2, 3, 42]) {
+      const skills = revealOrder({ ...RESULT, seed }).map(
+        ({ team: t, slot }) => RESULT.teams[t]!.players[slot]!.skill,
+      );
+      const desc = [...skills].sort((x, y) => y - x);
+      expect(skills).not.toEqual(desc);
+    }
+  });
+
+  it('resultado sem times → ordem vazia', () => {
+    expect(revealOrder({ ...RESULT, teams: [] })).toEqual([]);
+  });
+});
