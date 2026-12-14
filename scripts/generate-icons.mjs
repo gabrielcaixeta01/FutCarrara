@@ -1,63 +1,55 @@
-// Gera os ícones do PWA em public/ a partir de um SVG desenhado aqui.
+// Gera os ícones do PWA a partir da arte de design/figurinhas/icone-app.jpeg.
 // Uso: node scripts/generate-icons.mjs
-// Requer rsvg-convert ou sips (macOS) no PATH — nada de dependência npm.
+// Requer sips (macOS); não adiciona dependência npm.
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const BG = '#1f7a4d'; // field
-const LINE = '#f4ecd8'; // paper
-const FG = '#f4ecd8'; // paper
+const ROOT = dirname(dirname(fileURLToPath(import.meta.url)));
+const SOURCE = join(ROOT, 'design/figurinhas/icone-app.jpeg');
+const OUTPUT = join(ROOT, 'public');
 
-// scale < 1 encolhe o conteúdo para a safe zone de ícones maskable.
-function iconSvg(scale) {
-  const r = Math.round(148 * scale);
-  const fontSize = Math.round(190 * scale);
-  const baseline = Math.round(256 + 66 * scale);
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" fill="${BG}"/>
-  <line x1="0" y1="256" x2="512" y2="256" stroke="${LINE}" stroke-width="14"/>
-  <circle cx="256" cy="256" r="${r}" fill="${BG}" stroke="${LINE}" stroke-width="14"/>
-  <text x="256" y="${baseline}" text-anchor="middle"
-    font-family="Helvetica Neue, Helvetica, Arial, sans-serif"
-    font-weight="900" font-size="${fontSize}" fill="${FG}">FC</text>
-</svg>
-`;
-}
-
-function hasCommand(cmd) {
-  try {
-    execFileSync(cmd, ['--version'], { stdio: 'ignore' });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function rasterize(svgPath, pngPath, size) {
-  if (hasCommand('rsvg-convert')) {
-    execFileSync('rsvg-convert', ['-w', String(size), '-h', String(size), svgPath, '-o', pngPath]);
-  } else {
-    execFileSync('sips', ['-s', 'format', 'png', '-z', String(size), String(size), svgPath, '--out', pngPath], { stdio: 'ignore' });
-  }
+function resize(source, output, size) {
+  execFileSync(
+    'sips',
+    ['--resampleHeightWidth', String(size), String(size), source, '--out', output],
+    { stdio: 'ignore' },
+  );
 }
 
 const targets = [
-  { file: 'icon-192.png', size: 192, scale: 1 },
-  { file: 'icon-512.png', size: 512, scale: 1 },
-  { file: 'icon-maskable-512.png', size: 512, scale: 0.75 },
-  { file: 'apple-touch-icon.png', size: 180, scale: 1 },
+  { file: 'icon-192.png', size: 192 },
+  { file: 'icon-512.png', size: 512 },
+  { file: 'apple-touch-icon.png', size: 180 },
 ];
 
 const tmp = mkdtempSync(join(tmpdir(), 'futcarrara-icons-'));
 try {
-  for (const { file, size, scale } of targets) {
-    const svgPath = join(tmp, `${file}.svg`);
-    writeFileSync(svgPath, iconSvg(scale));
-    rasterize(svgPath, join('public', file), size);
+  for (const { file, size } of targets) {
+    const output = join(OUTPUT, file);
+    resize(SOURCE, output, size);
     console.log(`public/${file} (${size}x${size})`);
   }
+
+  const maskableContent = join(tmp, 'maskable-content.png');
+  resize(SOURCE, maskableContent, 384);
+  execFileSync(
+    'sips',
+    [
+      '--padToHeightWidth',
+      '512',
+      '512',
+      '--padColor',
+      'F4ECD8',
+      maskableContent,
+      '--out',
+      join(OUTPUT, 'icon-maskable-512.png'),
+    ],
+    { stdio: 'ignore' },
+  );
+  console.log('public/icon-maskable-512.png (512x512)');
 } finally {
   rmSync(tmp, { recursive: true, force: true });
 }
