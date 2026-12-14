@@ -55,7 +55,7 @@ describe('PlayerCard', () => {
     expect(markup).toContain('aria-label="Carta de Jogador Teste"');
     expect(markup).toContain('src="/figurinhas/moldura-prata.webp"');
     expect(markup).toContain('src="/figurinhas/silhueta.webp"');
-    expect(markup).toContain('aspect-[847/1184]');
+    expect(markup).toContain('aspect-847/1184');
     expect(markup).toContain('RIT');
     expect(markup).toContain('CHU');
     expect(markup).toContain('PAS');
@@ -72,7 +72,7 @@ describe('PlayerCard', () => {
     expect(markup).toContain('aria-label="Verso da carta de Jogador Teste"');
     expect(markup).toContain('src="/figurinhas/verso-carta.webp"');
     expect(markup).toContain('alt="Verso da carta de Jogador Teste"');
-    expect(markup).toContain('aspect-[847/1184]');
+    expect(markup).toContain('aspect-847/1184');
     expect(markup).not.toContain('moldura-prata.webp');
   });
 });

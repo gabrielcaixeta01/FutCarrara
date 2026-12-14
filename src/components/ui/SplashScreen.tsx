@@ -39,7 +39,7 @@ export function SplashScreen() {
           <br />
           Carrara
         </p>
-        <div className="splash-screen__sticker mx-auto mt-6 w-fit rounded-md border-[5px] border-paper-raised bg-field px-5 py-1 shadow-[0_3px_0_0_var(--color-line)] outline outline-1 outline-line">
+        <div className="splash-screen__sticker mx-auto mt-6 w-fit rounded-md border-[5px] border-paper-raised bg-field px-5 py-1 shadow-[0_3px_0_0_var(--color-line)] outline outline-line">
           <span className="font-display text-6xl leading-none tracking-tight text-sun">
             2027
           </span>

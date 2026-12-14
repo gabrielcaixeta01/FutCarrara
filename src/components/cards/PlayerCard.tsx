@@ -60,7 +60,7 @@ export function PlayerCard({
   return (
     <article
       className={cn(
-        'relative isolate aspect-[847/1184] overflow-hidden',
+        'relative isolate aspect-847/1184 overflow-hidden',
         size === 'sm' ? 'w-36' : 'w-56',
       )}
       style={{ containerType: 'inline-size' }}
@@ -87,7 +87,7 @@ export function PlayerCard({
             name={player.name}
             photo={player.photo}
             size="lg"
-            className="absolute z-0 !size-auto rounded-none bg-paper-soft"
+            className="absolute z-0 size-auto! rounded-none bg-paper-soft"
             style={areaStyle(CARD_FRAME.photoWindow)}
           />
           {/* eslint-disable-next-line @next/next/no-img-element -- export estático, sem otimizador */}
