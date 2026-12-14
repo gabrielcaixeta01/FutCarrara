@@ -23,7 +23,7 @@ export function GuestCard({ guest, onSkill, onRemove }: Props) {
           <span className="truncate font-medium text-ink">
             {guest.name}
           </span>
-          <span className="rounded-full bg-field/20 px-2 py-0.5 text-xs font-medium text-field-soft">
+          <span className="rounded-full bg-field/20 px-2 py-0.5 text-xs font-medium text-field">
             visitante
           </span>
         </div>
@@ -40,7 +40,7 @@ export function GuestCard({ guest, onSkill, onRemove }: Props) {
         type="button"
         onClick={onRemove}
         aria-label={`Remover visitante ${guest.name}`}
-        className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-red-500/15 hover:text-red-400 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
+        className="flex size-11 shrink-0 items-center justify-center rounded-xl text-ink-soft transition-colors hover:bg-ball/15 hover:text-ball focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
       >
         <X className="size-5" />
       </button>

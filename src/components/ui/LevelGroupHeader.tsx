@@ -45,7 +45,7 @@ export function LevelGroupHeader({ label, count, selection }: Props) {
       <span
         className={cn(
           'text-xs font-medium tabular-nums',
-          hasSelected ? 'text-field-soft' : 'text-ink-soft',
+          hasSelected ? 'text-field' : 'text-ink-soft',
         )}
       >
         {hasSelected

@@ -193,7 +193,7 @@ export default function SorteioPage() {
             </p>
             <p className="text-sm text-ink-soft/75">
               Adicione visitantes acima ou{' '}
-              <Link href="/elenco" className="text-field-soft underline">
+              <Link href="/elenco" className="text-field underline">
                 ative jogadores no elenco
               </Link>
               .

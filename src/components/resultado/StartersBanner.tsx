@@ -19,7 +19,7 @@ export function StartersBanner({ starters, next, selecoes, onReroll }: Props) {
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-field/40 bg-field/10 px-4 py-3">
       <div className="space-y-0.5">
         <p className="text-sm text-ink">
-          <span className="font-semibold text-field-soft">Começam:</span>{' '}
+          <span className="font-semibold text-field">Começam:</span>{' '}
           {selecoes[a]?.name} × {selecoes[b]?.name}
         </p>
         {next !== undefined && (
@@ -31,7 +31,7 @@ export function StartersBanner({ starters, next, selecoes, onReroll }: Props) {
       <button
         type="button"
         onClick={onReroll}
-        className="flex items-center gap-1.5 text-sm text-ink-soft transition-colors hover:text-field-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-field focus-visible:rounded"
+        className="flex items-center gap-1.5 text-sm text-ink-soft transition-colors hover:text-field focus:outline-none focus-visible:ring-2 focus-visible:ring-field focus-visible:rounded"
       >
         <Shuffle className="size-4" />
         sortear quem começa

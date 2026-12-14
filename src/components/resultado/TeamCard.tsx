@@ -66,7 +66,7 @@ export function TeamCard({ selecao, team, showLevels, showSize }: Props) {
             <span className="flex min-w-0 items-center gap-2">
               <span className="truncate">{p.name}</span>
               {p.guest && (
-                <span className="shrink-0 rounded-full bg-field/15 px-1.5 py-0.5 text-xs text-field-soft">
+                <span className="shrink-0 rounded-full bg-field/15 px-1.5 py-0.5 text-xs text-field">
                   visitante
                 </span>
               )}

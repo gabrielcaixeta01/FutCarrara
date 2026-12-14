@@ -18,7 +18,7 @@ export function WeddingMemories() {
       <button
         type="button"
         aria-label="Ver memórias do casamento"
-        className="absolute right-5 top-5 z-20 inline-flex h-11 items-center gap-2 rounded-full border border-sun/40 bg-paper-soft/90 pl-1.5 pr-3.5 text-sun shadow-[0_8px_24px_-12px_rgba(0,0,0,0.9)] backdrop-blur-sm transition-transform hover:scale-105 active:scale-95"
+        className="absolute right-5 top-5 z-20 inline-flex h-11 items-center gap-2 rounded-full border border-sun/40 bg-paper-soft/90 pl-1.5 pr-3.5 text-field-deep shadow-[0_8px_24px_-12px_rgba(27,26,23,0.35)] backdrop-blur-sm transition-transform hover:scale-105 active:scale-95"
         onClick={() => setOpen(true)}
       >
         <span className="flex size-8 items-center justify-center rounded-full bg-sun text-paper">
@@ -71,7 +71,7 @@ function MemoriesPlayer({ onClose }: { onClose: () => void }) {
         <X className="size-5" />
       </button>
 
-      <p className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-sun">
+      <p className="text-[0.65rem] font-bold uppercase tracking-[0.3em] text-field-deep">
         Memórias do casamento
       </p>
 
@@ -83,7 +83,7 @@ function MemoriesPlayer({ onClose }: { onClose: () => void }) {
         loop
         controls
         preload="auto"
-        className="max-h-[72dvh] w-auto max-w-full rounded-3xl border border-sun/30 bg-black shadow-[0_24px_80px_-30px_rgba(0,0,0,0.9)]"
+        className="max-h-[72dvh] w-auto max-w-full rounded-3xl border border-sun/30 bg-black shadow-[0_24px_80px_-30px_rgba(27,26,23,0.35)]"
         onClick={(e) => e.stopPropagation()}
       />
 

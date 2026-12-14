@@ -34,7 +34,7 @@ export default function HomePage() {
         </div>
 
         <div className="team-reveal relative -mt-12 space-y-3 px-6">
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-sun/40 bg-paper/60 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-sun backdrop-blur-sm">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-sun/40 bg-paper/60 px-3 py-1 text-[0.65rem] font-bold uppercase tracking-[0.25em] text-field-deep backdrop-blur-sm">
             <Heart className="size-3 fill-current" />
             Edição recém-casado
           </span>
@@ -123,7 +123,7 @@ function WeddingPolaroid() {
       className="team-reveal mt-10 flex flex-col items-center"
       style={{ animationDelay: '320ms' }}
     >
-      <figure className="w-64 -rotate-3 rounded-sm bg-ink p-3 pb-4 shadow-[0_24px_60px_-24px_rgba(0,0,0,0.9)]">
+      <figure className="w-64 -rotate-3 rounded-sm bg-ink p-3 pb-4 shadow-[0_24px_60px_-24px_rgba(27,26,23,0.35)]">
         <div className="relative aspect-square overflow-hidden rounded-xs">
           <Image
             src="/casado/beijo.webp"
@@ -139,7 +139,7 @@ function WeddingPolaroid() {
       </figure>
       <p className="mt-6 max-w-64 text-center text-sm text-ink-soft">
         Primeiro fut do Carrara casado.{' '}
-        <span className="text-sun">Pega leve na canela do noivo.</span>
+        <span className="text-ink">Pega leve na canela do noivo.</span>
       </p>
     </section>
   );
@@ -161,7 +161,7 @@ function SecondaryCard({
       href={href}
       className="group flex h-full flex-col gap-3 rounded-2xl border border-line bg-paper-soft p-4 transition-colors hover:border-field/50 active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-field"
     >
-      <span className="flex size-10 items-center justify-center rounded-xl bg-paper-raised text-field-soft">
+      <span className="flex size-10 items-center justify-center rounded-xl bg-paper-raised text-field">
         <Icon className="size-5" />
       </span>
       <span>

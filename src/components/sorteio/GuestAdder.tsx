@@ -31,7 +31,7 @@ export function GuestAdder({ onAdd }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line font-medium text-ink-soft transition-colors hover:border-field hover:text-field-soft"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line font-medium text-ink-soft transition-colors hover:border-field hover:text-field"
       >
         <Plus className="size-5" />
         Adicionar visitante

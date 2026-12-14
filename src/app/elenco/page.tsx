@@ -86,7 +86,7 @@ export default function ElencoPage() {
           </h1>
           {players.length > 0 && (
             <span className="rounded-full border border-line bg-paper-soft px-3 py-1 text-xs font-medium text-ink-soft">
-              <span className="font-bold text-field-soft">{activeCount}</span> de{' '}
+              <span className="font-bold text-field">{activeCount}</span> de{' '}
               {players.length}
             </span>
           )}

@@ -19,7 +19,7 @@ export function MobileNav() {
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30">
       <div className="mx-auto max-w-md px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <nav className="pointer-events-auto flex items-center gap-1 rounded-[1.75rem] border border-line/70 bg-paper-soft/85 p-1.5 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.85)] backdrop-blur-xl">
+        <nav className="pointer-events-auto flex items-center gap-1 rounded-[1.75rem] border border-line/70 bg-paper-soft/85 p-1.5 shadow-[0_10px_40px_-10px_rgba(27,26,23,0.25)] backdrop-blur-xl">
           {ITEMS.map(({ href, label, icon: Icon }) => {
             const active = pathname === href;
             return (
@@ -30,7 +30,7 @@ export function MobileNav() {
                 className={cn(
                   'flex flex-1 flex-col items-center gap-1 rounded-[1.4rem] py-2.5 text-[10px] font-bold uppercase tracking-wide transition-all duration-200',
                   active
-                    ? 'bg-field text-paper shadow-[0_6px_18px_-4px_rgba(45,212,191,0.55)]'
+                    ? 'bg-field text-paper shadow-[0_6px_18px_-4px_rgba(31,122,77,0.55)]'
                     : 'text-ink-soft hover:text-ink',
                 )}
               >

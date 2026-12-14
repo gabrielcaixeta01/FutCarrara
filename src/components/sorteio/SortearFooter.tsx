@@ -54,10 +54,10 @@ export function SortearFooter({ count, formats, onPick, onClear }: Props) {
   return (
     <>
       <div className="fixed inset-x-0 bottom-[calc(7rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-md px-4">
-        <div className="space-y-2 rounded-2xl border border-line/70 bg-paper-soft/95 p-3 shadow-[0_10px_40px_-10px_rgba(0,0,0,0.85)] backdrop-blur-xl">
+        <div className="space-y-2 rounded-2xl border border-line/70 bg-paper-soft/95 p-3 shadow-[0_10px_40px_-10px_rgba(27,26,23,0.25)] backdrop-blur-xl">
           <div className="flex items-center justify-between text-sm">
             <span>
-              <span className="font-bold tabular-nums text-field-soft">
+              <span className="font-bold tabular-nums text-field">
                 {count}
               </span>{' '}
               <span className="text-ink-soft">
@@ -95,7 +95,7 @@ export function SortearFooter({ count, formats, onPick, onClear }: Props) {
                       key={f.numTeams}
                       type="button"
                       onClick={() => onPick(f)}
-                      className="h-10 flex-1 rounded-xl border border-line text-sm font-medium text-ink-soft transition-colors hover:border-field hover:text-field-soft"
+                      className="h-10 flex-1 rounded-xl border border-line text-sm font-medium text-ink-soft transition-colors hover:border-field hover:text-field"
                     >
                       ou {formatLabel(f)}
                     </button>

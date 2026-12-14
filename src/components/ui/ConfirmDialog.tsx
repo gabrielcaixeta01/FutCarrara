@@ -40,7 +40,7 @@ export function ConfirmDialog({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 p-4 sm:items-center"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-4 sm:items-center"
       onClick={onCancel}
     >
       <div
@@ -70,7 +70,7 @@ export function ConfirmDialog({
               'h-12 flex-1 rounded-xl font-semibold transition-colors focus:outline-none focus-visible:ring-2',
               tone === 'primary'
                 ? 'bg-field text-paper hover:bg-field-soft focus-visible:ring-field-soft'
-                : 'bg-red-600 text-white hover:bg-red-500 focus-visible:ring-red-400',
+                : 'bg-ball text-paper hover:brightness-110 focus-visible:ring-ball',
             )}
           >
             {confirmLabel}

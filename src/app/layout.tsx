@@ -1,14 +1,24 @@
 import type { Metadata, Viewport } from 'next';
-import { Anton, Manrope } from 'next/font/google';
+import { Bricolage_Grotesque, JetBrains_Mono, Manrope } from 'next/font/google';
 import './globals.css';
 import { MobileNav } from '@/components/ui/MobileNav';
 import { SplashScreen } from '@/components/ui/SplashScreen';
 import { ServiceWorkerRegister } from '@/components/ui/ServiceWorkerRegister';
 
-const anton = Anton({
-  weight: '400',
+// Display: Bricolage Grotesque, que no Google Fonts vai até 800 (ExtraBold),
+// pesado o bastante pro título de figurinha; por isso não precisa de Archivo
+// Black. Só o peso 800 é carregado, que é o único que a UI usa em display.
+const bricolage = Bricolage_Grotesque({
+  weight: '800',
   subsets: ['latin'],
-  variable: '--font-anton',
+  variable: '--font-bricolage',
+  display: 'swap',
+});
+
+// Mono pros números (placar, rating, contagens), com alinhamento tabular.
+const jetbrains = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains',
   display: 'swap',
 });
 
@@ -24,7 +34,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.json',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
     title: 'Fut Carrara',
   },
   icons: {
@@ -33,7 +43,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: '#0a1820',
+  themeColor: '#f4ecd8',
 };
 
 export default function RootLayout({
@@ -42,7 +52,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR" className={`${anton.variable} ${manrope.variable}`}>
+    <html lang="pt-BR" className={`${bricolage.variable} ${jetbrains.variable} ${manrope.variable}`}>
       <body className="min-h-dvh pb-[calc(7rem+env(safe-area-inset-bottom))] font-body">
         <SplashScreen />
         {children}

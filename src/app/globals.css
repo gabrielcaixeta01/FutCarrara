@@ -63,7 +63,7 @@ body {
   inset: 0;
   background:
     radial-gradient(circle at 50% 42%, color-mix(in oklab, var(--color-field) 18%, transparent), transparent 42%),
-    linear-gradient(180deg, color-mix(in oklab, var(--color-paper) 82%, black), color-mix(in oklab, var(--color-paper-soft) 88%, black));
+    linear-gradient(180deg, var(--color-paper), var(--color-paper-soft));
 }
 
 .splash-screen__card {
@@ -106,7 +106,7 @@ body {
   object-position: 50% 22%;
 }
 
-/* Véu escuro no pé pra o título ler sobre a areia clara da foto. */
+/* Véu de papel no pé pra o título ler sobre a areia clara da foto. */
 .splash-screen__shade {
   position: absolute;
   inset: 0;

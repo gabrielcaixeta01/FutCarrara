@@ -47,7 +47,7 @@ export function SplashScreen() {
       </div>
       <div className="splash-screen__shade" />
       <div className="splash-screen__title">
-        <p className="text-[0.7rem] font-bold uppercase tracking-[0.35em] text-sun">
+        <p className="text-[0.7rem] font-bold uppercase tracking-[0.35em] text-field-deep">
           Edição recém-casado
         </p>
         <p className="mt-2 font-display text-6xl uppercase leading-[0.85] text-ink">

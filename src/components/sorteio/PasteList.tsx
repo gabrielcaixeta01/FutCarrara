@@ -65,7 +65,7 @@ export function PasteList({ roster, onApply, onAddGuest }: Props) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line font-medium text-ink-soft transition-colors hover:border-field hover:text-field-soft"
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line font-medium text-ink-soft transition-colors hover:border-field hover:text-field"
       >
         <ClipboardList className="size-5" />
         Colar lista
@@ -98,14 +98,14 @@ export function PasteList({ roster, onApply, onAddGuest }: Props) {
         <div className="space-y-3">
           {result.matched.length > 0 && (
             <section className="space-y-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wide text-field-soft">
+              <h2 className="text-xs font-semibold uppercase tracking-wide text-field">
                 Reconhecidos · {result.matched.length}
               </h2>
               <ul className="flex flex-wrap gap-1.5">
                 {result.matched.map((m) => (
                   <li
                     key={m.player.id}
-                    className="flex items-center gap-1 rounded-lg bg-field/15 px-2 py-1 text-sm text-field-soft"
+                    className="flex items-center gap-1 rounded-lg bg-field/15 px-2 py-1 text-sm text-field"
                   >
                     <Check className="size-3.5" />
                     {m.player.name}
@@ -144,7 +144,7 @@ export function PasteList({ roster, onApply, onAddGuest }: Props) {
                           className={cn(
                             'rounded-lg border px-2 py-1 text-sm transition-colors',
                             picks[a.raw] === c.id
-                              ? 'border-field bg-field/15 text-field-soft'
+                              ? 'border-field bg-field/15 text-field'
                               : 'border-line text-ink-soft hover:border-field',
                           )}
                         >
@@ -178,8 +178,8 @@ export function PasteList({ roster, onApply, onAddGuest }: Props) {
                         className={cn(
                           'flex items-center gap-1 rounded-lg border px-2 py-1 text-sm transition-colors',
                           done
-                            ? 'border-field/40 text-field-soft'
-                            : 'border-dashed border-line text-ink-soft hover:border-field hover:text-field-soft',
+                            ? 'border-field/40 text-field'
+                            : 'border-dashed border-line text-ink-soft hover:border-field hover:text-field',
                         )}
                       >
                         {done ? (

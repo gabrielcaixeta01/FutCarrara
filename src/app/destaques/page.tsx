@@ -19,7 +19,7 @@ export default function DestaquesPage() {
         </div>
 
         <div className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-field-soft">
+          <p className="text-xs font-bold uppercase tracking-[0.3em] text-field">
             Jogadores destaque
           </p>
           <h1 className="font-display text-4xl uppercase leading-none tracking-tight text-ink">
