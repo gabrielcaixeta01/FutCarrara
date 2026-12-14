@@ -102,6 +102,56 @@ describe('storage (com sessionStorage)', () => {
     expect(loadSelection()).toBeNull();
   });
 
+  it('resultado antigo (sem rules) carrega', () => {
+    window.sessionStorage.setItem('futcarrara:lastResult', JSON.stringify(RESULT));
+    expect(loadLastResult()).toEqual(RESULT);
+  });
+
+  it('round-trip preserva as regras do resultado', () => {
+    const withRules: DrawResult = {
+      ...RESULT,
+      rules: { together: [['Ana', 'Bruno']], apart: [['Carla', 'Diego']] },
+    };
+    saveLastResult(withRules);
+    expect(loadLastResult()).toEqual(withRules);
+  });
+
+  it.each([
+    ['rules não é objeto', 'juntos'],
+    ['falta apart', { together: [] }],
+    ['par com 3 ids', { together: [['a', 'b', 'c']], apart: [] }],
+    ['par com número', { together: [], apart: [['a', 1]] }],
+    ['together não é array', { together: 'a,b', apart: [] }],
+  ])('resultado com rules malformado → null (%s)', (_, rules) => {
+    window.sessionStorage.setItem(
+      'futcarrara:lastResult',
+      JSON.stringify({ ...RESULT, rules }),
+    );
+    expect(() => loadLastResult()).not.toThrow();
+    expect(loadLastResult()).toBeNull();
+  });
+
+  it('seleção com regras faz round-trip; sem regras continua valendo', () => {
+    const selection: DrawSelection = {
+      selectedIds: ['a', 'b'],
+      guests: [],
+      rules: { together: [['a', 'b']], apart: [] },
+    };
+    saveSelection(selection);
+    expect(loadSelection()).toEqual(selection);
+    saveSelection({ selectedIds: ['a'], guests: [] });
+    expect(loadSelection()).toEqual({ selectedIds: ['a'], guests: [] });
+  });
+
+  it('seleção com rules malformado → null', () => {
+    window.sessionStorage.setItem(
+      'futcarrara:selection',
+      JSON.stringify({ selectedIds: ['a'], guests: [], rules: { together: [[1, 2]], apart: [] } }),
+    );
+    expect(() => loadSelection()).not.toThrow();
+    expect(loadSelection()).toBeNull();
+  });
+
   it('resultado e seleção não se atropelam (chaves distintas)', () => {
     saveLastResult(RESULT);
     saveSelection({ selectedIds: ['a'], guests: [] });

@@ -60,6 +60,19 @@ export interface DrawResult {
   next?: number;
   /** Seed usada para sortear os starters. Presente sempre que starters existir. */
   starterSeed?: number;
+  /** Regras usadas no sorteio, quando houve alguma. Re-sortear repassa adiante. */
+  rules?: DrawRules;
+}
+
+/**
+ * Regras do sorteio, em pares de ids. Valem antes do sorteio; o resultado
+ * continua sem edição manual. Par com id fora do pool é ignorado.
+ */
+export interface DrawRules {
+  /** Cada par cai no mesmo time. Encadeia: [a,b] e [b,c] juntam os três. */
+  together: Array<[string, string]>;
+  /** Cada par cai em times diferentes. */
+  apart: Array<[string, string]>;
 }
 
 /**

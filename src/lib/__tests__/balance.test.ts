@@ -3,9 +3,10 @@ import {
   drawTeams,
   formatLabel,
   rerollStarters,
+  validateRules,
   validFormats,
 } from '../balance';
-import type { Player, Skill } from '@/types';
+import type { DrawResult, DrawRules, Player, Skill } from '@/types';
 
 const mk = (skills: number[]): Player[] =>
   skills.map((s, i) => ({
@@ -348,5 +349,196 @@ describe('drawTeams com times desiguais', () => {
   it('lança em tamanhos inválidos', () => {
     expect(() => drawTeams(pool17, [17])).toThrow();
     expect(() => drawTeams(pool17, [6, 6, 5.5])).toThrow();
+  });
+});
+
+describe('regras do sorteio (juntos/separados)', () => {
+  const REALISTA = [
+    5, 5, 4.5, 4.5, 4.5, 4, 4, 4, 3.5, 3.5,
+    3.5, 3, 3, 3, 2.5, 2.5, 2, 1.5, 1, 1,
+  ];
+  const pool20 = mk(REALISTA);
+  const SIZES = [5, 5, 5, 5];
+
+  const ids = (r: DrawResult) => r.teams.map((t) => t.players.map((p) => p.id));
+  const teamOf = (r: DrawResult, id: string) =>
+    r.teams.findIndex((t) => t.players.some((p) => p.id === id));
+
+  /** Todos os pares de uma lista: [[a,b],[a,c],[b,c]...]. */
+  const allPairs = (list: string[]): Array<[string, string]> => {
+    const out: Array<[string, string]> = [];
+    for (let i = 0; i < list.length; i++) {
+      for (let j = i + 1; j < list.length; j++) out.push([list[i]!, list[j]!]);
+    }
+    return out;
+  };
+
+  it('sem regras: mesma seed, mesmo resultado de antes das regras', () => {
+    // Literais gravados rodando o código ANTERIOR às regras. Se isto quebrar, o
+    // caminho sem regras mudou a ordem de consumo do rng.
+    const r = drawTeams(pool20, SIZES, 42);
+    expect(ids(r)).toEqual([
+      ['p1', 'p12', 'p18', 'p5', 'p8'],
+      ['p10', 'p3', 'p17', 'p15', 'p7'],
+      ['p6', 'p9', 'p0', 'p19', 'p11'],
+      ['p16', 'p4', 'p13', 'p14', 'p2'],
+    ]);
+    expect(r.spread).toBe(0.5);
+    expect(r.avgSpread).toBe(0.1);
+    expect(r.starters).toEqual([0, 3]);
+    expect(r.next).toBe(2);
+    expect(r.starterSeed).toBe(2654435731);
+    expect(r.rules).toBeUndefined();
+
+    const r17 = drawTeams(mk(REALISTA.slice(0, 17)), [6, 6, 5], 42);
+    expect(ids(r17)).toEqual([
+      ['p0', 'p10', 'p16', 'p4', 'p12', 'p6'],
+      ['p5', 'p8', 'p7', 'p1', 'p14', 'p13'],
+      ['p2', 'p15', 'p9', 'p3', 'p11'],
+    ]);
+    expect(r17.spread).toBe(4);
+    expect(r17.avgSpread).toBe(0.07);
+  });
+
+  it('regras vazias são o mesmo que sem regras', () => {
+    const empty: DrawRules = { together: [], apart: [] };
+    expect(drawTeams(pool20, SIZES, 42, undefined, empty)).toEqual(
+      drawTeams(pool20, SIZES, 42),
+    );
+  });
+
+  it('together: o par cai sempre no mesmo time', () => {
+    const rules: DrawRules = { together: [['p0', 'p5']], apart: [] };
+    for (let seed = 0; seed < 50; seed++) {
+      const r = drawTeams(pool20, SIZES, seed, undefined, rules);
+      expect(teamOf(r, 'p0')).toBe(teamOf(r, 'p5'));
+      expect(r.teams.map((t) => t.players.length)).toEqual(SIZES);
+    }
+  });
+
+  it('apart: o par nunca cai no mesmo time', () => {
+    const rules: DrawRules = { together: [], apart: [['p2', 'p3']] };
+    for (let seed = 0; seed < 50; seed++) {
+      const r = drawTeams(pool20, SIZES, seed, undefined, rules);
+      expect(teamOf(r, 'p2')).not.toBe(teamOf(r, 'p3'));
+    }
+  });
+
+  it('together em cadeia mantém os três juntos', () => {
+    const rules: DrawRules = {
+      together: [
+        ['p0', 'p1'],
+        ['p1', 'p2'],
+      ],
+      apart: [],
+    };
+    for (let seed = 0; seed < 20; seed++) {
+      const r = drawTeams(pool20, SIZES, seed, undefined, rules);
+      const t = teamOf(r, 'p0');
+      expect(teamOf(r, 'p1')).toBe(t);
+      expect(teamOf(r, 'p2')).toBe(t);
+    }
+  });
+
+  it('juntos e separados ao mesmo tempo: avisa e lança', () => {
+    const rules: DrawRules = { together: [['p0', 'p1']], apart: [['p0', 'p1']] };
+    expect(validateRules(pool20, SIZES, rules)).toEqual(expect.any(String));
+    expect(() => drawTeams(pool20, SIZES, 1, undefined, rules)).toThrow();
+  });
+
+  it('contradição indireta pela cadeia também lança', () => {
+    const rules: DrawRules = {
+      together: [
+        ['p0', 'p1'],
+        ['p1', 'p2'],
+      ],
+      apart: [['p0', 'p2']],
+    };
+    expect(validateRules(pool20, SIZES, rules)).toEqual(expect.any(String));
+    expect(() => drawTeams(pool20, SIZES, 1, undefined, rules)).toThrow();
+  });
+
+  it('bloco maior que o maior time lança', () => {
+    const pool21 = mk(Array<number>(21).fill(3));
+    const chain = Array.from({ length: 8 }, (_, i) => `p${i}`);
+    const together = chain
+      .slice(1)
+      .map((id, i): [string, string] => [chain[i]!, id]);
+    const rules: DrawRules = { together, apart: [] };
+    expect(validateRules(pool21, [7, 7, 7], rules)).toEqual(expect.any(String));
+    expect(() => drawTeams(pool21, [7, 7, 7], 1, undefined, rules)).toThrow();
+  });
+
+  it('mais jogadores mutuamente separados do que times lança', () => {
+    const pool18 = mk(REALISTA.slice(0, 18));
+    const rules: DrawRules = {
+      together: [],
+      apart: allPairs(['p0', 'p1', 'p2', 'p3']),
+    };
+    expect(validateRules(pool18, [6, 6, 6], rules)).toEqual(expect.any(String));
+    expect(() => drawTeams(pool18, [6, 6, 6], 1, undefined, rules)).toThrow();
+  });
+
+  it('tantos separados quanto times é possível', () => {
+    const rules: DrawRules = {
+      together: [],
+      apart: allPairs(['p0', 'p1', 'p2', 'p3']),
+    };
+    expect(validateRules(pool20, SIZES, rules)).toBeNull();
+    const r = drawTeams(pool20, SIZES, 3, undefined, rules);
+    const teams = ['p0', 'p1', 'p2', 'p3'].map((id) => teamOf(r, id));
+    expect(new Set(teams).size).toBe(4);
+  });
+
+  it('id fora do pool é ignorado (regra órfã)', () => {
+    const rules: DrawRules = {
+      together: [['p0', 'fantasma']],
+      apart: [['ninguem', 'p3']],
+    };
+    expect(validateRules(pool20, SIZES, rules)).toBeNull();
+    const r = drawTeams(pool20, SIZES, 42, undefined, rules);
+    expect(ids(r)).toEqual(ids(drawTeams(pool20, SIZES, 42)));
+  });
+
+  it('mesma seed + mesmas regras = mesmo resultado', () => {
+    const rules: DrawRules = {
+      together: [['p0', 'p19']],
+      apart: [['p1', 'p2']],
+    };
+    expect(drawTeams(pool20, SIZES, 7, undefined, rules)).toEqual(
+      drawTeams(pool20, SIZES, 7, undefined, rules),
+    );
+  });
+
+  it('devolve as regras no resultado', () => {
+    const rules: DrawRules = { together: [['p0', 'p5']], apart: [['p1', 'p2']] };
+    expect(drawTeams(pool20, SIZES, 7, undefined, rules).rules).toEqual(rules);
+  });
+
+  it('rerollStarters preserva as regras', () => {
+    const rules: DrawRules = { together: [['p0', 'p5']], apart: [['p1', 'p2']] };
+    const r = drawTeams(pool20, SIZES, 7, undefined, rules);
+    expect(rerollStarters(r, 123).rules).toEqual(rules);
+    // Com 2 times é no-op, e o próprio result já carrega as regras.
+    const pool12 = mk([5, 4, 4, 3, 3, 3, 2, 2, 2, 1, 1, 0]);
+    const r2 = drawTeams(pool12, [6, 6], 7, undefined, rules);
+    expect(rerollStarters(r2, 123).rules).toEqual(rules);
+  });
+
+  it('regras folgadas (1 par) não estragam o equilíbrio', () => {
+    // O pior caso de um par: os dois craques juntos.
+    const rules: DrawRules = { together: [['p0', 'p1']], apart: [] };
+    let worst = 0;
+    for (let seed = 0; seed < 20; seed++) {
+      worst = Math.max(worst, drawTeams(pool20, SIZES, seed, undefined, rules).avgSpread);
+    }
+    expect(worst).toBeLessThanOrEqual(1.0);
+  });
+
+  it('sem regra violável, validateRules devolve null', () => {
+    expect(validateRules(pool20, SIZES, { together: [], apart: [] })).toBeNull();
+    expect(
+      validateRules(pool20, SIZES, { together: [['p0', 'p1']], apart: [['p0', 'p2']] }),
+    ).toBeNull();
   });
 });

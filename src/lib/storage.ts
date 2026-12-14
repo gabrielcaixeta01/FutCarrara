@@ -12,7 +12,7 @@
  * - Toda leitura passa por guard: try/catch no parse + validação de shape.
  *   Dado corrompido ou de versão antiga nunca derruba o app.
  */
-import type { Player, Skill, Team, DrawResult } from '@/types';
+import type { Player, Skill, Team, DrawResult, DrawRules } from '@/types';
 
 const RESULT_KEY = 'futcarrara:lastResult';
 const SELECTION_KEY = 'futcarrara:selection';
@@ -64,6 +64,25 @@ function isStarters(v: unknown): v is [number, number] {
   );
 }
 
+function isIdPair(v: unknown): v is [string, string] {
+  return (
+    Array.isArray(v) &&
+    v.length === 2 &&
+    typeof v[0] === 'string' &&
+    typeof v[1] === 'string'
+  );
+}
+
+function isDrawRules(v: unknown): v is DrawRules {
+  return (
+    isRecord(v) &&
+    Array.isArray(v.together) &&
+    v.together.every(isIdPair) &&
+    Array.isArray(v.apart) &&
+    v.apart.every(isIdPair)
+  );
+}
+
 function isTeam(v: unknown): v is Team {
   return (
     isRecord(v) &&
@@ -84,7 +103,8 @@ function isDrawResult(v: unknown): v is DrawResult {
     typeof v.avgSpread === 'number' &&
     (v.starters === undefined || isStarters(v.starters)) &&
     (v.next === undefined || typeof v.next === 'number') &&
-    (v.starterSeed === undefined || typeof v.starterSeed === 'number')
+    (v.starterSeed === undefined || typeof v.starterSeed === 'number') &&
+    (v.rules === undefined || isDrawRules(v.rules))
   );
 }
 
@@ -122,6 +142,8 @@ export function loadLastResult(): DrawResult | null {
 export interface DrawSelection {
   selectedIds: string[];
   guests: Player[];
+  /** Regras juntos/separados em montagem. Ausente em seleções antigas. */
+  rules?: DrawRules;
 }
 
 function isDrawSelection(v: unknown): v is DrawSelection {
@@ -130,7 +152,8 @@ function isDrawSelection(v: unknown): v is DrawSelection {
     Array.isArray(v.selectedIds) &&
     v.selectedIds.every((id) => typeof id === 'string') &&
     Array.isArray(v.guests) &&
-    v.guests.every(isPlayer)
+    v.guests.every(isPlayer) &&
+    (v.rules === undefined || isDrawRules(v.rules))
   );
 }
 

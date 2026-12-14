@@ -65,7 +65,9 @@ export default function ResultadoPage() {
     const pool = result.teams.flatMap((t) => t.players);
     // Mantém os mesmos tamanhos do sorteio atual, inclusive um 6-6-5.
     const sizes = result.teams.map((t) => t.players.length);
-    const next = drawTeams(pool, sizes, Date.now());
+    // Re-sortear mantém as travas: as regras do sorteio vão junto. Já valeram
+    // com este mesmo pool e estes tamanhos, então não lança.
+    const next = drawTeams(pool, sizes, Date.now(), undefined, result.rules);
 
     setResult(next);
     saveLastResult(next);
