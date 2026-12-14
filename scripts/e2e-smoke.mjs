@@ -267,7 +267,7 @@ try {
   let packsOpened = 0;
   while (Date.now() - t0 < 14_000 && (await reveal.count()) > 0) {
     const openPack = page.getByRole('button', { name: 'Abrir o pacotinho' });
-    if (await openPack.isEnabled().catch(() => false)) {
+    if ((await openPack.count()) > 0 && (await openPack.isEnabled())) {
       await openPack.click().catch(() => {});
       packsOpened++;
       await page.waitForTimeout(700);
