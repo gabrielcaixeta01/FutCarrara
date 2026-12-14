@@ -19,14 +19,22 @@ export interface RevealSlot {
 }
 
 /**
- * Permutação de todas as posições `(team, slot)` do resultado.
+ * Ordem de revelação: um time por vez (cada time tem o seu pacotinho), e dentro
+ * do time os jogadores em ordem embaralhada. A ordem dos times também é sorteada
+ * (não segue o índice do resultado). Cobre todas as posições `(team, slot)`.
  * O XOR desacopla esta sequência das outras que usam a mesma seed (o próprio
  * sorteio, as seleções), pra ordem de revelação não ecoar a ordem do sorteio.
  */
 export function revealOrder(result: DrawResult): RevealSlot[] {
-  const positions: RevealSlot[] = result.teams.flatMap((t, team) =>
-    t.players.map((_, slot) => ({ team, slot })),
-  );
   const rng = mulberry32((result.seed ^ 0x2c1b3c6d) >>> 0);
-  return shuffle(positions, rng);
+  const teamOrder = shuffle(
+    result.teams.map((_, team) => team),
+    rng,
+  );
+  return teamOrder.flatMap((team) =>
+    shuffle(
+      (result.teams[team]?.players ?? []).map((_, slot) => ({ team, slot })),
+      rng,
+    ),
+  );
 }

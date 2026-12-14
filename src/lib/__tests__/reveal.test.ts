@@ -11,23 +11,38 @@ const player = (name: string, skill: Skill): Player => ({
 
 const team = (players: Player[]): Team => {
   const total = players.reduce((s, p) => s + p.skill, 0);
-  return { players, total, avg: Math.round((total / players.length) * 100) / 100 };
+  return {
+    players,
+    total,
+    avg: Math.round((total / players.length) * 100) / 100,
+  };
 };
 
 // 6-6-5: tamanhos diferentes, skills todos distintos dentro de cada faixa.
 const RESULT: DrawResult = {
   teams: [
     team([
-      player('A1', 5), player('A2', 4), player('A3', 3),
-      player('A4', 2), player('A5', 1), player('A6', 0),
+      player('A1', 5),
+      player('A2', 4),
+      player('A3', 3),
+      player('A4', 2),
+      player('A5', 1),
+      player('A6', 0),
     ]),
     team([
-      player('B1', 4.5), player('B2', 3.5), player('B3', 2.5),
-      player('B4', 1.5), player('B5', 0.5), player('B6', 3),
+      player('B1', 4.5),
+      player('B2', 3.5),
+      player('B3', 2.5),
+      player('B4', 1.5),
+      player('B5', 0.5),
+      player('B6', 3),
     ]),
     team([
-      player('C1', 4), player('C2', 3), player('C3', 2),
-      player('C4', 1), player('C5', 5),
+      player('C1', 4),
+      player('C2', 3),
+      player('C3', 2),
+      player('C4', 1),
+      player('C5', 5),
     ]),
   ],
   seed: 20270101,
@@ -48,18 +63,48 @@ describe('revealOrder', () => {
     }
   });
 
+  it('revela um time inteiro por vez, sem intercalar', () => {
+    for (const seed of [RESULT.seed, 1, 2, 3, 42]) {
+      const teams = revealOrder({ ...RESULT, seed }).map((p) => p.team);
+      // Cada time forma um bloco contíguo: ao trocar de time, não volta a um já visto.
+      const seen = new Set<number>();
+      teams.forEach((t, i) => {
+        if (i > 0 && t !== teams[i - 1]) {
+          expect(seen.has(t)).toBe(false);
+        }
+        seen.add(t);
+      });
+      expect(seen.size).toBe(RESULT.teams.length);
+    }
+  });
+
+  it('a ordem dos times varia com a seed (não é sempre 0, 1, 2)', () => {
+    const firsts = new Set<number>();
+    for (let seed = 1; seed <= 30; seed++) {
+      firsts.add(revealOrder({ ...RESULT, seed })[0]!.team);
+    }
+    expect(firsts.size).toBeGreaterThan(1);
+  });
+
   it('mesma seed → mesma ordem', () => {
     expect(revealOrder(RESULT)).toEqual(revealOrder({ ...RESULT }));
   });
 
   it('seeds diferentes → ordens diferentes', () => {
     const a = revealOrder(RESULT).map(key).join();
-    const b = revealOrder({ ...RESULT, seed: RESULT.seed + 1 }).map(key).join();
+    const b = revealOrder({ ...RESULT, seed: RESULT.seed + 1 })
+      .map(key)
+      .join();
     expect(a).not.toBe(b);
   });
 
   it('não depende de starters (re-sortear quem começa não muda a ordem)', () => {
-    const withStarters: DrawResult = { ...RESULT, starters: [2, 0], next: 1, starterSeed: 9 };
+    const withStarters: DrawResult = {
+      ...RESULT,
+      starters: [2, 0],
+      next: 1,
+      starterSeed: 9,
+    };
     expect(revealOrder(withStarters)).toEqual(revealOrder(RESULT));
   });
 

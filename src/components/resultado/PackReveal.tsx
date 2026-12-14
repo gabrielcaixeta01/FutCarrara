@@ -16,7 +16,10 @@ interface Props {
 
 type Phase = 'pack' | 'tear' | 'cards';
 
-// Linha do tempo. O pacote espera o toque: nada rasga sozinho.
+// Linha do tempo. Cada time tem o seu pacote e ele espera o toque: nada rasga
+// sozinho. O orçamento abaixo só conta o que é automático.
+// Pausa entre o último jogador de um time e o pacote do próximo.
+const TEAM_HOLD_MS = 500;
 // Do rasgo até o quadro dos times: o topo sobe (~300ms) e o corpo some (~440ms).
 const TEAR_MS = 450;
 // Depois da última carta: dá tempo dela assentar antes de ir pro resultado.
@@ -27,9 +30,13 @@ const CARD_INTERVAL_MS = 350;
 const BUDGET_MS = 9_500;
 
 /** Intervalo entre cartas: 350ms, ou menos se não couber no orçamento. */
-function cardInterval(count: number): number {
+function cardInterval(count: number, teams: number): number {
   if (count === 0) return CARD_INTERVAL_MS;
-  const room = BUDGET_MS - TEAR_MS - HOLD_MS;
+  const room =
+    BUDGET_MS -
+    teams * TEAR_MS -
+    Math.max(0, teams - 1) * TEAM_HOLD_MS -
+    HOLD_MS;
   return Math.min(CARD_INTERVAL_MS, Math.floor(room / count));
 }
 
@@ -44,7 +51,20 @@ export function PackReveal({ result, onDone }: Props) {
   const [shown, setShown] = useState(0);
 
   const order = useMemo(() => revealOrder(result), [result]);
-  const step = cardInterval(order.length);
+  const step = cardInterval(order.length, result.teams.length);
+
+  // Times na ordem em que são revelados, e quantas cartas (acumuladas) cada
+  // um fecha: o time `teamPos` termina quando `shown` chega em `endsAt[teamPos]`.
+  const [teamPos, setTeamPos] = useState(0);
+  const { teamSeq, endsAt } = useMemo(() => {
+    const seq: number[] = [];
+    const ends: number[] = [];
+    order.forEach(({ team }, i) => {
+      if (seq[seq.length - 1] !== team) seq.push(team);
+      ends[seq.length - 1] = i + 1;
+    });
+    return { teamSeq: seq, endsAt: ends };
+  }, [order]);
   const selecoes = teamSelecoes(result.seed, result.teams.length);
   const cols = Math.max(1, ...result.teams.map((t) => t.players.length));
 
@@ -83,13 +103,30 @@ export function PackReveal({ result, onDone }: Props) {
       return;
     } else if (phase === 'tear') {
       id = window.setTimeout(() => setPhase('cards'), TEAR_MS);
-    } else if (shown < order.length) {
+    } else if (shown < (endsAt[teamPos] ?? order.length)) {
       id = window.setTimeout(() => setShown((s) => s + 1), step);
+    } else if (teamPos < teamSeq.length - 1) {
+      // Time completo: pausa curta e vem o pacote do próximo.
+      id = window.setTimeout(() => {
+        setTeamPos((t) => t + 1);
+        setPhase('pack');
+      }, TEAM_HOLD_MS);
     } else {
       id = window.setTimeout(finish, HOLD_MS);
     }
     return () => window.clearTimeout(id);
-  }, [phase, shown, order.length, step, finish]);
+  }, [
+    phase,
+    shown,
+    teamPos,
+    endsAt,
+    teamSeq.length,
+    order.length,
+    step,
+    finish,
+  ]);
+
+  const packTeam = teamSeq[teamPos] ?? 0;
 
   return (
     <div
@@ -104,7 +141,11 @@ export function PackReveal({ result, onDone }: Props) {
       {/* z-10: o topo do pacote voa por aqui no rasgo; "Pular" fica por cima. */}
       <div className="relative z-10 mx-auto flex w-full max-w-md items-center justify-between gap-3 px-4 pb-2 pt-[max(1.25rem,env(safe-area-inset-top))]">
         <p className="font-display text-xl uppercase leading-none tracking-tight text-ink">
-          {phase === 'cards' ? 'Os times' : 'Pacotinho'}
+          {phase === 'cards'
+            ? 'Os times'
+            : teamSeq.length > 1
+              ? `Pacotinho ${teamPos + 1} de ${teamSeq.length}`
+              : 'Pacotinho'}
         </p>
         <button
           type="button"
@@ -210,6 +251,7 @@ export function PackReveal({ result, onDone }: Props) {
             onClick={() => setPhase('tear')}
             disabled={phase !== 'pack'}
             aria-label="Abrir o pacotinho"
+            key={teamPos}
             className="pack-in relative aspect-659/1095 h-[min(62dvh,34rem)] focus:outline-none"
           >
             {/* As três artes têm o mesmo canvas (659×1095): empilhadas, casam
@@ -258,7 +300,9 @@ export function PackReveal({ result, onDone }: Props) {
               phase !== 'pack' && 'opacity-0',
             )}
           >
-            Toque para rasgar
+            {selecoes[packTeam]
+              ? `${selecoes[packTeam].flag} ${selecoes[packTeam].name} · toque para rasgar`
+              : 'Toque para rasgar'}
           </p>
         </div>
       )}

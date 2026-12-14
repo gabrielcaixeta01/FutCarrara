@@ -262,9 +262,21 @@ try {
   // Sem pular: a revelação termina sozinha, dentro de ~10s.
   await resortear();
   check(await waitState(reveal, 'visible', 2000), 'pacotinho de novo');
-  await page.getByRole('button', { name: 'Abrir o pacotinho' }).click();
   const t0 = Date.now();
-  const ended = await waitState(reveal, 'detached', 11_000);
+  // Um pacote por time: toca em cada um até a revelação acabar.
+  let packsOpened = 0;
+  while (Date.now() - t0 < 14_000 && (await reveal.count()) > 0) {
+    const openPack = page.getByRole('button', { name: 'Abrir o pacotinho' });
+    if (await openPack.isEnabled().catch(() => false)) {
+      await openPack.click().catch(() => {});
+      packsOpened++;
+      await page.waitForTimeout(700);
+    } else {
+      await page.waitForTimeout(150);
+    }
+  }
+  check(packsOpened === 2, `um pacote por time (${packsOpened} abertos)`);
+  const ended = (await reveal.count()) === 0;
   check(ended, `revelação termina sozinha (${Date.now() - t0}ms)`);
   check(await matchesSaved(), 'e cai no resultado certo');
 
