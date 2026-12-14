@@ -8,14 +8,12 @@ import { cn } from '@/lib/utils';
  * espírito do roster: pra mudar a resenha, edite aqui e faça deploy.
  */
 const PHRASES = [
-  // Edição casado
-  'Ele disse sim. O sorteio diz onde ele joga.',
-  'Primeiro fut de casado: a patroa liberou.',
-  'Lua de mel acabou. A bola voltou.',
-  'Aceita o time que o sorteio te deu?',
-  'Até que o apito final os separe.',
-  'O noivo pede: nada de carrinho.',
-  // Clássicas
+  'Hoje o sorteio não perdoa nem o craque.',
+  'Time bom é o que o sorteio te dá.',
+  'Pode chorar: o algoritmo não escuta.',
+  'Quem faltou não escolhe time.',
+  'Chega mais cedo e leva o colete bom.',
+  'Perna de pau também tem vez.',
   'O algoritmo não tem amigo.',
   'Fim da panelinha do Carrara.',
   'Quem chega por último vai pro gol.',

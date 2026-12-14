@@ -24,7 +24,7 @@ export interface HighlightPlayer {
   accent: string;
   /** Versões especiais declaradas à mão. Sem tier, a régua do rating decide
       (bronze até 64, prata até 74, ouro dali pra cima — ver HighlightCard). */
-  tier?: 'icon' | 'totw' | 'goat' | 'wedding';
+  tier?: 'icon' | 'totw' | 'goat';
 }
 
 /** Rating = média simples dos seis atributos, arredondada. */
@@ -40,37 +40,6 @@ export function ratingOf(player: HighlightPlayer): number {
 }
 
 export const HIGHLIGHTS: HighlightPlayer[] = [
-  {
-    id: 'destaque-carrara-casado',
-    name: 'Carrara Casado',
-    role: 'NOIVO',
-    foot: 'R',
-    image: '/CarraraCasado.webp',
-    imageAlt: 'Carrara de terno no dia do casamento',
-    pace: 99,
-    shot: 99,
-    pass: 99,
-    dribble: 98,
-    defense: 99,
-    physical: 99,
-    accent: 'from-[#fdfaf3] via-[#e9f3ef] to-[#a9dcd3]',
-    tier: 'wedding',
-  },
-  {
-    id: 'destaque-thiago-minhoca',
-    name: 'Thiago Minhoca',
-    role: 'PISO',
-    foot: 'R',
-    image: '/ThiagoMinhoca.webp',
-    imageAlt: 'Thiago fazendo a minhoca no chão da festa de casamento',
-    pace: 41,
-    shot: 70,
-    pass: 72,
-    dribble: 99,
-    defense: 30,
-    physical: 96,
-    accent: 'from-emerald-200/40 via-teal-700/22 to-stone-950/45',
-  },
   {
     id: 'destaque-caixeta',
     name: 'Caixeta',

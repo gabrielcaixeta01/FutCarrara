@@ -26,9 +26,8 @@ describe('shouldPrecache', () => {
     expect(shouldPrecache('_next/static/.hidden')).toBe(false);
   });
 
-  it('exclui vídeo', () => {
-    expect(shouldPrecache('casado/minhoca.mp4')).toBe(false);
-    expect(shouldPrecache('clipe.MOV')).toBe(false);
+  it('não trata vídeo de forma especial (o app não serve vídeo)', () => {
+    expect(shouldPrecache('clipe.mp4')).toBe(true);
     expect(shouldPrecache('casado/praia.webp')).toBe(true);
   });
 

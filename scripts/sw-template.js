@@ -49,10 +49,6 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Vídeo vai direto pra rede: o navegador pede em pedaços (Range) e o cache
-  // devolveria o arquivo inteiro, o que o Safari recusa.
-  if (/\.(mp4|mov|m4v|webm)$/i.test(url.pathname)) return;
-
   // Assets com hash no nome: cache-first, nunca mudam dentro de uma versão.
   if (isImmutable(url)) {
     event.respondWith(

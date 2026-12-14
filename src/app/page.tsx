@@ -2,13 +2,10 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowRight, Heart, Shuffle, Star, Users, type LucideIcon } from 'lucide-react';
 import { HomeTagline } from '@/components/home/HomeTagline';
-import { WeddingMemories } from '@/components/home/WeddingMemories';
 
 export default function HomePage() {
   return (
     <main className="relative mx-auto flex min-h-dvh max-w-md flex-col">
-      <WeddingMemories />
-
       {/* Capa da edição casado: o casal indo pro mar. A foto vai ancorada no
           pé (o céu sobra em cima, onde mora o botão das memórias) e o título
           entra por baixo do casal, no degradê que funde a foto com o fundo. */}
