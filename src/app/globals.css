@@ -152,6 +152,52 @@ body {
   }
 }
 
+/* Convite pra rasgar: depois de assentar, o pacote dá uma balançada curta e
+   para; repete a cada ~2,4s. Fica no invólucro das imagens, não no botão. */
+.pack-wiggle {
+  transform-origin: 50% 85%;
+  animation: pack-wiggle 2400ms 800ms ease-in-out infinite;
+}
+
+@keyframes pack-wiggle {
+  0%,
+  42%,
+  100% {
+    transform: rotate(0deg) scale(1);
+  }
+
+  8% {
+    transform: rotate(-4deg) scale(1.03);
+  }
+
+  16% {
+    transform: rotate(4deg) scale(1.03);
+  }
+
+  24% {
+    transform: rotate(-3deg) scale(1.02);
+  }
+
+  32% {
+    transform: rotate(2deg) scale(1.01);
+  }
+}
+
+.pack-hint {
+  animation: pack-hint 1600ms 600ms ease-in-out infinite;
+}
+
+@keyframes pack-hint {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
 /* As linhas de rasgo do topo e do corpo não são complementares: enquanto o topo
    sobe, aparece um segundo selo "SORTEIO" por alguns frames. Quem esconde é a
    velocidade: o topo arranca rápido e já está quase transparente em ~90ms. */

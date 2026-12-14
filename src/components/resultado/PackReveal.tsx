@@ -16,8 +16,7 @@ interface Props {
 
 type Phase = 'pack' | 'tear' | 'cards';
 
-// Linha do tempo. O pacote rasga sozinho se ninguém tocar.
-const TEAR_AT_MS = 600;
+// Linha do tempo. O pacote espera o toque: nada rasga sozinho.
 // Do rasgo até o quadro dos times: o topo sobe (~300ms) e o corpo some (~440ms).
 const TEAR_MS = 450;
 // Depois da última carta: dá tempo dela assentar antes de ir pro resultado.
@@ -30,7 +29,7 @@ const BUDGET_MS = 9_500;
 /** Intervalo entre cartas: 350ms, ou menos se não couber no orçamento. */
 function cardInterval(count: number): number {
   if (count === 0) return CARD_INTERVAL_MS;
-  const room = BUDGET_MS - TEAR_AT_MS - TEAR_MS - HOLD_MS;
+  const room = BUDGET_MS - TEAR_MS - HOLD_MS;
   return Math.min(CARD_INTERVAL_MS, Math.floor(room / count));
 }
 
@@ -81,7 +80,7 @@ export function PackReveal({ result, onDone }: Props) {
   useEffect(() => {
     let id: number;
     if (phase === 'pack') {
-      id = window.setTimeout(() => setPhase('tear'), TEAR_AT_MS);
+      return;
     } else if (phase === 'tear') {
       id = window.setTimeout(() => setPhase('cards'), TEAR_MS);
     } else if (shown < order.length) {
@@ -131,7 +130,10 @@ export function PackReveal({ result, onDone }: Props) {
           return (
             <div
               key={t}
-              className={cn('rounded-2xl border bg-paper-soft p-2.5', color.border)}
+              className={cn(
+                'rounded-2xl border bg-paper-soft p-2.5',
+                color.border,
+              )}
             >
               <p className="mb-2 flex items-center gap-2 px-1">
                 <span className="text-lg leading-none" aria-hidden>
@@ -148,13 +150,18 @@ export function PackReveal({ result, onDone }: Props) {
               </p>
               <div
                 className="grid gap-1.5"
-                style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
+                style={{
+                  gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))`,
+                }}
               >
                 {team.players.map((player, slot) => {
                   const revealed =
                     (revealIndex.get(`${t}:${slot}`) ?? Infinity) < shown;
                   return (
-                    <div key={player.id} className="flex min-w-0 flex-col gap-1">
+                    <div
+                      key={player.id}
+                      className="flex min-w-0 flex-col gap-1"
+                    >
                       <div className="relative aspect-847/1184 rounded-[8%] border border-dashed border-line">
                         <div
                           className={cn(
@@ -170,7 +177,11 @@ export function PackReveal({ result, onDone }: Props) {
                               aria-hidden
                               className="pack-card__face pack-card__back [&>article]:w-full"
                             >
-                              <PlayerCard player={player} size="sm" side="back" />
+                              <PlayerCard
+                                player={player}
+                                size="sm"
+                                side="back"
+                              />
                             </div>
                           </div>
                         </div>
@@ -203,35 +214,52 @@ export function PackReveal({ result, onDone }: Props) {
           >
             {/* As três artes têm o mesmo canvas (659×1095): empilhadas, casam
                 sem ajuste. O topo e o corpo já carregam escondidos, pro rasgo
-                não piscar. */}
-            {/* eslint-disable-next-line @next/next/no-img-element -- export estático, sem otimizador */}
-            <img
-              src="/figurinhas/pacote-fechado.webp"
-              alt=""
+                não piscar. O balanço fica num invólucro à parte pra não
+                brigar com a entrada (pack-in) do botão. */}
+            <span
               className={cn(
-                'absolute inset-0 size-full',
-                phase !== 'pack' && 'opacity-0',
+                'absolute inset-0 block',
+                phase === 'pack' && 'pack-wiggle',
               )}
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element -- export estático, sem otimizador */}
-            <img
-              src="/figurinhas/pacote-aberto-corpo.webp"
-              alt=""
-              className={cn(
-                'absolute inset-0 size-full',
-                phase === 'pack' ? 'opacity-0' : 'pack-tear-body',
-              )}
-            />
-            {/* eslint-disable-next-line @next/next/no-img-element -- export estático, sem otimizador */}
-            <img
-              src="/figurinhas/pacote-aberto-topo.webp"
-              alt=""
-              className={cn(
-                'absolute inset-0 size-full',
-                phase === 'pack' ? 'opacity-0' : 'pack-tear-top',
-              )}
-            />
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element -- export estático, sem otimizador */}
+              <img
+                src="/figurinhas/pacote-fechado.webp"
+                alt=""
+                className={cn(
+                  'absolute inset-0 size-full',
+                  phase !== 'pack' && 'opacity-0',
+                )}
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element -- export estático, sem otimizador */}
+              <img
+                src="/figurinhas/pacote-aberto-corpo.webp"
+                alt=""
+                className={cn(
+                  'absolute inset-0 size-full',
+                  phase === 'pack' ? 'opacity-0' : 'pack-tear-body',
+                )}
+              />
+              {/* eslint-disable-next-line @next/next/no-img-element -- export estático, sem otimizador */}
+              <img
+                src="/figurinhas/pacote-aberto-topo.webp"
+                alt=""
+                className={cn(
+                  'absolute inset-0 size-full',
+                  phase === 'pack' ? 'opacity-0' : 'pack-tear-top',
+                )}
+              />
+            </span>
           </button>
+          <p
+            aria-hidden="true"
+            className={cn(
+              'pack-hint pointer-events-none absolute inset-x-0 bottom-4 text-center font-display text-lg uppercase tracking-tight text-ink-soft',
+              phase !== 'pack' && 'opacity-0',
+            )}
+          >
+            Toque para rasgar
+          </p>
         </div>
       )}
     </div>

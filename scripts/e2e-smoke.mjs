@@ -149,7 +149,13 @@ try {
   check(await waitState(reveal, 'visible', 3000), 'pacotinho aparece depois do sorteio');
   check(await skip.isVisible(), '"Pular" visível no pacote');
   check((await teamCards.count()) === 0, 'times escondidos durante a revelação');
-  // Deixa o pacote rasgar e umas cartas caírem; "Pular" continua lá.
+  // O pacote espera o toque: sem tocar, nada rasga sozinho.
+  const pack = page.getByRole('button', { name: 'Abrir o pacotinho' });
+  await page.waitForTimeout(2000);
+  check(await pack.isVisible(), 'pacote continua fechado esperando o toque');
+  check((await pack.isEnabled()), 'e dá pra tocar nele');
+  // Toca: rasga e umas cartas caem; "Pular" continua lá.
+  await pack.click();
   await page.waitForTimeout(1800);
   check(await reveal.isVisible(), 'revelação ainda em andamento');
   check(await skip.isVisible(), '"Pular" visível durante as cartas');
@@ -256,6 +262,7 @@ try {
   // Sem pular: a revelação termina sozinha, dentro de ~10s.
   await resortear();
   check(await waitState(reveal, 'visible', 2000), 'pacotinho de novo');
+  await page.getByRole('button', { name: 'Abrir o pacotinho' }).click();
   const t0 = Date.now();
   const ended = await waitState(reveal, 'detached', 11_000);
   check(ended, `revelação termina sozinha (${Date.now() - t0}ms)`);
