@@ -5,3 +5,6 @@ out/
 *.tsbuildinfo
 next-env.d.ts
 .DS_Store
+
+# Originais pesados das figurinhas (PNG de 4–7 MB); só os webp em public/ e medidas.json vão pro git
+design/figurinhas/*.png
