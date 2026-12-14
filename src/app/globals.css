@@ -1,51 +1,40 @@
 @import 'tailwindcss';
 
 @theme {
-  /* Edição casado: o Carrara casou na praia, então o campo virou mar ao
-     entardecer. Os tokens foram renomeados pra nomes neutros (paper/field/sun) no
-     refactor da edição 2027, sem acoplar o nome à paleta. */
+  /* Edição 2027, tema "Álbum": papel de figurinha, tinta quente e gramado.
+     Nomes neutros (paper/field/sun) desde o refactor da edição 2027. */
 
-  /* Mar à noite, em camadas — do fundo à superfície levantada */
-  --color-paper: #0a1820;
-  --color-paper-soft: #0f2129;
-  --color-paper-raised: #152c36;
-  --color-line: #1f3c48;
+  /* Papel, em camadas — do fundo à superfície levantada */
+  --color-paper: #f4ecd8;
+  --color-paper-soft: #ebe1c8;
+  --color-paper-raised: #fffaeb;
+  --color-line: #d9ccaa;
 
-  /* Água turquesa — o acento */
-  --color-field: #2dd4bf;
-  --color-field-soft: #5eead4;
-  --color-field-deep: #0f766e;
+  /* Gramado — o acento (texto claro por cima: paper sobre field) */
+  --color-field: #1f7a4d;
+  --color-field-soft: #2e9a63;
+  --color-field-deep: #155a38;
 
-  /* Areia ao pôr do sol (usar com muita parcimônia) */
-  --color-sun: #f3d9a4;
+  /* Sol (amarelo de destaque) e bola (vermelho de alerta/ação) */
+  --color-sun: #f2b82e;
+  --color-ball: #e5382b;
 
-  /* Texto marfim, cor do vestido — não branco puro */
-  --color-ink: #f6f1e7;
-  --color-ink-soft: #9fb2b6;
+  /* Tinta quente, não preto puro */
+  --color-ink: #1b1a17;
+  --color-ink-soft: #6b6454;
 
-  --font-display: var(--font-anton), 'Arial Narrow', sans-serif;
+  --font-display: var(--font-bricolage), 'Arial Narrow', sans-serif;
   --font-body: var(--font-manrope), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, 'SF Mono', monospace;
 }
 
 :root {
-  color-scheme: dark;
+  color-scheme: light;
 }
 
 body {
   min-height: 100dvh;
   background-color: var(--color-paper);
-  /* Água no topo, areia quente no pé. Os dois somem ao rolar. */
-  background-image:
-    radial-gradient(
-      140% 70% at 50% -18%,
-      color-mix(in oklab, var(--color-field) 14%, transparent),
-      transparent 55%
-    ),
-    radial-gradient(
-      120% 50% at 50% 115%,
-      color-mix(in oklab, var(--color-sun) 7%, transparent),
-      transparent 60%
-    );
   color: var(--color-ink);
   font-family: var(--font-body);
   -webkit-font-smoothing: antialiased;
