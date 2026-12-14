@@ -21,7 +21,7 @@ export function WeddingMemories() {
         className="absolute right-5 top-5 z-20 inline-flex h-11 items-center gap-2 rounded-full border border-sun/40 bg-paper-soft/90 pl-1.5 pr-3.5 text-field-deep shadow-[0_8px_24px_-12px_rgba(27,26,23,0.35)] backdrop-blur-sm transition-transform hover:scale-105 active:scale-95"
         onClick={() => setOpen(true)}
       >
-        <span className="flex size-8 items-center justify-center rounded-full bg-sun text-paper">
+        <span className="flex size-8 items-center justify-center rounded-full bg-sun text-ink">
           <Play className="ml-0.5 size-4 fill-current" />
         </span>
         <span className="font-display text-[0.72rem] uppercase tracking-[0.18em] text-ink">
