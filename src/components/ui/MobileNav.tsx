@@ -10,7 +10,7 @@ const ITEMS = [
   { href: '/elenco', label: 'Elenco', icon: Users },
   { href: '/sorteio', label: 'Sorteio', icon: Shuffle },
   { href: '/resultado', label: 'Times', icon: Trophy },
-  { href: '/destaques', label: 'Cartas', icon: Star },
+  { href: '/destaques', label: 'Álbum', icon: Star },
 ] as const;
 
 export function MobileNav() {

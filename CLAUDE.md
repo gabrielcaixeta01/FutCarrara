@@ -23,7 +23,7 @@ Camadas, sem vazamento entre elas:
 
 1. **`src/lib/balance.ts`** — lógica de sorteio. Funções **puras**. Sem React, sem `localStorage`, sem `Date.now()` implícito, sem `Math.random()` direto. A seed entra como parâmetro. É o coração do app e é o único lugar com cobertura de teste obrigatória.
 2. **`src/lib/roster.ts`** — o elenco. Lista **estática**, editada à mão no código. Não vem de storage, não é editável pelo app. É a fonte única de verdade dos jogadores.
-3. **`src/lib/highlights.ts`** — as cartas de `/destaques`. Lista **estática** editada à mão, no mesmo espírito do `roster.ts` (a figurinha vai em `/public`, em webp). É uma lista à parte: carta não é jogador do elenco e não entra no sorteio (**vai mudar na 2027: ver "Edição 2027"**). O rating não é declarado — `ratingOf()` tira a média dos seis atributos, então mexer num stat move o overall sozinho.
+3. **`src/lib/cards.ts`** — as cartas de `/destaques` (o Álbum). Não há lista de cartas: cada jogador do `roster.ts` tem a sua, derivada dele. `statsOf()` pega os atributos declarados ou os deriva do `skill`; `ratingOf()`/`overallOf()` tiram a média dos seis atributos (mexer num stat move o overall); `tierOf()` dá a moldura. Régua: bronze ≤ 64, prata ≤ 74, ouro acima. `lib/album.ts` ordena o Álbum (ativos por overall decrescente, aposentados no fim).
 4. **`src/lib/parseList.ts`** — casa a lista de confirmados colada do WhatsApp contra o elenco. Função pura, sem storage e sem React: devolve reconhecidos, ambíguos e não identificados, e quem decide o que fazer é a UI (`components/sorteio/PasteList.tsx`).
 5. **`src/lib/storage.ts`** — único lugar que toca storage do navegador. Hoje só `sessionStorage`, para dois dados transitórios: o resultado de `/sorteio` até `/resultado` e a seleção em andamento (sobrevive a reload, morre ao fechar o app). **Nada do usuário é persistido além da sessão.**
 6. **`src/app/` + `src/components/`** — UI. Não implementa regra de negócio; só chama `lib`.
@@ -167,7 +167,7 @@ uma boa ideia, elas já foram consideradas — pergunte antes de trazer de volta
 | Termo | Significado |
 |---|---|
 | **Elenco** | Os jogadores do grupo. Lista estática em `lib/roster.ts`, editada no código. |
-| **Carta / Destaque** | Cartinha estilo FIFA da tela `/destaques`. Lista estática em `lib/highlights.ts`, separada do elenco. Tem seis atributos próprios (0–99), que **não** têm relação com o `skill` do sorteio (**na 2027 a carta vira o jogador real; relação skill × atributos pendente, ver "Edição 2027"**). |
+| **Carta / Destaque** | Cartinha estilo FIFA, uma por jogador do elenco, exibida no Álbum (`/destaques`). Derivada do `Player` via `lib/cards.ts`; os seis atributos são parte visual e **não** entram no sorteio (só o `skill` entra). Régua de moldura: bronze ≤ 64, prata ≤ 74, ouro acima. |
 | **Rating / Overall** | Média dos seis atributos de uma carta (`ratingOf`). Derivado, nunca declarado à mão. |
 | **Tier** | Moldura da carta. Sai da régua de rating (bronze/prata/ouro), salvo quando declarado à mão (`icon`, `totw`, `goat`). |
 | **Skill** | Nível do jogador, 0–5 em passos de 0.5. Definido pelo dono, no código. |
@@ -188,4 +188,4 @@ uma boa ideia, elas já foram consideradas — pergunte antes de trazer de volta
 - **O custo é por média, não por soma.** Times podem ter tamanhos diferentes (`6-6-5`), e aí soma pune o time menor por ter um jogador a menos. `DrawResult.spread` continua existindo pra exibição, mas quem decide o sorteio é `avgSpread`. O `shapeSpread` (desempate por perfil) só compara até o tamanho do menor time.
 - **`sessionStorage` é síncrono e só existe no client.** Todo acesso passa por `storage.ts` e roda dentro de `useEffect`, nunca no render. Componentes que dependem dele são `'use client'`. O elenco não tem esse problema: vem de `roster.ts`, é constante do bundle e pode ser lido no render.
 - **Não duplique regra de negócio na UI.** A tabela `EXACT` do `SortearFooter` é derivada de `validFormats()` no load do módulo (UI chamando lib é permitido). Se mexer nos formatos do `balance.ts`, ela acompanha sozinha — não a reescreva à mão.
-- **A régua de tier das cartas mora no `HighlightCard`, não na lib.** `ratingOf()` está em `lib/highlights.ts`, mas o corte bronze/prata/ouro está no componente. É a única regra de destaques fora da lib — se for mexer nos cortes, é lá. Considere mover pra lib se ela crescer.
+- **A régua de tier das cartas mora em `lib/cards.ts` (`tierOf`).** Bronze ≤ 64, prata ≤ 74, ouro acima. Mexer nos cortes é lá; o componente `PlayerCard` só consome.
