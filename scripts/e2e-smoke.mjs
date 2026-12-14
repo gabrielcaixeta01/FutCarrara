@@ -88,6 +88,14 @@ try {
     'seleção sobrevive ao reload',
   );
 
+  // Tema claro "álbum": fundo creme e color-scheme light.
+  const theme = await page.evaluate(() => ({
+    scheme: getComputedStyle(document.documentElement).colorScheme,
+    bg: getComputedStyle(document.body).backgroundColor,
+  }));
+  check(theme.scheme === 'light', 'tema claro (color-scheme: light)');
+  check(theme.bg !== 'rgb(0, 0, 0)' && /^rgb\((2[0-5]\d)/.test(theme.bg), `fundo claro (${theme.bg})`);
+
   // --- Regras: juntos, separados e contradição --------------------------------
   console.log('regras');
   const selA = page.getByLabel('Jogador A');

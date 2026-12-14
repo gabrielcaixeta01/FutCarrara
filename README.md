@@ -14,9 +14,10 @@ Este app resolve **só o sorteio inicial**. O que acontece depois (quem entra, q
    código (`src/lib/roster.ts`) e só o dono edita; a tela de elenco é só leitura.
 2. No dia do jogo, o admin marca quem confirmou.
 3. O app sugere os formatos possíveis (ex.: 20 selecionados → `4×5` ou `3×6`).
-4. Sorteia os times o mais equilibrados possível.
-5. Se forem 3+ times, sorteia também quais dois começam e quem entra depois.
-6. Botão pra copiar o resultado formatado e colar no grupo do WhatsApp.
+4. Sorteia os times o mais equilibrados possível, respeitando as regras opcionais de "juntos" e "separados".
+5. Revela o resultado num "pacotinho" de cartas (só apresentação; dá pra pular).
+6. Se forem 3+ times, sorteia também quais dois começam e quem entra depois.
+7. Botão pra copiar o resultado formatado e colar no grupo do WhatsApp.
 
 ## O que o app NÃO faz
 
@@ -36,7 +37,7 @@ Se algum desses virar necessidade real, aí sim se discute backend. Não antes.
 |---|---|---|
 | Framework | Next.js 15 (App Router) | Static export, deploy trivial |
 | Linguagem | TypeScript (strict) | |
-| UI | React 19 + Tailwind CSS v4 | |
+| UI | React 19 + Tailwind CSS v4 | Tema claro "álbum de figurinhas"; animações em CSS, sem lib |
 | Componentes | shadcn/ui | Base acessível, sem lock-in |
 | Persistência | nenhuma (elenco no código) | App single-user, offline-first |
 | Testes | Vitest | Foco no algoritmo de balanceamento |
@@ -46,7 +47,9 @@ Se algum desses virar necessidade real, aí sim se discute backend. Não antes.
 
 ## Regras de negócio
 
-- Skill é um inteiro de **0 a 5**. Só o admin edita.
+- Skill vai de **0 a 5** em passos de meio ponto. Só o admin edita, no código.
+- A UI mostra o **overall** da carta (média dos atributos), não estrelas; só o skill entra no sorteio.
+- Regras opcionais: pares que ficam juntos ou separados (regra impossível é recusada).
 - Jogadores por time: **5, 6 ou 7**.
 - Número de times: **2, 3 ou 4**.
 - O sorteio exige `selecionados === numTimes × porTime`. Sobras ficam de fora do sorteio.
@@ -73,21 +76,26 @@ src/
 │   ├── layout.tsx
 │   ├── page.tsx              # Home → atalhos p/ elenco e sorteio
 │   ├── elenco/page.tsx       # Elenco (só leitura): busca, filtros, níveis
-│   ├── sorteio/page.tsx      # Seleção dos confirmados + visitantes + formato
-│   └── resultado/page.tsx    # Times sorteados, quem começa, copiar pro zap
+│   ├── sorteio/page.tsx      # Seleção dos confirmados + visitantes + regras + formato
+│   ├── resultado/page.tsx    # Pacotinho, times sorteados, quem começa, copiar pro zap
+│   └── destaques/page.tsx    # Álbum: uma carta por jogador do elenco
 ├── components/
-│   ├── ui/                   # SearchField, ConfirmDialog, MobileNav, ...
+│   ├── ui/                   # PlayerPhoto, OverallBadge, OverallSlider, MobileNav, ...
+│   ├── cards/                # PlayerCard
 │   ├── elenco/               # PlayerRow, Filters
-│   ├── sorteio/              # PlayerTile, GuestAdder, GuestCard, SortearFooter
-│   └── resultado/            # TeamCard, StartersBanner, teamColors
+│   ├── sorteio/              # PlayerTile, GuestAdder, GuestCard, RulesEditor, SortearFooter
+│   └── resultado/            # PackReveal, TeamCard, StartersBanner, teamColors
 ├── lib/
 │   ├── balance.ts            # ⭐ algoritmo (puro, não importa nada)
 │   ├── roster.ts             # ⭐ o elenco — edite aqui pra mudar jogador/nível
+│   ├── cards.ts              # overall, atributos e moldura das cartas
+│   ├── album.ts              # ordem do Álbum
+│   ├── reveal.ts             # ordem de revelação do pacotinho (seedada)
 │   ├── levels.ts             # nome dos níveis, meio ponto
 │   ├── storage.ts            # sessionStorage do resultado atual (só isso)
 │   ├── whatsapp.ts           # formata o resultado como texto
 │   ├── utils.ts              # cn(), uid()
-│   └── __tests__/            # balance, roster, levels, whatsapp
+│   └── __tests__/            # balance, roster, cards, reveal, ...
 └── types/
     └── index.ts              # Skill, Player, Team, DrawResult, Format
 ```
@@ -113,6 +121,8 @@ npm run build      # gera ./out (static)
 - [x] Tela de resultado + copiar pro WhatsApp
 - [x] PWA (instalável no celular)
 - [x] Deploy na Vercel
+- [x] Edição 2027: tema álbum, cartas por jogador, regras, pacotinho
+- [ ] Fotos reais dos jogadores (`public/players/<id>.webp` + `photo` no `roster.ts`)
 
 **MVP fechado.** Fora de escopo por decisão: edição de elenco pelo app,
 export/import de JSON e histórico de sorteios. Os três já existiram no código e
@@ -123,3 +133,5 @@ pra nada depois que o jogo acabou. Menos código, menos estado, menos manutenç�
 
 Abra `src/lib/roster.ts`, mexa na lista, commite e faça deploy. Os testes de
 `roster.test.ts` seguram os erros bobos (id repetido, skill fora do domínio).
+Pra pôr a foto de alguém, salve o webp em `public/players/<id>.webp` e declare
+`photo` no jogador; sem foto, a carta mostra uma silhueta.

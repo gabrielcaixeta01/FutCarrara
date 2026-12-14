@@ -111,49 +111,6 @@ body {
   }
 }
 
-/* Brilho da cartinha. Fica parado fora da carta por padrão: se o navegador não
-   suportar timeline de scroll, simplesmente não aparece, em vez de travar no meio.
-   Hover não serve aqui — o app é um PWA de celular e no touch não existe. */
-.highlight-sheen {
-  transform: translateX(-120%) skewX(-12deg);
-}
-
-/* A timeline é nomeada na carta, não em `view()` no próprio brilho. A carta tem
-   overflow:hidden (necessário: clip-path recorta a pintura mas não o overflow de
-   layout, e sem ele o brilho deslocado gera scroll horizontal na página), e
-   overflow:hidden cria um scroll container. Um `view()` no brilho mediria contra
-   a própria carta, que nunca rola, e travaria no fim do range. Nomeada na carta,
-   a timeline é medida contra a página, que é o que queremos. */
-.highlight-card {
-  view-timeline-name: --highlight-card;
-}
-
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) {
-    /* Longhands de propósito: o atalho `animation` zera animation-duration
-       para 0s, e numa timeline de scroll isso faz a animação saltar direto
-       para o estado final. Com `auto` quem manda é o animation-range. */
-    .highlight-sheen {
-      animation-name: highlight-sheen;
-      animation-duration: auto;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: --highlight-card;
-      animation-range: entry 25% cover 55%;
-    }
-  }
-}
-
-@keyframes highlight-sheen {
-  from {
-    transform: translateX(-120%) skewX(-12deg);
-  }
-
-  to {
-    transform: translateX(320%) skewX(-12deg);
-  }
-}
-
 ::selection {
   background: color-mix(in oklab, var(--color-field) 35%, transparent);
 }
