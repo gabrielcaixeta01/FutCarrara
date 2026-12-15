@@ -2,16 +2,17 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Check, Copy, Eye, EyeOff, RefreshCw, Share2 } from 'lucide-react';
+import { ArrowLeftRight, Check, Copy, Eye, EyeOff, RefreshCw, Share2 } from 'lucide-react';
 import type { DrawResult } from '@/types';
-import { drawTeams, rerollStarters } from '@/lib/balance';
+import { drawTeams } from '@/lib/balance';
+import { swapPlayers } from '@/lib/swap';
 import { hasSeenReveal, loadLastResult, saveLastResult } from '@/lib/storage';
 import { GROUP_NAME } from '@/lib/roster';
 import { teamClubs } from '@/lib/teams';
+import { cn } from '@/lib/utils';
 import { formatForWhatsApp } from '@/lib/whatsapp';
 import { CardViewer } from '@/components/cards/CardViewer';
 import { TeamCard } from '@/components/resultado/TeamCard';
-import { StartersBanner } from '@/components/resultado/StartersBanner';
 import { PackReveal } from '@/components/resultado/PackReveal';
 import { ConfirmDialog } from '@/components/ui/ConfirmDialog';
 
@@ -31,6 +32,8 @@ export default function ResultadoPage() {
   const [confirmReshuffle, setConfirmReshuffle] = useState(false);
   const [canShare, setCanShare] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
+  const [swapMode, setSwapMode] = useState(false);
+  const [pickedId, setPickedId] = useState<string | null>(null);
 
   // sessionStorage só existe no client: por isso o resultado entra num effect.
   // navigator idem — e decidir o rótulo do botão no render quebraria a hidratação.
@@ -70,12 +73,29 @@ export default function ResultadoPage() {
     }
   }
 
-  // Re-sortear quem começa mantém a seed: os times são os mesmos, sem pacotinho.
-  function rerollStartersHandler() {
+  // Troca manual: o primeiro toque seleciona, o segundo (em outro time) troca.
+  // Tocar no mesmo jogador desmarca; tocar em alguém do mesmo time muda a seleção.
+  function pickPlayer(id: string) {
     if (!result) return;
-    const next = rerollStarters(result, Date.now());
+    if (pickedId === null || pickedId === id) {
+      setPickedId(pickedId === id ? null : id);
+      return;
+    }
+    const teamOf = (pid: string) =>
+      result.teams.findIndex((t) => t.players.some((p) => p.id === pid));
+    if (teamOf(pickedId) === teamOf(id)) {
+      setPickedId(id);
+      return;
+    }
+    const next = swapPlayers(result, pickedId, id);
     setResult(next);
     saveLastResult(next);
+    setPickedId(null);
+  }
+
+  function toggleSwapMode() {
+    setSwapMode((v) => !v);
+    setPickedId(null);
   }
 
   function reshuffle() {
@@ -90,6 +110,8 @@ export default function ResultadoPage() {
     setResult(next);
     saveLastResult(next);
     setConfirmReshuffle(false);
+    setSwapMode(false);
+    setPickedId(null);
     // Seed nova, times novos: abre outro pacotinho.
     setRevealing(!prefersReducedMotion());
   }
@@ -99,7 +121,7 @@ export default function ResultadoPage() {
     ? new Set(result.teams.map((t) => t.players.length)).size > 1
     : false;
 
-  // Clubes sorteados pela seed (estáveis no reroll de starters).
+  // Clubes sorteados pela seed.
   const clubs = result ? teamClubs(result.seed, result.teams.length) : [];
 
   return (
@@ -146,15 +168,12 @@ export default function ResultadoPage() {
         </div>
       ) : (
         <div className="space-y-4 pt-4">
-          {result.starters && (
-            <div className="team-reveal">
-              <StartersBanner
-                starters={result.starters}
-                next={result.next}
-                clubs={clubs}
-                onReroll={rerollStartersHandler}
-              />
-            </div>
+          {swapMode && (
+            <p className="rounded-xl bg-sun/30 px-3 py-2 text-center text-sm text-ink">
+              {pickedId
+                ? 'Agora toque no jogador do outro time.'
+                : 'Toque em dois jogadores de times diferentes pra trocar.'}
+            </p>
           )}
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -170,6 +189,9 @@ export default function ResultadoPage() {
                   showLevels={showLevels}
                   showSize={unevenSizes}
                   onOpenPlayer={setOpenId}
+                  swapMode={swapMode}
+                  selectedId={pickedId}
+                  onPickPlayer={pickPlayer}
                 />
               </div>
             ))}
@@ -193,6 +215,20 @@ export default function ResultadoPage() {
                 : canShare
                   ? 'Mandar pro grupo'
                   : 'Copiar pra WhatsApp'}
+            </button>
+            <button
+              type="button"
+              onClick={toggleSwapMode}
+              aria-pressed={swapMode}
+              className={cn(
+                'flex h-12 w-full items-center justify-center gap-2 rounded-xl border font-medium transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-field',
+                swapMode
+                  ? 'border-sun bg-sun/40 text-ink'
+                  : 'border-line text-ink hover:bg-line',
+              )}
+            >
+              <ArrowLeftRight className="size-5" />
+              {swapMode ? 'Concluir troca' : 'Trocar jogadores'}
             </button>
             <button
               type="button"

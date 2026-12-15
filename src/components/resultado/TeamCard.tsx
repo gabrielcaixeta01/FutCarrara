@@ -19,9 +19,22 @@ interface Props {
   showSize?: boolean;
   /** Abre a carta do jogador. Só vale com o overall à mostra. */
   onOpenPlayer: (id: string) => void;
+  /** Modo troca: tocar numa linha seleciona o jogador em vez de abrir a carta. */
+  swapMode?: boolean;
+  selectedId?: string | null;
+  onPickPlayer?: (id: string) => void;
 }
 
-export function TeamCard({ club, team, showLevels, showSize, onOpenPlayer }: Props) {
+export function TeamCard({
+  club,
+  team,
+  showLevels,
+  showSize,
+  onOpenPlayer,
+  swapMode,
+  selectedId,
+  onPickPlayer,
+}: Props) {
   const color = clubColor(club.name);
 
   return (
@@ -81,7 +94,21 @@ export function TeamCard({ club, team, showLevels, showSize, onOpenPlayer }: Pro
             <li key={p.id} className="text-ink">
               {/* Com o overall escondido a linha não é clicável: a carta
                   mostraria o número que o admin quis esconder. */}
-              {showLevels ? (
+              {swapMode ? (
+                <button
+                  type="button"
+                  aria-pressed={selectedId === p.id}
+                  onClick={() => onPickPlayer?.(p.id)}
+                  className={cn(
+                    'flex w-full items-center justify-between gap-2 rounded-lg px-1.5 py-1 text-left transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-field',
+                    selectedId === p.id
+                      ? 'bg-sun/40 ring-2 ring-sun'
+                      : 'hover:bg-line/60',
+                  )}
+                >
+                  {row}
+                </button>
+              ) : showLevels ? (
                 <button
                   type="button"
                   onClick={() => onOpenPlayer(p.id)}

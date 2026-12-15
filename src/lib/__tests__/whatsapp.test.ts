@@ -75,51 +75,6 @@ describe('formatForWhatsApp', () => {
     expect(text).not.toContain('Ana (visitante)');
   });
 
-  it('inclui a linha de quem começa com 3+ times', () => {
-    const r = result(
-      [
-        team([player('A', 3)]),
-        team([player('B', 3)]),
-        team([player('C', 3)]),
-      ],
-      [0, 2],
-    );
-    const sel = teamClubs(r.seed, 3);
-    expect(formatForWhatsApp(r, 'Grupo')).toContain(
-      `▶️ Começam: ${sel[0]!.name} x ${sel[2]!.name}`,
-    );
-  });
-
-  it('omite a linha de quem começa com 2 times', () => {
-    const r = result([team([player('A', 3)]), team([player('B', 3)])]);
-    expect(formatForWhatsApp(r, 'Grupo')).not.toMatch(/Começam/);
-  });
-
-  it('inclui o próximo a entrar logo abaixo de quem começa', () => {
-    const r = result(
-      [
-        team([player('A', 3)]),
-        team([player('B', 3)]),
-        team([player('C', 3)]),
-        team([player('D', 3)]),
-      ],
-      [1, 2],
-      3,
-    );
-    const sel = teamClubs(r.seed, 4);
-    expect(formatForWhatsApp(r, 'Grupo')).toContain(
-      [
-        `▶️ Começam: ${sel[1]!.name} x ${sel[2]!.name}`,
-        `⏭️ Próximo: ${sel[3]!.name}`,
-      ].join('\n'),
-    );
-  });
-
-  it('omite o próximo quando não há', () => {
-    const r = result([team([player('A', 3)]), team([player('B', 3)])]);
-    expect(formatForWhatsApp(r, 'Grupo')).not.toMatch(/Próximo/);
-  });
-
   it('nunca vaza nível nem média', () => {
     const r = result(
       [team([player('A', 5), player('B', 4.5)]), team([player('C', 3)])],
