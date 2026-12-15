@@ -4,6 +4,7 @@ import './globals.css';
 import { MobileNav } from '@/components/ui/MobileNav';
 import { SplashScreen } from '@/components/ui/SplashScreen';
 import { ServiceWorkerRegister } from '@/components/ui/ServiceWorkerRegister';
+import { SPLASH_SEEN_KEY } from '@/lib/storage';
 
 // Display: Bricolage Grotesque, que no Google Fonts vai até 800 (ExtraBold),
 // pesado o bastante pro título de figurinha; por isso não precisa de Archivo
@@ -52,7 +53,21 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="pt-BR" className={`${bricolage.variable} ${jetbrains.variable} ${manrope.variable}`}>
+    <html
+      lang="pt-BR"
+      className={`${bricolage.variable} ${jetbrains.variable} ${manrope.variable}`}
+      // O script abaixo marca o <html> antes da hidratação.
+      suppressHydrationWarning
+    >
+      <head>
+        {/* Se a abertura já tocou nesta sessão, o CSS a esconde desde o primeiro
+            frame (sem piscar a splash num reload). */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(sessionStorage.getItem(${JSON.stringify(SPLASH_SEEN_KEY)})==='1')document.documentElement.setAttribute('data-splash-seen','')}catch(e){}`,
+          }}
+        />
+      </head>
       <body className="min-h-dvh pb-[calc(7rem+env(safe-area-inset-bottom))] font-body">
         <SplashScreen />
         {children}

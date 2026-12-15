@@ -7,6 +7,9 @@ import { validateRules } from '@/lib/balance';
 import { cn } from '@/lib/utils';
 
 interface Props {
+  /** Aberto pela barra de ferramentas (`SorteioTools`). Com regras, o painel fica sempre visível. */
+  open: boolean;
+  onClose: () => void;
   players: readonly Player[];
   /** Arranjo que vai ser sorteado; `null` quando o total não fecha. */
   sizes: readonly number[] | null;
@@ -25,10 +28,16 @@ const SELECT_CLASS =
  * jogador desmarcado fica na lista, esmaecida ("inativa"): volta a valer se ele
  * voltar à seleção.
  */
-export function RulesEditor({ players, sizes, rules, onChange }: Props) {
+export function RulesEditor({
+  open,
+  onClose,
+  players,
+  sizes,
+  rules,
+  onChange,
+}: Props) {
   const [a, setA] = useState('');
   const [b, setB] = useState('');
-  const [open, setOpen] = useState(false);
 
   const names = useMemo(
     () => new Map(players.map((p) => [p.id, p.name])),
@@ -95,18 +104,7 @@ export function RulesEditor({ players, sizes, rules, onChange }: Props) {
 
   // Recolhido até alguém pedir: o painel aparecendo sozinho no 2º toque
   // empurrava a lista pra baixo no meio da marcação.
-  if (!open && count === 0) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line font-medium text-ink-soft transition-colors hover:border-field hover:text-field"
-      >
-        <Link2 className="size-5" />
-        Regras do sorteio
-      </button>
-    );
-  }
+  if (!open && count === 0) return null;
 
   return (
     <section
@@ -119,7 +117,7 @@ export function RulesEditor({ players, sizes, rules, onChange }: Props) {
           <button
             type="button"
             aria-label="Fechar regras"
-            onClick={() => setOpen(false)}
+            onClick={onClose}
             className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-line/50 hover:text-ink"
           >
             <X className="size-4" />

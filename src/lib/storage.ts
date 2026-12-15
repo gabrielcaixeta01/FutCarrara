@@ -2,7 +2,7 @@
  * Único módulo que toca storage do navegador — hoje só o sessionStorage, para
  * dados transitórios: o resultado do sorteio (de /sorteio até /resultado), a
  * seleção em andamento (sobrevive a um reload acidental no meio dos toques) e a
- * seed cuja revelação em pacotinho já foi vista. Todos morrem quando o app fecha.
+ * seed cuja revelação em pacotinho já foi vista, e a marca de "abertura já tocou". Todos morrem quando o app fecha.
  *
  * O elenco NÃO passa por aqui: é lista estática em `lib/roster.ts`, editada no
  * código. O app não persiste nada do usuário além da sessão.
@@ -17,6 +17,8 @@ import type { Player, Skill, Team, DrawResult, DrawRules } from '@/types';
 const RESULT_KEY = 'futcarrara:lastResult';
 const SELECTION_KEY = 'futcarrara:selection';
 const REVEAL_KEY = 'futcarrara:revealSeen';
+/** Exportada: o script inline do layout lê a mesma chave antes da hidratação. */
+export const SPLASH_SEEN_KEY = 'futcarrara:splashSeen';
 
 /** sessionStorage para o resultado do sorteio (transitório, some ao fechar). */
 function ss(): Storage | null {
@@ -140,6 +142,27 @@ export function loadLastResult(): DrawResult | null {
 // Seed do último sorteio cujo pacotinho já foi aberto. Recarregar /resultado (ou
 // voltar pra ela) não revela de novo; um sorteio novo tem seed nova e revela.
 // Guarda só o número.
+
+/** A abertura já tocou nesta sessão? Reload (ex.: deploy novo) não repete. */
+export function hasSeenSplash(): boolean {
+  const store = ss();
+  if (!store) return false;
+  try {
+    return store.getItem(SPLASH_SEEN_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+export function markSplashSeen(): void {
+  const store = ss();
+  if (!store) return;
+  try {
+    store.setItem(SPLASH_SEEN_KEY, '1');
+  } catch {
+    // Storage cheio ou bloqueado: pior caso, a abertura toca de novo.
+  }
+}
 
 export function markRevealSeen(seed: number): void {
   const store = ss();

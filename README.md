@@ -122,7 +122,7 @@ npm run build      # gera ./out (static)
 - [x] PWA (instalável no celular)
 - [x] Deploy na Vercel
 - [x] Edição 2027: tema álbum, cartas por jogador, regras, pacotinho
-- [ ] Fotos reais dos jogadores (`public/players/<id>.webp` + `photo` no `roster.ts`)
+- [x] Fotos reais dos jogadores (`public/players/<id>.webp` + `photo` no `roster.ts`)
 
 **MVP fechado.** Fora de escopo por decisão: edição de elenco pelo app,
 export/import de JSON e histórico de sorteios. Os três já existiram no código e

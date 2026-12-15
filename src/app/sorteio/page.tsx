@@ -8,14 +8,12 @@ import { ROSTER } from '@/lib/roster';
 import { drawTeams, validateRules, validFormats } from '@/lib/balance';
 import { loadSelection, saveLastResult, saveSelection } from '@/lib/storage';
 import { normalizeText, uid } from '@/lib/utils';
-import { LEVELS_DESC, levelName, levelOf } from '@/lib/levels';
+import { TIER_LABEL, TIERS_DESC, overallOf, tierOf } from '@/lib/cards';
 import { PlayerTile } from '@/components/sorteio/PlayerTile';
 import { LevelGroupHeader } from '@/components/ui/LevelGroupHeader';
 import { SearchField } from '@/components/ui/SearchField';
-import { GuestAdder } from '@/components/sorteio/GuestAdder';
-import { PasteList } from '@/components/sorteio/PasteList';
+import { SorteioTools } from '@/components/sorteio/SorteioTools';
 import { GuestCard } from '@/components/sorteio/GuestCard';
-import { RulesEditor } from '@/components/sorteio/RulesEditor';
 import { SortearFooter } from '@/components/sorteio/SortearFooter';
 
 const NO_RULES: DrawRules = { together: [], apart: [] };
@@ -89,17 +87,19 @@ export default function SorteioPage() {
       .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
   }, [activePlayers, query]);
 
-  // Sem busca: agrupa por nível base, do mais alto pro mais baixo. O meio ponto
-  // fica dentro do grupo, não é seção própria. Grupos vazios somem.
+  // Sem busca: agrupa por moldura (ouro superior → bronze inferior), a mesma
+  // régua do /elenco, e dentro de cada uma do maior overall pro menor. Grupos
+  // vazios somem.
   const groups = useMemo(
     () =>
-      LEVELS_DESC.map((level) => ({
-        level,
+      TIERS_DESC.map((tier) => ({
+        tier,
         players: activePlayers
-          .filter((p) => levelOf(p.skill) === level)
+          .filter((p) => tierOf(overallOf(p)) === tier)
           .sort(
             (a, b) =>
-              b.skill - a.skill || a.name.localeCompare(b.name, 'pt-BR'),
+              overallOf(b) - overallOf(a) ||
+              a.name.localeCompare(b.name, 'pt-BR'),
           ),
       })).filter((g) => g.players.length > 0),
     [activePlayers],
@@ -175,19 +175,14 @@ export default function SorteioPage() {
       </header>
 
       <div className="space-y-4 px-4 pt-4">
-        <PasteList
+        <SorteioTools
           roster={ROSTER}
-          onApply={setSelectedIds}
-          onAddGuest={addGuest}
-        />
-
-        <GuestAdder onAdd={addGuest} />
-
-        <RulesEditor
           players={pool}
           sizes={formats[0]?.sizes ?? null}
           rules={rules}
-          onChange={setRules}
+          onRules={setRules}
+          onApplyList={setSelectedIds}
+          onAddGuest={addGuest}
         />
 
         {guests.length > 0 && (
@@ -248,9 +243,9 @@ export default function SorteioPage() {
                     ? 'all'
                     : 'partial';
               return (
-                <div key={g.level} className="space-y-2">
+                <div key={g.tier} className="space-y-2">
                   <LevelGroupHeader
-                    label={levelName(g.level)}
+                    label={TIER_LABEL[g.tier]}
                     count={g.players.length}
                     selection={{
                       state,

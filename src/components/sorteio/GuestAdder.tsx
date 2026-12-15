@@ -10,14 +10,16 @@ import { OverallSlider } from '@/components/ui/OverallSlider';
 import { SearchField } from '@/components/ui/SearchField';
 
 interface Props {
+  /** Aberto pela barra de ferramentas (`SorteioTools`). */
+  open: boolean;
+  onClose: () => void;
   onAdd: (name: string, skill: Skill) => void;
 }
 
 const START_SKILL: Skill = 2.5;
 
 /** Botão "+ Visitante" que abre um input pra cadastrar visitantes em série. */
-export function GuestAdder({ onAdd }: Props) {
-  const [open, setOpen] = useState(false);
+export function GuestAdder({ open, onClose, onAdd }: Props) {
   const [name, setName] = useState('');
   const [skill, setSkill] = useState<Skill>(START_SKILL);
   const [copying, setCopying] = useState(false);
@@ -54,18 +56,7 @@ export function GuestAdder({ onAdd }: Props) {
     guest: true,
   };
 
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line font-medium text-ink-soft transition-colors hover:border-field hover:text-field"
-      >
-        <Plus className="size-5" />
-        Adicionar visitante
-      </button>
-    );
-  }
+  if (!open) return null;
 
   return (
     <form onSubmit={submit} className="space-y-3">
@@ -90,7 +81,7 @@ export function GuestAdder({ onAdd }: Props) {
           type="button"
           aria-label="Fechar"
           onClick={() => {
-            setOpen(false);
+            onClose();
             setName('');
             setSkill(START_SKILL);
             setCopying(false);

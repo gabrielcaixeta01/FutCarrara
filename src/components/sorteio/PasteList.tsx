@@ -1,12 +1,15 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ClipboardList, Check, Plus, X } from 'lucide-react';
+import { Check, Plus, X } from 'lucide-react';
 import type { Player } from '@/types';
 import { matchList } from '@/lib/parseList';
 import { cn } from '@/lib/utils';
 
 interface Props {
+  /** Aberto pela barra de ferramentas (`SorteioTools`). */
+  open: boolean;
+  onClose: () => void;
   /** Elenco inteiro; o match ignora aposentado sozinho. */
   roster: readonly Player[];
   /** Substitui a seleção do elenco pelos ids da lista. Visitantes não mexem. */
@@ -21,8 +24,7 @@ interface Props {
  * Mostra o resultado antes de aplicar — quem bateu, quem ficou ambíguo (o
  * admin escolhe) e quem não foi identificado (vira visitante num toque).
  */
-export function PasteList({ roster, onApply, onAddGuest }: Props) {
-  const [open, setOpen] = useState(false);
+export function PasteList({ open, onClose, roster, onApply, onAddGuest }: Props) {
   const [text, setText] = useState('');
   /** Escolha do admin nos ambíguos: texto colado → id do jogador. */
   const [picks, setPicks] = useState<Record<string, string>>({});
@@ -51,7 +53,7 @@ export function PasteList({ roster, onApply, onAddGuest }: Props) {
   }
 
   function close() {
-    setOpen(false);
+    onClose();
     reset();
   }
 
@@ -60,18 +62,7 @@ export function PasteList({ roster, onApply, onAddGuest }: Props) {
     close();
   }
 
-  if (!open) {
-    return (
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line font-medium text-ink-soft transition-colors hover:border-field hover:text-field"
-      >
-        <ClipboardList className="size-5" />
-        Colar lista
-      </button>
-    );
-  }
+  if (!open) return null;
 
   return (
     <div className="space-y-3 rounded-2xl border border-line bg-paper-soft/40 p-3">

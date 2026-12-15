@@ -53,6 +53,11 @@ body {
   background-color: var(--color-paper);
 }
 
+/* Já tocou nesta sessão (script no <head> do layout): nem chega a aparecer. */
+html[data-splash-seen] .splash-screen {
+  display: none;
+}
+
 /* Abertura do app: precisa cobrir a página já no primeiro frame, senão o
    conteúdo aparece atrás antes da splash subir. Só some no fim. */
 .splash-screen--boot {

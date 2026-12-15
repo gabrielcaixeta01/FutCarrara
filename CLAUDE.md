@@ -60,9 +60,16 @@ JetBrains Mono (números). O tema casado, o `WeddingMemories` e as cartas especi
 saíram.
 
 - **Fotos.** Campo opcional `photo` no `roster.ts` (webp). `PlayerPhoto` mostra a foto
-  ou uma silhueta de fallback, sem o layout pular. Fotos reais chegam depois: basta
-  pôr `public/players/<id>.webp` e declarar `photo` no `roster.ts`. Visitante nunca
-  tem foto.
+  ou uma silhueta de fallback, sem o layout pular. As fotos reais já estão em
+  `public/players/<nome>.webp` (quase todos; falta só o Max), recortadas na proporção da
+  janela da carta (~0,86 de largura/altura, rosto no terço de cima, no máx. 720 px).
+  Foto nova: recorte nessa proporção, salve em webp e declare `photo` no `roster.ts`.
+  Não deixe PNG/JPG em `public/` (vai pro deploy): originais ficam fora do repo.
+  Visitante nunca tem foto.
+- **Abertura (splash).** Toca uma vez por sessão (`storage.ts`: `hasSeenSplash`/
+  `markSplashSeen`). Reload, inclusive o que o service worker faz quando sai versão nova,
+  não repete: um script no `<head>` do layout marca `data-splash-seen` no `<html>` antes
+  da hidratação e o CSS esconde a splash.
 - **Cartas = jogadores do elenco.** Uma carta por jogador, sem edições especiais; a
   moldura sai sempre do overall (`tierOf`). `/destaques` é o Álbum (rota mantida).
 - **Regras do sorteio.** `DrawRules` (juntos/separados, pares de ids) entra em

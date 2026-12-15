@@ -1,9 +1,11 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   hasSeenReveal,
+  hasSeenSplash,
   loadLastResult,
   loadSelection,
   markRevealSeen,
+  markSplashSeen,
   saveLastResult,
   saveSelection,
   type DrawSelection,
@@ -48,6 +50,12 @@ describe('storage (com sessionStorage)', () => {
 
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  it('abertura: só vale depois de marcada, dentro da sessão', () => {
+    expect(hasSeenSplash()).toBe(false);
+    markSplashSeen();
+    expect(hasSeenSplash()).toBe(true);
   });
 
   it('faz round-trip do resultado', () => {
@@ -188,6 +196,11 @@ describe('storage (sem window — SSR)', () => {
     expect(loadSelection()).toBeNull();
     expect(() => saveLastResult(RESULT)).not.toThrow();
     expect(() => saveSelection({ selectedIds: [], guests: [] })).not.toThrow();
+  });
+
+  it('abertura: storage indisponível → false, sem exceção', () => {
+    expect(() => markSplashSeen()).not.toThrow();
+    expect(hasSeenSplash()).toBe(false);
   });
 
   it('revelação: storage indisponível → false, sem exceção', () => {
