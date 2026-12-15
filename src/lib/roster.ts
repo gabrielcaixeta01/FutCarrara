@@ -36,18 +36,20 @@ const PLAYERS: Array<{
   {
     name: 'Diego Silva',
     skill: 5,
+    photo: '/players/diegos.webp',
     stats: {
-      pace: 90,
-      shot: 90,
+      pace: 94,
+      shot: 92,
       pass: 90,
-      dribble: 90,
-      defense: 90,
+      dribble: 93,
+      defense: 85,
       physical: 90,
     },
   },
   {
     name: 'Luis Henrique',
     skill: 5,
+    photo: '/players/luish.webp',
     stats: {
       pace: 86,
       shot: 92,
@@ -60,6 +62,7 @@ const PLAYERS: Array<{
   {
     name: 'Thiago M',
     skill: 5,
+    photo: '/players/thiago.webp',
     stats: {
       pace: 89,
       shot: 89,
@@ -72,6 +75,7 @@ const PLAYERS: Array<{
   {
     name: 'Pedro Carrara',
     skill: 4,
+    photo: '/players/carrara.webp',
     stats: {
       pace: 88,
       shot: 90,
@@ -84,6 +88,7 @@ const PLAYERS: Array<{
   {
     name: 'Jaques',
     skill: 5,
+    photo: '/players/jaques.webp',
     stats: {
       pace: 85,
       shot: 92,
@@ -96,7 +101,7 @@ const PLAYERS: Array<{
   {
     name: 'Nenzin (JR)',
     skill: 4.5,
-    photo: '/players/nenzin.webp',
+    photo: '/players/nenzim.webp',
     stats: {
       pace: 87,
       shot: 79,
@@ -109,6 +114,7 @@ const PLAYERS: Array<{
   {
     name: 'Pedro Zorron (PZ)',
     skill: 4.5,
+    photo: '/players/pz.webp',
     stats: {
       pace: 85,
       shot: 86,
@@ -134,6 +140,7 @@ const PLAYERS: Array<{
   {
     name: 'Carone',
     skill: 4,
+    photo: '/players/carone.webp',
     stats: {
       pace: 91,
       shot: 80,
@@ -146,6 +153,7 @@ const PLAYERS: Array<{
   {
     name: 'Cauê',
     skill: 4,
+    photo: '/players/caue.webp',
     stats: {
       pace: 82,
       shot: 80,
@@ -158,6 +166,7 @@ const PLAYERS: Array<{
   {
     name: 'JP',
     skill: 4,
+    photo: '/players/jp.webp',
     stats: {
       pace: 85,
       shot: 84,
@@ -168,13 +177,14 @@ const PLAYERS: Array<{
     },
   },
   {
-    name: 'Léo Koressawa',
-    skill: 4.5,
+    name: 'Léo',
+    skill: 4,
+    photo: '/players/leo.webp',
     stats: {
       pace: 86,
       shot: 82,
-      pass: 89,
-      dribble: 86,
+      pass: 85,
+      dribble: 82,
       defense: 88,
       physical: 85,
     },
@@ -182,6 +192,7 @@ const PLAYERS: Array<{
   {
     name: 'Pedro T (Bolt)',
     skill: 4.5,
+    photo: '/players/bolt.webp',
     stats: {
       pace: 90,
       shot: 82,
@@ -207,6 +218,7 @@ const PLAYERS: Array<{
   {
     name: 'Érico',
     skill: 4,
+    photo: '/players/erico.webp',
     stats: {
       pace: 90,
       shot: 85,
@@ -218,11 +230,12 @@ const PLAYERS: Array<{
   },
   {
     name: 'Vitor Veloso',
-    skill: 4.5,
+    skill: 4,
+    photo: '/players/vitorveloso.webp',
     stats: {
       pace: 90,
-      shot: 85,
-      pass: 82,
+      shot: 82,
+      pass: 80,
       dribble: 82,
       defense: 87,
       physical: 88,
@@ -231,6 +244,7 @@ const PLAYERS: Array<{
   {
     name: 'Gustavo Meloni',
     skill: 3,
+    photo: '/players/meloni.webp',
     stats: {
       pace: 80,
       shot: 77,
@@ -243,6 +257,7 @@ const PLAYERS: Array<{
   {
     name: 'Patu',
     skill: 3.5,
+    photo: '/players/patu.webp',
     stats: {
       pace: 87,
       shot: 82,
@@ -256,6 +271,7 @@ const PLAYERS: Array<{
     name: 'Hansen',
     active: false,
     skill: 3.5,
+    photo: '/players/hansen.webp',
     stats: {
       pace: 77,
       shot: 80,
@@ -269,6 +285,7 @@ const PLAYERS: Array<{
     name: 'PH',
     active: false,
     skill: 4,
+    photo: '/players/ph.webp',
     stats: {
       pace: 80,
       shot: 88,
@@ -279,8 +296,23 @@ const PLAYERS: Array<{
     },
   },
   {
+    name: 'Pedro Foschetti',
+    active: true,
+    skill: 1.5,
+    photo: '/players/foschetti.webp',
+    stats: {
+      pace: 70,
+      shot: 71,
+      pass: 73,
+      dribble: 65,
+      defense: 75,
+      physical: 77,
+    },
+  },
+  {
     name: 'Caland',
     skill: 3.5,
+    photo: '/players/caland.webp',
     stats: {
       pace: 71,
       shot: 92,
@@ -293,18 +325,20 @@ const PLAYERS: Array<{
   {
     name: 'Cristiano',
     skill: 3.5,
+    photo: '/players/cristiano.webp',
     stats: {
-      pace: 81,
-      shot: 80,
-      pass: 80,
-      dribble: 80,
-      defense: 80,
-      physical: 80,
+      pace: 85,
+      shot: 83,
+      pass: 85,
+      dribble: 85,
+      defense: 75,
+      physical: 84,
     },
   },
   {
     name: 'Felipe Fidalgo',
     skill: 3,
+    photo: '/players/fidalgo.webp',
     stats: {
       pace: 77,
       shot: 76,
@@ -316,7 +350,9 @@ const PLAYERS: Array<{
   },
   {
     name: 'GB',
+    active: false,
     skill: 3.5,
+    photo: '/players/gb.webp',
     stats: {
       pace: 72,
       shot: 77,
@@ -329,6 +365,7 @@ const PLAYERS: Array<{
   {
     name: 'Igor',
     skill: 3.5,
+    photo: '/players/igor.webp',
     stats: {
       pace: 85,
       shot: 78,
@@ -339,8 +376,9 @@ const PLAYERS: Array<{
     },
   },
   {
-    name: 'Joao M (Boca Juniors)',
+    name: 'Joao M',
     skill: 2.5,
+    photo: '/players/joaom.webp',
     stats: {
       pace: 76,
       shot: 83,
@@ -353,6 +391,7 @@ const PLAYERS: Array<{
   {
     name: 'José Renato',
     skill: 3,
+    photo: '/players/joserenato.webp',
     stats: {
       pace: 84,
       shot: 83,
@@ -363,8 +402,9 @@ const PLAYERS: Array<{
     },
   },
   {
-    name: 'Vitor Coura (Lyra)',
+    name: 'Vitor Lyra',
     skill: 3,
+    photo: '/players/lyra.webp',
     stats: {
       pace: 82,
       shot: 77,
@@ -377,6 +417,7 @@ const PLAYERS: Array<{
   {
     name: 'Paim',
     skill: 3.5,
+    photo: '/players/paim.webp',
     stats: {
       pace: 78,
       shot: 75,
@@ -389,6 +430,7 @@ const PLAYERS: Array<{
   {
     name: 'Portuga',
     skill: 2.5,
+    photo: '/players/portuga.webp',
     stats: {
       pace: 80,
       shot: 77,
@@ -401,6 +443,7 @@ const PLAYERS: Array<{
   {
     name: 'Tom',
     skill: 3.5,
+    photo: '/players/tom.webp',
     stats: {
       pace: 83,
       shot: 85,
@@ -413,6 +456,7 @@ const PLAYERS: Array<{
   {
     name: 'Trento',
     skill: 3.5,
+    photo: '/players/trento.webp',
     stats: {
       pace: 78,
       shot: 86,
@@ -425,6 +469,7 @@ const PLAYERS: Array<{
   {
     name: 'Diego Gontijo',
     skill: 3.5,
+    photo: '/players/diegog.webp',
     stats: {
       pace: 85,
       shot: 77,
@@ -437,6 +482,7 @@ const PLAYERS: Array<{
   {
     name: 'Adriano',
     skill: 3,
+    photo: '/players/adriano.webp',
     stats: {
       pace: 78,
       shot: 74,
@@ -449,6 +495,7 @@ const PLAYERS: Array<{
   {
     name: 'Marcelo',
     skill: 3,
+    photo: '/players/marcelo.webp',
     stats: {
       pace: 76,
       shot: 75,
@@ -461,6 +508,7 @@ const PLAYERS: Array<{
   {
     name: 'Nicholas (Tchola)',
     skill: 3,
+    photo: '/players/tchola.webp',
     stats: {
       pace: 77,
       shot: 75,
@@ -473,6 +521,7 @@ const PLAYERS: Array<{
   {
     name: 'Paulo Ricco',
     skill: 3,
+    photo: '/players/pauloricco.webp',
     stats: {
       pace: 81,
       shot: 77,
@@ -485,6 +534,7 @@ const PLAYERS: Array<{
   {
     name: 'Pedro Andrade',
     skill: 2.5,
+    photo: '/players/pedroandrade.webp',
     stats: {
       pace: 79,
       shot: 78,
@@ -497,6 +547,7 @@ const PLAYERS: Array<{
   {
     name: 'Serra',
     skill: 3,
+    photo: '/players/serra.webp',
     stats: {
       pace: 80,
       shot: 73,
@@ -510,6 +561,7 @@ const PLAYERS: Array<{
     name: 'DP',
     active: false,
     skill: 2,
+    photo: '/players/dp.webp',
     stats: {
       pace: 75,
       shot: 74,
@@ -520,8 +572,23 @@ const PLAYERS: Array<{
     },
   },
   {
+    name: 'Pedro M',
+    active: true,
+    skill: 3.5,
+    photo: '/players/pedrom.webp',
+    stats: {
+      pace: 80,
+      shot: 79,
+      pass: 81,
+      dribble: 77,
+      defense: 85,
+      physical: 94,
+    },
+  },
+  {
     name: 'Gadelha',
     skill: 1.5,
+    photo: '/players/gadelha.webp',
     stats: {
       pace: 70,
       shot: 70,
@@ -534,6 +601,7 @@ const PLAYERS: Array<{
   {
     name: 'Guilherme Galo',
     skill: 2.5,
+    photo: '/players/galo.webp',
     stats: {
       pace: 77,
       shot: 72,
@@ -558,6 +626,7 @@ const PLAYERS: Array<{
   {
     name: 'Samuca',
     skill: 1.5,
+    photo: '/players/samuca.webp',
     stats: {
       pace: 74,
       shot: 72,
@@ -571,6 +640,7 @@ const PLAYERS: Array<{
     name: 'Titcho',
     active: true,
     skill: 1.5,
+    photo: '/players/titcho.webp',
     stats: {
       pace: 70,
       shot: 70,
@@ -596,6 +666,7 @@ const PLAYERS: Array<{
   {
     name: 'Dan',
     skill: 0.5,
+    photo: '/players/dan.webp',
     stats: {
       pace: 66,
       shot: 66,
@@ -608,6 +679,7 @@ const PLAYERS: Array<{
   {
     name: 'Lucas Aquino',
     skill: 0.5,
+    photo: '/players/lucasaquino.webp',
     stats: {
       pace: 70,
       shot: 62,
@@ -620,6 +692,7 @@ const PLAYERS: Array<{
   {
     name: 'Paulo Boechat',
     skill: 1,
+    photo: '/players/pauloboechat.webp',
     stats: {
       pace: 66,
       shot: 67,
@@ -633,6 +706,7 @@ const PLAYERS: Array<{
     name: 'Father Carrara',
     active: false,
     skill: 0.5,
+    photo: '/players/fathercarrara.webp',
     stats: {
       pace: 66,
       shot: 62,
@@ -645,6 +719,7 @@ const PLAYERS: Array<{
   {
     name: 'Vitor Mello',
     skill: 1,
+    photo: '/players/vitormello.webp',
     stats: {
       pace: 60,
       shot: 75,
@@ -658,6 +733,7 @@ const PLAYERS: Array<{
     name: 'Carrara Irmão',
     active: false,
     skill: 1.5,
+    photo: '/players/irmaocarrara.webp',
     stats: {
       pace: 67,
       shot: 62,
@@ -671,6 +747,7 @@ const PLAYERS: Array<{
     name: 'Enzo Pompeu',
     active: false,
     skill: 0.5,
+    photo: '/players/enzo.webp',
     stats: {
       pace: 60,
       shot: 59,
