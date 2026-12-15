@@ -34,8 +34,8 @@ interface Props {
   count: number;
   /** Arranjos possíveis para o total atual. Vazio = não dá pra dividir. */
   formats: Format[];
-  /** Regras sem solução: não deixa sortear até corrigir. */
-  blocked?: boolean;
+  /** Regras sem solução: mostra o motivo e não deixa sortear até corrigir. */
+  error?: string | null;
   onPick: (format: Format) => void;
   onClear: () => void;
 }
@@ -46,16 +46,17 @@ interface Props {
  * outros ficam como botões menores embaixo. Quando nenhum fecha, uma instrução
  * do que mudar. Sempre visível, pra tela ter um lugar só de status.
  */
-export function SortearFooter({ count, formats, blocked = false, onPick, onClear }: Props) {
+export function SortearFooter({ count, formats, error = null, onPick, onClear }: Props) {
   // Limpar descarta dezenas de toques (e visitantes configurados) de uma vez:
   // vale uma pausa antes de acontecer.
   const [confirmClear, setConfirmClear] = useState(false);
 
   const [format, ...others] = formats;
+  const blocked = error !== null;
 
   return (
     <>
-      <div className="fixed inset-x-0 bottom-[calc(7rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-md px-4">
+      <div className="fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-20 mx-auto max-w-md px-4">
         <div className="space-y-2 rounded-2xl border border-line/70 bg-paper-soft/95 p-3 shadow-[0_10px_40px_-10px_rgba(27,26,23,0.25)] backdrop-blur-xl">
           <div className="flex items-center justify-between text-sm">
             <span>
@@ -79,6 +80,9 @@ export function SortearFooter({ count, formats, blocked = false, onPick, onClear
 
           {format ? (
             <>
+              {error && (
+                <p className="text-sm font-medium text-ball">{error}</p>
+              )}
               <button
                 type="button"
                 disabled={blocked}

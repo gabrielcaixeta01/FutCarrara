@@ -98,6 +98,7 @@ try {
 
   // --- Regras: juntos, separados e contradição --------------------------------
   console.log('regras');
+  await page.getByRole('button', { name: 'Regras do sorteio' }).click();
   const selA = page.getByLabel('Jogador A');
   const selB = page.getByLabel('Jogador B');
   const optName = async (sel, i) =>
@@ -287,6 +288,17 @@ try {
   check((await reveal.count()) === 0, 'com reduzir movimento, sem pacotinho');
   check(await matchesSaved(), 'e o resultado aparece direto');
   await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+  // --- Carta grande ----------------------------------------------------------
+  console.log('carta grande');
+  await page.getByRole('button', { name: 'ver overall' }).click();
+  await page.locator('section li button').first().click();
+  const viewer = page.locator('dialog[open]');
+  check(await viewer.isVisible(), 'tocar no jogador abre a carta');
+  await page.getByRole('button', { name: 'Próxima carta' }).click();
+  check(/2 de 10/.test(await viewer.innerText()), 'seta vai pra próxima');
+  await page.keyboard.press('Escape');
+  check((await viewer.count()) === 0, 'Esc fecha a carta');
 
   // --- Álbum -----------------------------------------------------------------
   const rosterSrc = readFileSync(new URL('../src/lib/roster.ts', import.meta.url), 'utf8');

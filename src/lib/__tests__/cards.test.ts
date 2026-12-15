@@ -6,8 +6,7 @@ import {
   statsOf,
   tierOf,
   tierOfSkill,
-  type Tier,
-} from '@/lib/cards';
+  type Tier, teamOverall } from '@/lib/cards';
 import { ROSTER } from '@/lib/roster';
 import { SKILL_VALUES, type Player, type Skill } from '@/types';
 
@@ -130,5 +129,22 @@ describe('coerência do elenco', () => {
         `${p.name}: overall ${overallOf(p)} vs skill ${p.skill}`,
       ).toBeLessThanOrEqual(1);
     }
+  });
+});
+
+describe('teamOverall', () => {
+  const base = { active: true } as const;
+
+  it('é a média arredondada dos overalls do time', () => {
+    const team = [
+      { ...base, id: 'a', name: 'A', skill: 5 as const }, // 90
+      { ...base, id: 'b', name: 'B', skill: 2.5 as const }, // 70
+      { ...base, id: 'c', name: 'C', skill: 3 as const }, // 74
+    ];
+    expect(teamOverall(team)).toBe(78);
+  });
+
+  it('time vazio vale 0', () => {
+    expect(teamOverall([])).toBe(0);
   });
 });

@@ -30,6 +30,8 @@ export function SplashScreen() {
   return (
     <div
       aria-hidden
+      // Quem abre o app várias vezes pode pular a abertura com um toque.
+      onClick={() => setVisible(false)}
       className="splash-screen splash-screen--boot"
       style={{ '--splash-duration': `${DEFAULT_DURATION_MS}ms` } as CSSProperties}
     >

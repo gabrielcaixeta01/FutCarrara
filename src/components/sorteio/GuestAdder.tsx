@@ -84,7 +84,7 @@ export function GuestAdder({ onAdd }: Props) {
           className="flex h-12 shrink-0 items-center gap-1 rounded-xl bg-field px-4 font-semibold text-paper transition-colors hover:bg-field-soft disabled:cursor-not-allowed disabled:opacity-40"
         >
           <Plus className="size-5" />
-          Add
+          Incluir
         </button>
         <button
           type="button"
@@ -103,7 +103,7 @@ export function GuestAdder({ onAdd }: Props) {
       </div>
 
       <div className="flex items-center gap-3">
-        <div className="w-24 shrink-0">
+        <div className="w-28 shrink-0 [&>article]:w-full">
           <PlayerCard player={preview} size="sm" />
         </div>
         <div className="min-w-0 flex-1 space-y-2">

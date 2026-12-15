@@ -34,6 +34,13 @@ export function overallOf(player: Player): number {
   return ratingOf(statsOf(player));
 }
 
+/** Média de overall de um time, arredondada. Só exibição: não decide sorteio. */
+export function teamOverall(players: readonly Player[]): number {
+  if (players.length === 0) return 0;
+  const sum = players.reduce((total, p) => total + overallOf(p), 0);
+  return Math.round(sum / players.length);
+}
+
 /** Régua da moldura: bronze até 64, prata até 74, ouro dali pra cima. */
 export function tierOf(overall: number): Tier {
   if (overall <= 64) return 'bronze';

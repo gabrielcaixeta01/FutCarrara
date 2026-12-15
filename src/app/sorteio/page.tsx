@@ -165,7 +165,7 @@ export default function SorteioPage() {
   return (
     // pb-60: o rodapé de status agora é sempre fixo — o conteúdo precisa
     // de folga pra ele + a navegação. O contador vive só lá embaixo.
-    <main className="mx-auto min-h-dvh max-w-md pb-60 sm:pb-16">
+    <main className="mx-auto min-h-dvh max-w-md pb-44">
       <header className="sticky top-0 z-20 space-y-4 border-b border-line/70 bg-paper/85 px-4 pb-4 pt-6 backdrop-blur-xl">
         <h1 className="font-display text-4xl uppercase leading-none tracking-tight text-ink">
           Sorteio
@@ -279,7 +279,7 @@ export default function SorteioPage() {
       <SortearFooter
         count={count}
         formats={formats}
-        blocked={rulesError !== null}
+        error={rulesError}
         onPick={runDraw}
         onClear={() => {
           setSelectedIds([]);

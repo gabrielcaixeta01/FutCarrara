@@ -9,6 +9,7 @@ import { hasSeenReveal, loadLastResult, saveLastResult } from '@/lib/storage';
 import { GROUP_NAME } from '@/lib/roster';
 import { teamSelecoes } from '@/lib/teams';
 import { formatForWhatsApp } from '@/lib/whatsapp';
+import { CardViewer } from '@/components/cards/CardViewer';
 import { TeamCard } from '@/components/resultado/TeamCard';
 import { StartersBanner } from '@/components/resultado/StartersBanner';
 import { PackReveal } from '@/components/resultado/PackReveal';
@@ -29,6 +30,7 @@ export default function ResultadoPage() {
   const [copied, setCopied] = useState(false);
   const [confirmReshuffle, setConfirmReshuffle] = useState(false);
   const [canShare, setCanShare] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
 
   // sessionStorage só existe no client: por isso o resultado entra num effect.
   // navigator idem — e decidir o rótulo do botão no render quebraria a hidratação.
@@ -101,7 +103,7 @@ export default function ResultadoPage() {
   const selecoes = result ? teamSelecoes(result.seed, result.teams.length) : [];
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md px-4 pb-28 sm:pb-16">
+    <main className="mx-auto min-h-dvh max-w-md px-4 pb-6">
       <header className="flex items-end justify-between gap-3 border-b border-line/70 pb-4 pt-6">
         <h1 className="font-display text-4xl uppercase leading-none tracking-tight text-ink">
           Resultado
@@ -167,6 +169,7 @@ export default function ResultadoPage() {
                   team={team}
                   showLevels={showLevels}
                   showSize={unevenSizes}
+                  onOpenPlayer={setOpenId}
                 />
               </div>
             ))}
@@ -202,6 +205,12 @@ export default function ResultadoPage() {
           </div>
         </div>
       )}
+
+      <CardViewer
+        players={result?.teams.flatMap((t) => t.players) ?? []}
+        openId={openId}
+        onChange={setOpenId}
+      />
 
       <ConfirmDialog
         open={confirmReshuffle}

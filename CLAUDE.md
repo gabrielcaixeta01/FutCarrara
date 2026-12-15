@@ -67,6 +67,13 @@ saíram.
   (`RulesEditor`) avisa antes. Sem regras, mesma seed dá o mesmo resultado de antes.
   As regras vivem na seleção em andamento (`storage.ts`, só sessão). Não há troca
   manual de jogadores no resultado.
+- **Carta grande.** `CardViewer` (dialog modal) abre com um toque no Álbum, no Elenco
+  e no resultado, este só com "ver overall" ligado (senão a carta entregaria o
+  número escondido). Setas, teclado e arrasto andam pela lista na ordem da tela.
+- **Resultado com overall** mostra a média de overall do time (`teamOverall`), na
+  mesma escala dos jogadores; é só exibição.
+- **Regras ficam recolhidas** atrás de um botão até serem pedidas, pra o painel não
+  empurrar a lista no meio da marcação. O motivo do bloqueio aparece no rodapé.
 - **Pacotinho.** `PackReveal` mostra as cartas caindo nos times; só apresentação. A
   ordem sai de `revealOrder` (seedada por `result.seed`). Re-sortear revela de novo;
   recarregar ou re-sortear só os starters não. Respeita "reduzir movimento"; "Pular"

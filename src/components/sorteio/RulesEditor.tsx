@@ -28,6 +28,7 @@ const SELECT_CLASS =
 export function RulesEditor({ players, sizes, rules, onChange }: Props) {
   const [a, setA] = useState('');
   const [b, setB] = useState('');
+  const [open, setOpen] = useState(false);
 
   const names = useMemo(
     () => new Map(players.map((p) => [p.id, p.name])),
@@ -41,8 +42,6 @@ export function RulesEditor({ players, sizes, rules, onChange }: Props) {
 
   const error = sizes ? validateRules(players, sizes, rules) : null;
   const count = rules.together.length + rules.apart.length;
-
-  if (players.length < 2 && count === 0) return null;
 
   function add(kind: Kind) {
     if (!a || !b || a === b) return;
@@ -94,12 +93,44 @@ export function RulesEditor({ players, sizes, rules, onChange }: Props) {
     });
   }
 
+  // Recolhido até alguém pedir: o painel aparecendo sozinho no 2º toque
+  // empurrava a lista pra baixo no meio da marcação.
+  if (!open && count === 0) {
+    return (
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        className="flex h-12 w-full items-center justify-center gap-2 rounded-xl border border-dashed border-line font-medium text-ink-soft transition-colors hover:border-field hover:text-field"
+      >
+        <Link2 className="size-5" />
+        Regras do sorteio
+      </button>
+    );
+  }
+
   return (
     <section
       aria-label="Regras do sorteio"
       className="space-y-3 rounded-2xl border border-line bg-paper-soft p-3"
     >
-      <h2 className="text-sm font-bold text-ink">Regras do sorteio</h2>
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="text-sm font-bold text-ink">Regras do sorteio</h2>
+        {count === 0 && (
+          <button
+            type="button"
+            aria-label="Fechar regras"
+            onClick={() => setOpen(false)}
+            className="grid size-8 place-items-center rounded-full text-ink-soft hover:bg-line/50 hover:text-ink"
+          >
+            <X className="size-4" />
+          </button>
+        )}
+      </div>
+      {players.length < 2 && (
+        <p className="text-sm text-ink-soft">
+          Marque pelo menos 2 jogadores pra criar uma regra.
+        </p>
+      )}
 
       <div className="flex gap-2">
         <select

@@ -2,8 +2,6 @@
 
 import { X } from 'lucide-react';
 import type { Player, Skill } from '@/types';
-import { defaultOverall } from '@/lib/cards';
-import { OverallBadge } from '@/components/ui/OverallBadge';
 import { OverallSlider } from '@/components/ui/OverallSlider';
 import { PlayerPhoto } from '@/components/ui/PlayerPhoto';
 
@@ -29,7 +27,6 @@ export function GuestCard({ guest, onSkill, onRemove }: Props) {
           <span className="rounded-full bg-field/20 px-2 py-0.5 text-xs font-medium text-field">
             visitante
           </span>
-          <OverallBadge overall={defaultOverall(guest.skill)} />
         </div>
         <OverallSlider
           value={guest.skill}

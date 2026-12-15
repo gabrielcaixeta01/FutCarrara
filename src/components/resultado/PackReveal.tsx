@@ -66,7 +66,10 @@ export function PackReveal({ result, onDone }: Props) {
     return { teamSeq: seq, endsAt: ends };
   }, [order]);
   const selecoes = teamSelecoes(result.seed, result.teams.length);
-  const cols = Math.max(1, ...result.teams.map((t) => t.players.length));
+  // Com até 2 times sobra altura: 4 colunas (duas linhas por time) deixam a
+  // carta legível. Com 3+ volta a ser uma linha por time, senão não cabe.
+  const teamSize = Math.max(1, ...result.teams.map((t) => t.players.length));
+  const cols = result.teams.length <= 2 ? Math.min(4, teamSize) : teamSize;
 
   // Posição "time:slot" → índice na ordem de revelação.
   const revealIndex = useMemo(() => {
@@ -128,6 +131,13 @@ export function PackReveal({ result, onDone }: Props) {
 
   const packTeam = teamSeq[teamPos] ?? 0;
 
+  // Tela baixa: garante que o time que está recebendo cartas está à vista.
+  const teamRefs = useRef<(HTMLDivElement | null)[]>([]);
+  useEffect(() => {
+    if (phase !== 'cards') return;
+    teamRefs.current[packTeam]?.scrollIntoView({ block: 'nearest' });
+  }, [phase, packTeam, shown]);
+
   return (
     <div
       role="dialog"
@@ -171,6 +181,9 @@ export function PackReveal({ result, onDone }: Props) {
           return (
             <div
               key={t}
+              ref={(el) => {
+                teamRefs.current[t] = el;
+              }}
               className={cn(
                 'rounded-2xl border bg-paper-soft p-2.5',
                 color.border,

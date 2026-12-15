@@ -6,6 +6,7 @@ import type { Player } from '@/types';
 import { ROSTER } from '@/lib/roster';
 import { normalizeText } from '@/lib/utils';
 import { LEVELS_DESC, levelName, levelOf, type Level } from '@/lib/levels';
+import { CardViewer } from '@/components/cards/CardViewer';
 import { PlayerRow } from '@/components/elenco/PlayerRow';
 import { Filters, type StatusFilter } from '@/components/elenco/Filters';
 import { LevelGroupHeader } from '@/components/ui/LevelGroupHeader';
@@ -28,6 +29,8 @@ export default function ElencoPage() {
   const [query, setQuery] = useState('');
   const [levels, setLevels] = useState<Set<Level>>(new Set());
   const [status, setStatus] = useState<StatusFilter>('active');
+
+  const [openId, setOpenId] = useState<string | null>(null);
 
   const activeCount = players.filter((p) => p.active).length;
   const searching = query.trim() !== '';
@@ -68,6 +71,9 @@ export default function ElencoPage() {
     [filtered],
   );
 
+  // Ordem em que as linhas aparecem: é por ela que as setas da carta andam.
+  const shown = searching ? flat : groups.flatMap((g) => g.players);
+
   function toggleLevel(level: Level) {
     setLevels((prev) => {
       const next = new Set(prev);
@@ -78,7 +84,7 @@ export default function ElencoPage() {
   }
 
   return (
-    <main className="mx-auto min-h-dvh max-w-md pb-28 sm:pb-16">
+    <main className="mx-auto min-h-dvh max-w-md pb-6">
       <header className="sticky top-0 z-20 space-y-4 border-b border-line/70 bg-paper/85 px-4 pb-4 pt-6 backdrop-blur-xl">
         <div className="flex items-end justify-between gap-3">
           <h1 className="font-display text-4xl uppercase leading-none tracking-tight text-ink">
@@ -125,9 +131,14 @@ export default function ElencoPage() {
               : 'Nenhum jogador com esses filtros.'}
           </p>
         ) : searching ? (
-          <ul className="space-y-2">
+          <ul className="divide-y divide-line/60 overflow-hidden rounded-2xl border border-line bg-paper-soft">
             {flat.map((p) => (
-              <PlayerRow key={p.id} player={p} />
+              <PlayerRow
+                key={p.id}
+                player={p}
+                showLevelName
+                onOpen={setOpenId}
+              />
             ))}
           </ul>
         ) : (
@@ -138,9 +149,9 @@ export default function ElencoPage() {
                   label={levelName(g.level)}
                   count={g.players.length}
                 />
-                <ul className="space-y-2">
+                <ul className="divide-y divide-line/60 overflow-hidden rounded-2xl border border-line bg-paper-soft">
                   {g.players.map((p) => (
-                    <PlayerRow key={p.id} player={p} />
+                    <PlayerRow key={p.id} player={p} onOpen={setOpenId} />
                   ))}
                 </ul>
               </div>
@@ -148,6 +159,8 @@ export default function ElencoPage() {
           </div>
         )}
       </div>
+
+      <CardViewer players={shown} openId={openId} onChange={setOpenId} />
     </main>
   );
 }
