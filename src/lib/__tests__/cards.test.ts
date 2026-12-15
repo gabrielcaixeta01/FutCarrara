@@ -6,6 +6,7 @@ import {
   statsOf,
   tierOf,
   tierOfSkill,
+  TIERS_DESC,
   type Tier, teamOverall } from '@/lib/cards';
 import { ROSTER } from '@/lib/roster';
 import { SKILL_VALUES, type Player, type Skill } from '@/types';
@@ -14,6 +15,7 @@ const base = (skill: Skill): Player => ({
   id: 'x',
   name: 'X',
   skill,
+  active: true,
 });
 
 describe('defaultOverall', () => {
@@ -62,28 +64,39 @@ describe('ratingOf', () => {
 });
 
 describe('tierOf', () => {
-  it('corta em 64/65 e 74/75', () => {
-    expect(tierOf(64)).toBe('bronze');
-    expect(tierOf(65)).toBe('prata');
-    expect(tierOf(74)).toBe('prata');
-    expect(tierOf(75)).toBe('ouro');
+  it('corta em 68/69, 75/76, 79/80, 81/82 e 85/86', () => {
+    const cuts: Array<[number, Tier]> = [
+      [68, 'bronze-inferior'],
+      [69, 'bronze-superior'],
+      [75, 'bronze-superior'],
+      [76, 'prata-inferior'],
+      [79, 'prata-inferior'],
+      [80, 'prata-superior'],
+      [81, 'prata-superior'],
+      [82, 'ouro-inferior'],
+      [85, 'ouro-inferior'],
+      [86, 'ouro-superior'],
+    ];
+    for (const [overall, tier] of cuts) {
+      expect(tierOf(overall), `overall ${overall}`).toBe(tier);
+    }
   });
 });
 
 describe('tierOfSkill', () => {
-  it('bronze 0-1.5, prata 2-3, ouro 3.5-5', () => {
+  it('cada skill cai na moldura do seu overall padrão (50 + 8·skill)', () => {
     const expected: Array<[Skill, Tier]> = [
-      [0, 'bronze'],
-      [0.5, 'bronze'],
-      [1, 'bronze'],
-      [1.5, 'bronze'],
-      [2, 'prata'],
-      [2.5, 'prata'],
-      [3, 'prata'],
-      [3.5, 'ouro'],
-      [4, 'ouro'],
-      [4.5, 'ouro'],
-      [5, 'ouro'],
+      [0, 'bronze-inferior'],
+      [0.5, 'bronze-inferior'],
+      [1, 'bronze-inferior'],
+      [1.5, 'bronze-inferior'],
+      [2, 'bronze-inferior'],
+      [2.5, 'bronze-superior'],
+      [3, 'bronze-superior'],
+      [3.5, 'prata-inferior'],
+      [4, 'ouro-inferior'],
+      [4.5, 'ouro-superior'],
+      [5, 'ouro-superior'],
     ];
     for (const [skill, tier] of expected) {
       expect(tierOfSkill(skill), `skill ${skill}`).toBe(tier);
@@ -116,8 +129,8 @@ describe('statsOf / overallOf', () => {
 });
 
 describe('coerência do elenco', () => {
-  const order: Tier[] = ['bronze', 'prata', 'ouro'];
-  it('tier da carta fica a no máximo 1 faixa do tier do skill', () => {
+  const order: Tier[] = [...TIERS_DESC].reverse();
+  it('tier da carta fica a no máximo 2 molduras do tier do skill', () => {
     for (const p of ROSTER) {
       const d = Math.abs(
         order.indexOf(tierOf(overallOf(p))) -
@@ -126,13 +139,13 @@ describe('coerência do elenco', () => {
       expect(
         d,
         `${p.name}: overall ${overallOf(p)} vs skill ${p.skill}`,
-      ).toBeLessThanOrEqual(1);
+      ).toBeLessThanOrEqual(2);
     }
   });
 });
 
 describe('teamOverall', () => {
-  const base = {} as const;
+  const base = { active: true } as const;
 
   it('é a média arredondada dos overalls do time', () => {
     const team = [

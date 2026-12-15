@@ -12,9 +12,12 @@ interface Props {
 }
 
 const TIER_ACCENT = {
-  bronze: 'accent-[#70451f]',
-  prata: 'accent-[#51565b]',
-  ouro: 'accent-[#815c00]',
+  'bronze-inferior': 'accent-[#70451f]',
+  'bronze-superior': 'accent-[#70451f]',
+  'prata-inferior': 'accent-[#51565b]',
+  'prata-superior': 'accent-[#51565b]',
+  'ouro-inferior': 'accent-[#815c00]',
+  'ouro-superior': 'accent-[#815c00]',
 } as const;
 
 /** Slider de 11 posições (skill ascendente), rotulado pelo overall padrão. */

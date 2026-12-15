@@ -8,9 +8,12 @@ interface OverallBadgeProps {
 }
 
 const TIER_COLORS = {
-  bronze: 'text-[#70451f]',
-  prata: 'text-[#51565b]',
-  ouro: 'text-[#815c00]',
+  'bronze-inferior': 'text-[#70451f]',
+  'bronze-superior': 'text-[#70451f]',
+  'prata-inferior': 'text-[#51565b]',
+  'prata-superior': 'text-[#51565b]',
+  'ouro-inferior': 'text-[#815c00]',
+  'ouro-superior': 'text-[#815c00]',
 } as const;
 
 export function OverallBadge({ overall, className }: OverallBadgeProps) {

@@ -34,11 +34,3 @@ export function isHalf(skill: Skill): boolean {
 export function levelName(skill: Skill): string {
   return LEVEL_NAMES[levelOf(skill)];
 }
-
-/**
- * Nome + modificador de meio ponto. Ex.: 'Craque ▲', 'Craque'.
- * 5.0 é o teto (não existe 5.5), então 'Monstro' nunca recebe o ▲.
- */
-export function levelLabel(skill: Skill): string {
-  return isHalf(skill) ? `${levelName(skill)} ▲` : levelName(skill);
-}

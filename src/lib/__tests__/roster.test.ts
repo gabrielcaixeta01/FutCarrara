@@ -32,8 +32,8 @@ describe('ROSTER', () => {
     }
   });
 
-  it('tem elenco pra sortear', () => {
-    expect(ROSTER.length).toBeGreaterThan(0);
+  it('tem alguém ativo pra sortear', () => {
+    expect(ROSTER.some((p) => p.active)).toBe(true);
   });
 
   it('tem nome de grupo', () => {

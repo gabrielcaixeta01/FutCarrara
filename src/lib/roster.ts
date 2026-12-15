@@ -6,6 +6,7 @@
  * na lista abaixo e faça deploy. Ver CLAUDE.md → "Fora de escopo".
  *
  * - `skill`: 0–5 em passos de 0.5. Ver o glossário no CLAUDE.md.
+ * - `active: false` = aposentado. Fica no elenco, some do sorteio.
  */
 import type { CardStats, Player, Skill } from '@/types';
 import { normalizeText } from '@/lib/utils';
@@ -27,11 +28,13 @@ function slug(name: string): string {
 const PLAYERS: Array<{
   name: string;
   skill: Skill;
+  /** Fora do sorteio e no fim do elenco; omitido = em atividade. */
+  active?: boolean;
   photo?: string;
   stats?: CardStats;
 }> = [
   {
-    name: 'Diego S',
+    name: 'Diego Silva',
     skill: 5,
     stats: {
       pace: 90,
@@ -43,7 +46,7 @@ const PLAYERS: Array<{
     },
   },
   {
-    name: 'Luis H',
+    name: 'Luis Henrique',
     skill: 5,
     stats: {
       pace: 86,
@@ -67,20 +70,20 @@ const PLAYERS: Array<{
     },
   },
   {
-    name: 'Carrara',
-    skill: 4.5,
+    name: 'Pedro Carrara',
+    skill: 4,
     stats: {
       pace: 88,
       shot: 90,
-      pass: 75,
-      dribble: 71,
-      defense: 77,
+      pass: 85,
+      dribble: 77,
+      defense: 79,
       physical: 90,
     },
   },
   {
     name: 'Jaques',
-    skill: 4.5,
+    skill: 5,
     stats: {
       pace: 85,
       shot: 92,
@@ -91,7 +94,7 @@ const PLAYERS: Array<{
     },
   },
   {
-    name: 'Nenzin',
+    name: 'Nenzin (JR)',
     skill: 4.5,
     photo: '/players/nenzin.webp',
     stats: {
@@ -104,15 +107,15 @@ const PLAYERS: Array<{
     },
   },
   {
-    name: 'PZ',
+    name: 'Pedro Zorron (PZ)',
     skill: 4.5,
     stats: {
-      pace: 77,
+      pace: 85,
       shot: 86,
-      pass: 92,
-      dribble: 82,
-      defense: 78,
-      physical: 80,
+      pass: 94,
+      dribble: 87,
+      defense: 84,
+      physical: 84,
     },
   },
   {
@@ -165,8 +168,8 @@ const PLAYERS: Array<{
     },
   },
   {
-    name: 'Léo',
-    skill: 4,
+    name: 'Léo Koressawa',
+    skill: 4.5,
     stats: {
       pace: 86,
       shot: 82,
@@ -177,13 +180,13 @@ const PLAYERS: Array<{
     },
   },
   {
-    name: 'Pedro T(Bolt)',
-    skill: 4,
+    name: 'Pedro T (Bolt)',
+    skill: 4.5,
     stats: {
       pace: 90,
-      shot: 77,
-      pass: 75,
-      dribble: 78,
+      shot: 82,
+      pass: 80,
+      dribble: 82,
       defense: 88,
       physical: 92,
     },
@@ -193,12 +196,12 @@ const PLAYERS: Array<{
     skill: 4,
     photo: '/players/saad.webp',
     stats: {
-      pace: 80,
-      shot: 76,
+      pace: 84,
+      shot: 79,
       pass: 89,
       dribble: 91,
       defense: 91,
-      physical: 77,
+      physical: 82,
     },
   },
   {
@@ -214,8 +217,45 @@ const PLAYERS: Array<{
     },
   },
   {
+    name: 'Vitor Veloso',
+    skill: 4.5,
+    stats: {
+      pace: 90,
+      shot: 85,
+      pass: 82,
+      dribble: 82,
+      defense: 87,
+      physical: 88,
+    },
+  },
+  {
+    name: 'Gustavo Meloni',
+    skill: 3,
+    stats: {
+      pace: 80,
+      shot: 77,
+      pass: 82,
+      dribble: 75,
+      defense: 76,
+      physical: 78,
+    },
+  },
+  {
+    name: 'Patu',
+    skill: 3.5,
+    stats: {
+      pace: 87,
+      shot: 82,
+      pass: 76,
+      dribble: 80,
+      defense: 76,
+      physical: 80,
+    },
+  },
+  {
     name: 'Hansen',
-    skill: 4,
+    active: false,
+    skill: 3.5,
     stats: {
       pace: 77,
       shot: 80,
@@ -227,6 +267,7 @@ const PLAYERS: Array<{
   },
   {
     name: 'PH',
+    active: false,
     skill: 4,
     stats: {
       pace: 80,
@@ -241,48 +282,48 @@ const PLAYERS: Array<{
     name: 'Caland',
     skill: 3.5,
     stats: {
-      pace: 70,
-      shot: 90,
-      pass: 88,
-      dribble: 85,
-      defense: 66,
-      physical: 72,
+      pace: 71,
+      shot: 92,
+      pass: 90,
+      dribble: 87,
+      defense: 67,
+      physical: 74,
     },
   },
   {
     name: 'Cristiano',
     skill: 3.5,
     stats: {
-      pace: 78,
-      shot: 78,
-      pass: 78,
-      dribble: 78,
-      defense: 78,
-      physical: 78,
+      pace: 81,
+      shot: 80,
+      pass: 80,
+      dribble: 80,
+      defense: 80,
+      physical: 80,
     },
   },
   {
     name: 'Felipe Fidalgo',
-    skill: 3.5,
+    skill: 3,
     stats: {
-      pace: 72,
-      shot: 71,
-      pass: 78,
-      dribble: 73,
-      defense: 69,
-      physical: 75,
+      pace: 77,
+      shot: 76,
+      pass: 79,
+      dribble: 77,
+      defense: 74,
+      physical: 78,
     },
   },
   {
     name: 'GB',
     skill: 3.5,
     stats: {
-      pace: 69,
-      shot: 80,
-      pass: 79,
+      pace: 72,
+      shot: 77,
+      pass: 80,
       dribble: 75,
-      defense: 78,
-      physical: 81,
+      defense: 77,
+      physical: 82,
     },
   },
   {
@@ -298,62 +339,62 @@ const PLAYERS: Array<{
     },
   },
   {
-    name: 'Joao M',
-    skill: 3.5,
+    name: 'Joao M (Boca Juniors)',
+    skill: 2.5,
     stats: {
-      pace: 73,
+      pace: 76,
       shot: 83,
-      pass: 78,
-      dribble: 76,
-      defense: 73,
-      physical: 78,
+      pass: 81,
+      dribble: 79,
+      defense: 75,
+      physical: 83,
     },
   },
   {
     name: 'José Renato',
-    skill: 3.5,
+    skill: 3,
     stats: {
-      pace: 78,
-      shot: 77,
-      pass: 78,
-      dribble: 74,
-      defense: 72,
-      physical: 75,
+      pace: 84,
+      shot: 83,
+      pass: 84,
+      dribble: 79,
+      defense: 75,
+      physical: 80,
     },
   },
   {
-    name: 'Lyra',
-    skill: 3.5,
+    name: 'Vitor Coura (Lyra)',
+    skill: 3,
     stats: {
-      pace: 79,
-      shot: 75,
-      pass: 75,
-      dribble: 73,
-      defense: 78,
-      physical: 78,
+      pace: 82,
+      shot: 77,
+      pass: 77,
+      dribble: 75,
+      defense: 80,
+      physical: 80,
     },
   },
   {
     name: 'Paim',
     skill: 3.5,
     stats: {
-      pace: 75,
-      shot: 72,
-      pass: 88,
-      dribble: 76,
-      defense: 75,
-      physical: 77,
+      pace: 78,
+      shot: 75,
+      pass: 91,
+      dribble: 79,
+      defense: 78,
+      physical: 80,
     },
   },
   {
-    name: 'Portugal',
-    skill: 3.5,
+    name: 'Portuga',
+    skill: 2.5,
     stats: {
-      pace: 76,
-      shot: 74,
-      pass: 81,
+      pace: 80,
+      shot: 77,
+      pass: 83,
       dribble: 76,
-      defense: 76,
+      defense: 79,
       physical: 80,
     },
   },
@@ -361,28 +402,28 @@ const PLAYERS: Array<{
     name: 'Tom',
     skill: 3.5,
     stats: {
-      pace: 82,
-      shot: 84,
-      pass: 78,
-      dribble: 80,
+      pace: 83,
+      shot: 85,
+      pass: 79,
+      dribble: 81,
       defense: 75,
-      physical: 77,
+      physical: 78,
     },
   },
   {
     name: 'Trento',
     skill: 3.5,
     stats: {
-      pace: 75,
-      shot: 82,
-      pass: 78,
-      dribble: 76,
-      defense: 73,
-      physical: 77,
+      pace: 78,
+      shot: 86,
+      pass: 82,
+      dribble: 79,
+      defense: 76,
+      physical: 80,
     },
   },
   {
-    name: 'Diego G',
+    name: 'Diego Gontijo',
     skill: 3.5,
     stats: {
       pace: 85,
@@ -409,41 +450,41 @@ const PLAYERS: Array<{
     name: 'Marcelo',
     skill: 3,
     stats: {
-      pace: 74,
-      shot: 70,
-      pass: 71,
-      dribble: 69,
-      defense: 78,
-      physical: 79,
+      pace: 76,
+      shot: 75,
+      pass: 76,
+      dribble: 70,
+      defense: 83,
+      physical: 84,
     },
   },
   {
-    name: 'Nicholas',
+    name: 'Nicholas (Tchola)',
     skill: 3,
     stats: {
       pace: 77,
-      shot: 74,
+      shot: 75,
       pass: 80,
       dribble: 76,
-      defense: 81,
-      physical: 82,
+      defense: 79,
+      physical: 80,
     },
   },
   {
     name: 'Paulo Ricco',
     skill: 3,
     stats: {
-      pace: 77,
-      shot: 74,
-      pass: 72,
-      dribble: 70,
-      defense: 77,
-      physical: 80,
+      pace: 81,
+      shot: 77,
+      pass: 75,
+      dribble: 73,
+      defense: 81,
+      physical: 84,
     },
   },
   {
-    name: 'Pedro A',
-    skill: 3,
+    name: 'Pedro Andrade',
+    skill: 2.5,
     stats: {
       pace: 79,
       shot: 78,
@@ -457,17 +498,18 @@ const PLAYERS: Array<{
     name: 'Serra',
     skill: 3,
     stats: {
-      pace: 77,
-      shot: 71,
-      pass: 76,
-      dribble: 75,
-      defense: 78,
-      physical: 79,
+      pace: 80,
+      shot: 73,
+      pass: 78,
+      dribble: 77,
+      defense: 81,
+      physical: 82,
     },
   },
   {
-    name: 'Dp',
-    skill: 3,
+    name: 'DP',
+    active: false,
+    skill: 2,
     stats: {
       pace: 75,
       shot: 74,
@@ -479,7 +521,7 @@ const PLAYERS: Array<{
   },
   {
     name: 'Gadelha',
-    skill: 2.5,
+    skill: 1.5,
     stats: {
       pace: 70,
       shot: 70,
@@ -503,7 +545,7 @@ const PLAYERS: Array<{
   },
   {
     name: 'Max',
-    skill: 2.5,
+    skill: 1.5,
     stats: {
       pace: 70,
       shot: 70,
@@ -515,7 +557,7 @@ const PLAYERS: Array<{
   },
   {
     name: 'Samuca',
-    skill: 2.5,
+    skill: 1.5,
     stats: {
       pace: 74,
       shot: 72,
@@ -527,7 +569,8 @@ const PLAYERS: Array<{
   },
   {
     name: 'Titcho',
-    skill: 2.5,
+    active: true,
+    skill: 1.5,
     stats: {
       pace: 70,
       shot: 70,
@@ -539,7 +582,7 @@ const PLAYERS: Array<{
   },
   {
     name: 'Aquino',
-    skill: 2,
+    skill: 0.5,
     photo: '/players/aquino.webp',
     stats: {
       pace: 62,
@@ -552,7 +595,7 @@ const PLAYERS: Array<{
   },
   {
     name: 'Dan',
-    skill: 2,
+    skill: 0.5,
     stats: {
       pace: 66,
       shot: 66,
@@ -564,7 +607,7 @@ const PLAYERS: Array<{
   },
   {
     name: 'Lucas Aquino',
-    skill: 2,
+    skill: 0.5,
     stats: {
       pace: 70,
       shot: 62,
@@ -575,8 +618,8 @@ const PLAYERS: Array<{
     },
   },
   {
-    name: 'Paulo Bluetooth',
-    skill: 2,
+    name: 'Paulo Boechat',
+    skill: 1,
     stats: {
       pace: 66,
       shot: 67,
@@ -587,8 +630,9 @@ const PLAYERS: Array<{
     },
   },
   {
-    name: 'Carrara Pai',
-    skill: 2,
+    name: 'Father Carrara',
+    active: false,
+    skill: 0.5,
     stats: {
       pace: 66,
       shot: 62,
@@ -612,7 +656,8 @@ const PLAYERS: Array<{
   },
   {
     name: 'Carrara Irmão',
-    skill: 1,
+    active: false,
+    skill: 1.5,
     stats: {
       pace: 67,
       shot: 62,
@@ -624,7 +669,8 @@ const PLAYERS: Array<{
   },
   {
     name: 'Enzo Pompeu',
-    skill: 1,
+    active: false,
+    skill: 0.5,
     stats: {
       pace: 60,
       shot: 59,
@@ -640,6 +686,7 @@ export const ROSTER: readonly Player[] = PLAYERS.map((p) => ({
   id: slug(p.name),
   name: p.name,
   skill: p.skill,
+  active: p.active ?? true,
   ...(p.photo ? { photo: p.photo } : {}),
   ...(p.stats ? { stats: p.stats } : {}),
 }));

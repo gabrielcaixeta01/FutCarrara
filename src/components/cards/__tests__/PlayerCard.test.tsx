@@ -9,6 +9,7 @@ const player: Player = {
   id: 'teste',
   name: 'Jogador Teste',
   skill: 3,
+  active: true,
 };
 
 describe('PlayerPhoto', () => {
@@ -52,7 +53,7 @@ describe('PlayerCard', () => {
     const markup = renderToStaticMarkup(<PlayerCard player={player} />);
 
     expect(markup).toContain('aria-label="Carta de Jogador Teste"');
-    expect(markup).toContain('src="/figurinhas/moldura-prata.webp"');
+    expect(markup).toContain('src="/figurinhas/moldura-bronze-superior.webp"');
     expect(markup).toContain('src="/figurinhas/silhueta.webp"');
     expect(markup).toContain('aspect-847/1184');
     expect(markup).toContain('RIT');
@@ -72,6 +73,6 @@ describe('PlayerCard', () => {
     expect(markup).toContain('src="/figurinhas/verso-carta.webp"');
     expect(markup).toContain('alt="Verso da carta de Jogador Teste"');
     expect(markup).toContain('aspect-847/1184');
-    expect(markup).not.toContain('moldura-prata.webp');
+    expect(markup).not.toContain('moldura-bronze-superior.webp');
   });
 });

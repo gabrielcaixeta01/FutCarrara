@@ -5,77 +5,56 @@ import { Users } from 'lucide-react';
 import type { Player } from '@/types';
 import { ROSTER } from '@/lib/roster';
 import { normalizeText } from '@/lib/utils';
-import { LEVELS_DESC, levelName, levelOf, type Level } from '@/lib/levels';
+import { TIER_LABEL, TIERS_DESC, overallOf, tierOf } from '@/lib/cards';
 import { CardViewer } from '@/components/cards/CardViewer';
 import { PlayerRow } from '@/components/elenco/PlayerRow';
-import { Filters } from '@/components/elenco/Filters';
 import { LevelGroupHeader } from '@/components/ui/LevelGroupHeader';
 import { SearchField } from '@/components/ui/SearchField';
 
-const byName = (a: Player, b: Player) =>
-  a.name.localeCompare(b.name, 'pt-BR');
-
-/** Dentro do grupo: skill desc, depois nome. */
-const bySkillThenName = (a: Player, b: Player) =>
-  b.skill - a.skill || a.name.localeCompare(b.name, 'pt-BR');
+/** Overall maior primeiro; empate por nome. */
+const byOverallThenName = (a: Player, b: Player) =>
+  overallOf(b) - overallOf(a) || a.name.localeCompare(b.name, 'pt-BR');
 
 export default function ElencoPage() {
   // Lista estática do código: não carrega, não muda, não vem de storage.
   const players = ROSTER;
 
   const [query, setQuery] = useState('');
-  const [levels, setLevels] = useState<Set<Level>>(new Set());
 
   const [openId, setOpenId] = useState<string | null>(null);
 
   const searching = query.trim() !== '';
 
-  // Nome (sem nível): base para a contagem dos chips.
-  const base = useMemo(() => {
+  const filtered = useMemo(() => {
     const q = normalizeText(query);
-    return players.filter((p) => {
-      const okName = q ? normalizeText(p.name).includes(q) : true;
-      return okName;
-    });
+    return q
+      ? players.filter((p) => normalizeText(p.name).includes(q))
+      : players;
   }, [players, query]);
 
-  // Conta por nível base (4.0 e 4.5 caem juntos em "Craque").
-  const levelCounts = useMemo(() => {
-    const counts: Record<Level, number> = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-    for (const p of base) counts[levelOf(p.skill)]++;
-    return counts;
-  }, [base]);
-
-  const filtered = useMemo(
-    () => (levels.size ? base.filter((p) => levels.has(levelOf(p.skill))) : base),
-    [base, levels],
-  );
-
-  const flat = useMemo(() => [...filtered].sort(byName), [filtered]);
-
-  // Seis grupos por nível base; dentro, skill desc depois nome.
+  // Um grupo por moldura (ouro superior → bronze), cada um do maior overall
+  // pro menor: como a moldura sai do overall, nunca um menor fica acima de um
+  // maior. Aposentados não têm aba nem filtro: só uma seção no fim.
   const groups = useMemo(
     () =>
-      LEVELS_DESC.map((level) => ({
-        level,
+      TIERS_DESC.map((tier) => ({
+        tier,
         players: filtered
-          .filter((p) => levelOf(p.skill) === level)
-          .sort(bySkillThenName),
+          .filter((p) => p.active && tierOf(overallOf(p)) === tier)
+          .sort(byOverallThenName),
       })).filter((g) => g.players.length > 0),
+    [filtered],
+  );
+  const retired = useMemo(
+    () => filtered.filter((p) => !p.active).sort(byOverallThenName),
     [filtered],
   );
 
   // Ordem em que as linhas aparecem: é por ela que as setas da carta andam.
-  const shown = searching ? flat : groups.flatMap((g) => g.players);
-
-  function toggleLevel(level: Level) {
-    setLevels((prev) => {
-      const next = new Set(prev);
-      if (next.has(level)) next.delete(level);
-      else next.add(level);
-      return next;
-    });
-  }
+  const shown = useMemo(
+    () => [...groups.flatMap((g) => g.players), ...retired],
+    [groups, retired],
+  );
 
   return (
     <main className="mx-auto min-h-dvh max-w-md pb-6">
@@ -94,16 +73,6 @@ export default function ElencoPage() {
         <SearchField value={query} onChange={setQuery} />
       </header>
 
-      {players.length > 0 && (
-        <div className="px-4 pt-4">
-          <Filters
-            levelCounts={levelCounts}
-            selectedLevels={levels}
-            onToggleLevel={toggleLevel}
-          />
-        </div>
-      )}
-
       <div className="px-4 pt-4">
         {players.length === 0 ? (
           <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-line px-6 py-12 text-center">
@@ -118,26 +87,15 @@ export default function ElencoPage() {
         ) : filtered.length === 0 ? (
           <p className="py-12 text-center text-sm text-ink-soft/75">
             {searching
-              ? `Ninguém com “${query.trim()}” nesses filtros.`
-              : 'Nenhum jogador com esses filtros.'}
+              ? `Ninguém com “${query.trim()}”.`
+              : 'Nenhum jogador encontrado.'}
           </p>
-        ) : searching ? (
-          <ul className="divide-y divide-line/60 overflow-hidden rounded-2xl border border-line bg-paper-soft">
-            {flat.map((p) => (
-              <PlayerRow
-                key={p.id}
-                player={p}
-                showLevelName
-                onOpen={setOpenId}
-              />
-            ))}
-          </ul>
         ) : (
           <div className="space-y-5">
             {groups.map((g) => (
-              <div key={g.level} className="space-y-2">
+              <div key={g.tier} className="space-y-2">
                 <LevelGroupHeader
-                  label={levelName(g.level)}
+                  label={TIER_LABEL[g.tier]}
                   count={g.players.length}
                 />
                 <ul className="divide-y divide-line/60 overflow-hidden rounded-2xl border border-line bg-paper-soft">
@@ -147,6 +105,16 @@ export default function ElencoPage() {
                 </ul>
               </div>
             ))}
+            {retired.length > 0 && (
+              <div className="space-y-2">
+                <LevelGroupHeader label="Aposentados" count={retired.length} />
+                <ul className="divide-y divide-line/60 overflow-hidden rounded-2xl border border-line bg-paper-soft">
+                  {retired.map((p) => (
+                    <PlayerRow key={p.id} player={p} onOpen={setOpenId} />
+                  ))}
+                </ul>
+              </div>
+            )}
           </div>
         )}
       </div>

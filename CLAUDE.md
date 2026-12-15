@@ -24,7 +24,7 @@ Camadas, sem vazamento entre elas:
 
 1. **`src/lib/balance.ts`** — lógica de sorteio. Funções **puras**. Sem React, sem `localStorage`, sem `Date.now()` implícito, sem `Math.random()` direto. A seed entra como parâmetro. É o coração do app e é o único lugar com cobertura de teste obrigatória.
 2. **`src/lib/roster.ts`** — o elenco. Lista **estática**, editada à mão no código. Não vem de storage, não é editável pelo app. É a fonte única de verdade dos jogadores; cada um pode ter `photo` e `stats` (atributos) opcionais.
-3. **`src/lib/cards.ts`** — as cartas de `/destaques` (o Álbum). Não há lista de cartas: cada jogador do `roster.ts` tem a sua, derivada dele. `statsOf()` pega os atributos declarados ou os deriva do `skill`; `ratingOf()`/`overallOf()` tiram a média dos seis atributos (mexer num stat move o overall); `tierOf()` dá a moldura. Régua: bronze ≤ 64, prata ≤ 74, ouro acima. `lib/album.ts` ordena o Álbum (overall decrescente).
+3. **`src/lib/cards.ts`** — as cartas de `/destaques` (o Álbum). Não há lista de cartas: cada jogador do `roster.ts` tem a sua, derivada dele. `statsOf()` pega os atributos declarados ou os deriva do `skill`; `ratingOf()`/`overallOf()` tiram a média dos seis atributos (mexer num stat move o overall); `tierOf()` dá a moldura. Régua: bronze inferior ≤ 68, bronze superior ≤ 75, prata inferior ≤ 79, prata superior ≤ 81, ouro inferior ≤ 85, ouro superior acima. `lib/album.ts` ordena o Álbum (ativos por overall decrescente, aposentados no fim).
 4. **`src/lib/parseList.ts`** — casa a lista de confirmados colada do WhatsApp contra o elenco. Função pura, sem storage e sem React: devolve reconhecidos, ambíguos e não identificados, e quem decide o que fazer é a UI (`components/sorteio/PasteList.tsx`).
 5. **`src/lib/reveal.ts`** — `revealOrder(result)`: ordem de revelação do pacotinho, pura e seedada por `result.seed` (não segue skill).
 6. **`src/lib/storage.ts`** — único lugar que toca storage do navegador. Hoje só `sessionStorage`, para dados transitórios: o resultado de `/sorteio` até `/resultado`, a seleção em andamento (com as regras; sobrevive a reload, morre ao fechar o app) e a marca de "revelação já vista" por seed. **Nada do usuário é persistido além da sessão.**
@@ -34,7 +34,7 @@ Camadas, sem vazamento entre elas:
 
 - **`balance.ts` não importa nada.** Nenhum módulo do projeto, nenhuma lib externa. Se precisar de aleatoriedade, use o `mulberry32` local com a seed recebida. Isso garante que o sorteio seja reproduzível a partir da seed.
 - **Aleatoriedade sempre seedada.** Nunca `Math.random()` dentro de `lib/`. Componentes podem gerar a seed inicial (`Date.now()`), mas passam pra baixo.
-- **Skill é `0` a `5` em passos de `0.5`** (11 valores). Não vira contínuo, não vira "média de votos". O meio ponto é um modificador visual (▲) dentro do nível, não um nível novo: o **nível base** (`Level`, 0–5 inteiro) é que nomeia e agrupa. Ver `lib/levels.ts`.
+- **Skill é `0` a `5` em passos de `0.5`** (11 valores). Não vira contínuo, não vira "média de votos". O meio ponto fica dentro do nível (sem marca na tela), não é um nível novo: o **nível base** (`Level`, 0–5 inteiro) é que nomeia e agrupa. Ver `lib/levels.ts`.
 - **`selecionados === soma(sizes)`.** Sempre. Todo confirmado joga: o sorteio lança erro se não bater e a UI só oferece arranjos que fecham. Times podem ter tamanhos diferentes em um jogador (17 → `6-6-5`), nunca sobra gente de fora.
 - **Sem `any`.** TypeScript em strict mode.
 - **Não adicione dependência sem necessidade.** Especialmente: nada de state manager (Redux/Zustand/Jotai), nada de fetch lib, nada de date lib. O app não tem servidor nem datas.
@@ -91,8 +91,9 @@ Decisões que continuam valendo:
 - Visitante é definido por `OverallSlider` (11 posições = os 11 skills, overall 50 a
   90 via `defaultOverall`), aceita meio ponto. "Copiar de um jogador" copia o
   `skill`, não o overall da carta.
-- Não existe aposentado: todo jogador do `roster.ts` tem carta e pode entrar no
-  sorteio. Para tirar alguém, apague-o do roster.
+- Aposentado (`active: false`) tem carta no Álbum (esmaecida, no fim) e aparece
+  no fim da lista do `/elenco` (sem aba nem filtro próprio), mas nunca entra no
+  sorteio nem no pacotinho.
 
 ## Estado de desenvolvimento
 
@@ -108,8 +109,8 @@ Estas features **existiram e foram removidas por decisão do dono**. Se parecere
 uma boa ideia, elas já foram consideradas — pergunte antes de trazer de volta:
 
 - **Edição de elenco pelo app.** O elenco é uma lista estática em `lib/roster.ts`,
-  editada no código pelo dono. A tela `/elenco` é **só leitura**: lista, busca,
-  filtros e agrupamento — nunca botão de adicionar, remover ou mudar nível.
+  editada no código pelo dono. A tela `/elenco` é **só leitura**: lista agrupada por
+  moldura, overall decrescente (aposentados no fim) e busca por nome — nunca botão de adicionar, remover ou mudar nível.
   Não existe hook de elenco nem persistência de jogador.
 - **Export/import de JSON.** Sem backup, e sem nada pra fazer backup: o elenco
   mora no git, não no aparelho.
@@ -122,11 +123,12 @@ uma boa ideia, elas já foram consideradas — pergunte antes de trazer de volta
 | Termo | Significado |
 |---|---|
 | **Elenco** | Os jogadores do grupo. Lista estática em `lib/roster.ts`, editada no código. |
-| **Carta / Destaque** | Cartinha estilo FIFA, uma por jogador do elenco, exibida no Álbum (`/destaques`). Derivada do `Player` via `lib/cards.ts`; os seis atributos são parte visual e **não** entram no sorteio (só o `skill` entra). Régua de moldura: bronze ≤ 64, prata ≤ 74, ouro acima. |
+| **Carta / Destaque** | Cartinha estilo FIFA, uma por jogador do elenco, exibida no Álbum (`/destaques`). Derivada do `Player` via `lib/cards.ts`; os seis atributos são parte visual e **não** entram no sorteio (só o `skill` entra). Régua de moldura: bronze inferior ≤ 68, bronze superior ≤ 75, prata inferior ≤ 79, prata superior ≤ 81, ouro inferior ≤ 85, ouro superior acima. |
 | **Rating / Overall** | Média dos seis atributos de uma carta (`ratingOf`/`overallOf`). Derivado, nunca declarado à mão. É o que a UI mostra no lugar de estrelas; quem decide o sorteio é o `skill`. |
-| **Tier** | Moldura da carta (bronze/prata/ouro), sempre derivada do overall (`tierOf`). Não há edições especiais. |
+| **Tier** | Moldura da carta (bronze, prata e ouro, cada um inferior/superior), sempre derivada do overall (`tierOf`). Não há edições especiais. |
 | **Regras** | `DrawRules`: pares de jogadores que ficam juntos ou separados no sorteio. Entram em `drawTeams` por parâmetro. |
 | **Pacotinho** | Animação de revelação do resultado (`PackReveal`). Só apresentação, ordem de `revealOrder`. |
+| **Aposentado** | `active: false`. Fica no elenco (no fim da lista), some do sorteio. |
 | **Skill** | Nível do jogador, 0–5 em passos de 0.5. Definido pelo dono, no código. |
 | **Nível (Level)** | Nível base: `Math.floor(skill)`, 0–5 inteiro. É o que tem nome ("Craque") e agrupa a UI. |
 | **Confirmados** | Subconjunto do elenco selecionado para o sorteio de hoje. |
@@ -144,6 +146,6 @@ uma boa ideia, elas já foram consideradas — pergunte antes de trazer de volta
 - **O custo é por média, não por soma.** Times podem ter tamanhos diferentes (`6-6-5`), e aí soma pune o time menor por ter um jogador a menos. `DrawResult.spread` continua existindo pra exibição, mas quem decide o sorteio é `avgSpread`. O `shapeSpread` (desempate por perfil) só compara até o tamanho do menor time.
 - **`sessionStorage` é síncrono e só existe no client.** Todo acesso passa por `storage.ts` e roda dentro de `useEffect`, nunca no render. Componentes que dependem dele são `'use client'`. O elenco não tem esse problema: vem de `roster.ts`, é constante do bundle e pode ser lido no render.
 - **Não duplique regra de negócio na UI.** A tabela `EXACT` do `SortearFooter` é derivada de `validFormats()` no load do módulo (UI chamando lib é permitido). Se mexer nos formatos do `balance.ts`, ela acompanha sozinha — não a reescreva à mão.
-- **A régua de tier das cartas mora em `lib/cards.ts` (`tierOf`).** Bronze ≤ 64, prata ≤ 74, ouro acima. Mexer nos cortes é lá; o componente `PlayerCard` só consome.
+- **A régua de tier das cartas mora em `lib/cards.ts` (`tierOf`).** Bronze inferior ≤ 68, bronze superior ≤ 75, prata inferior ≤ 79, prata superior ≤ 81, ouro inferior ≤ 85, ouro superior acima (cortes feitos pela distribuição real do elenco; refaça se os overalls mudarem muito). A arte de cada uma é `public/figurinhas/moldura-<tier>.webp`. Mexer nos cortes é lá; o componente `PlayerCard` só consome.
 - **Overall exibido ≠ `skill` que decide.** Mexer num atributo move o overall e a moldura, não o sorteio. Mexer no `skill` muda o sorteio e, sem `stats` declarados, o overall derivado (`defaultOverall`).
 - **Revelação é só apresentação.** Nada em `PackReveal` pode alterar o `DrawResult`; aleatoriedade só via `revealOrder` com a seed do resultado.

@@ -88,7 +88,8 @@ function candidatesFor(raw: string, roster: readonly Player[]): Player[] {
 }
 
 /**
- * Casa a lista colada contra os jogadores do elenco.
+ * Casa a lista colada contra os jogadores **ativos** do elenco. Aposentado
+ * nunca é sugerido — ele não entra no sorteio.
  *
  * Nome repetido na lista entra uma vez só; a ordem é a da colagem.
  */
@@ -96,6 +97,8 @@ export function matchList(
   text: string,
   roster: readonly Player[],
 ): MatchListResult {
+  const active = roster.filter((p) => p.active);
+
   const matched: MatchedEntry[] = [];
   const ambiguous: AmbiguousEntry[] = [];
   const unknown: string[] = [];
@@ -108,7 +111,7 @@ export function matchList(
     if (seenRaw.has(key)) continue;
     seenRaw.add(key);
 
-    const candidates = candidatesFor(raw, roster);
+    const candidates = candidatesFor(raw, active);
 
     if (candidates.length === 0) {
       unknown.push(raw);

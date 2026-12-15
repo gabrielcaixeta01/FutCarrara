@@ -1,9 +1,10 @@
 'use client';
 
 import type { Player } from '@/types';
-import { levelLabel } from '@/lib/levels';
+import { levelName } from '@/lib/levels';
 import { overallOf } from '@/lib/cards';
 import { OverallBadge } from '@/components/ui/OverallBadge';
+import { cn } from '@/lib/utils';
 import { PlayerPhoto } from '@/components/ui/PlayerPhoto';
 
 interface Props {
@@ -18,7 +19,7 @@ interface Props {
     card do grupo (quem desenha borda e divisórias é a lista, não a linha). */
 export function PlayerRow({ player, showLevelName = false, onOpen }: Props) {
   return (
-    <li>
+    <li className={cn(!player.active && 'opacity-60')}>
       <button
         type="button"
         onClick={() => onOpen(player.id)}
@@ -36,7 +37,7 @@ export function PlayerRow({ player, showLevelName = false, onOpen }: Props) {
         <div className="flex shrink-0 items-center gap-2.5">
           {showLevelName && (
             <span className="text-xs font-medium text-ink-soft">
-              {levelLabel(player.skill)}
+              {levelName(player.skill)}
             </span>
           )}
           <OverallBadge overall={overallOf(player)} className="text-base" />

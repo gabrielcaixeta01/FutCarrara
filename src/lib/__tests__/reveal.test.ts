@@ -6,6 +6,7 @@ const player = (name: string, skill: Skill): Player => ({
   id: name,
   name,
   skill,
+  active: true,
 });
 
 const team = (players: Player[]): Team => {

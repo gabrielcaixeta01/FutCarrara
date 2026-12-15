@@ -4,7 +4,33 @@
  */
 import type { CardStats, Player, Skill } from '@/types';
 
-export type Tier = 'bronze' | 'prata' | 'ouro';
+export type Tier =
+  | 'bronze-inferior'
+  | 'bronze-superior'
+  | 'prata-inferior'
+  | 'prata-superior'
+  | 'ouro-inferior'
+  | 'ouro-superior';
+
+/** Nome de cada moldura. */
+export const TIER_LABEL: Record<Tier, string> = {
+  'ouro-superior': 'Ouro superior',
+  'ouro-inferior': 'Ouro inferior',
+  'prata-superior': 'Prata superior',
+  'prata-inferior': 'Prata inferior',
+  'bronze-superior': 'Bronze superior',
+  'bronze-inferior': 'Bronze inferior',
+};
+
+/** Do melhor pro pior. */
+export const TIERS_DESC: readonly Tier[] = [
+  'ouro-superior',
+  'ouro-inferior',
+  'prata-superior',
+  'prata-inferior',
+  'bronze-superior',
+  'bronze-inferior',
+];
 
 /** Overall = média simples dos seis atributos, arredondada. */
 export function ratingOf(stats: CardStats): number {
@@ -41,11 +67,19 @@ export function teamOverall(players: readonly Player[]): number {
   return Math.round(sum / players.length);
 }
 
-/** Régua da moldura: bronze até 64, prata até 74, ouro dali pra cima. */
+/**
+ * Régua da moldura, calculada em cima da distribuição real do elenco (muita
+ * gente entre 77 e 80): bronze inferior até 68, bronze superior até 75, prata
+ * inferior até 79, prata superior até 81, ouro inferior até 85, ouro superior
+ * dali pra cima.
+ */
 export function tierOf(overall: number): Tier {
-  if (overall <= 64) return 'bronze';
-  if (overall <= 74) return 'prata';
-  return 'ouro';
+  if (overall <= 68) return 'bronze-inferior';
+  if (overall <= 75) return 'bronze-superior';
+  if (overall <= 79) return 'prata-inferior';
+  if (overall <= 81) return 'prata-superior';
+  if (overall <= 85) return 'ouro-inferior';
+  return 'ouro-superior';
 }
 
 export function tierOfSkill(skill: Skill): Tier {

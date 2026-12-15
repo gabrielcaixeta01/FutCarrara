@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Player } from '@/types';
 import { matchList } from '@/lib/parseList';
 
-function p(id: string, name: string): Player {
-  return { id, name, skill: 3 };
+function p(id: string, name: string, active = true): Player {
+  return { id, name, skill: 3, active };
 }
 
 const ROSTER: Player[] = [
@@ -113,6 +113,13 @@ describe('matchList', () => {
       'Diego G',
       'Diego P',
     ]);
+  });
+
+  it('ignora aposentados', () => {
+    const roster = [p('diego-s', 'Diego S'), p('diego-g', 'Diego G', false)];
+    const r = matchList('Diego', roster);
+    expect(r.matched[0]?.player.name).toBe('Diego S');
+    expect(r.ambiguous).toEqual([]);
   });
 
   it('quem não bate com ninguém vira desconhecido', () => {
