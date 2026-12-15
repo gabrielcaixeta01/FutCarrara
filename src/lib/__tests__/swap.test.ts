@@ -3,7 +3,7 @@ import type { DrawResult, Player, Team } from '@/types';
 import { swapPlayers } from '../swap';
 
 const player = (id: string, skill: number): Player =>
-  ({ id, name: id, skill, active: true }) as Player;
+  ({ id, name: id, skill }) as Player;
 
 const team = (players: Player[]): Team => {
   const total = players.reduce((s, p) => s + p.skill, 0);

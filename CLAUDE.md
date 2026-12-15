@@ -24,7 +24,7 @@ Camadas, sem vazamento entre elas:
 
 1. **`src/lib/balance.ts`** — lógica de sorteio. Funções **puras**. Sem React, sem `localStorage`, sem `Date.now()` implícito, sem `Math.random()` direto. A seed entra como parâmetro. É o coração do app e é o único lugar com cobertura de teste obrigatória.
 2. **`src/lib/roster.ts`** — o elenco. Lista **estática**, editada à mão no código. Não vem de storage, não é editável pelo app. É a fonte única de verdade dos jogadores; cada um pode ter `photo` e `stats` (atributos) opcionais.
-3. **`src/lib/cards.ts`** — as cartas de `/destaques` (o Álbum). Não há lista de cartas: cada jogador do `roster.ts` tem a sua, derivada dele. `statsOf()` pega os atributos declarados ou os deriva do `skill`; `ratingOf()`/`overallOf()` tiram a média dos seis atributos (mexer num stat move o overall); `tierOf()` dá a moldura. Régua: bronze ≤ 64, prata ≤ 74, ouro acima. `lib/album.ts` ordena o Álbum (ativos por overall decrescente, aposentados no fim).
+3. **`src/lib/cards.ts`** — as cartas de `/destaques` (o Álbum). Não há lista de cartas: cada jogador do `roster.ts` tem a sua, derivada dele. `statsOf()` pega os atributos declarados ou os deriva do `skill`; `ratingOf()`/`overallOf()` tiram a média dos seis atributos (mexer num stat move o overall); `tierOf()` dá a moldura. Régua: bronze ≤ 64, prata ≤ 74, ouro acima. `lib/album.ts` ordena o Álbum (overall decrescente).
 4. **`src/lib/parseList.ts`** — casa a lista de confirmados colada do WhatsApp contra o elenco. Função pura, sem storage e sem React: devolve reconhecidos, ambíguos e não identificados, e quem decide o que fazer é a UI (`components/sorteio/PasteList.tsx`).
 5. **`src/lib/reveal.ts`** — `revealOrder(result)`: ordem de revelação do pacotinho, pura e seedada por `result.seed` (não segue skill).
 6. **`src/lib/storage.ts`** — único lugar que toca storage do navegador. Hoje só `sessionStorage`, para dados transitórios: o resultado de `/sorteio` até `/resultado`, a seleção em andamento (com as regras; sobrevive a reload, morre ao fechar o app) e a marca de "revelação já vista" por seed. **Nada do usuário é persistido além da sessão.**
@@ -91,8 +91,8 @@ Decisões que continuam valendo:
 - Visitante é definido por `OverallSlider` (11 posições = os 11 skills, overall 50 a
   90 via `defaultOverall`), aceita meio ponto. "Copiar de um jogador" copia o
   `skill`, não o overall da carta.
-- Aposentado (`active: false`) tem carta no Álbum (esmaecida, no fim) mas nunca
-  entra no sorteio nem no pacotinho.
+- Não existe aposentado: todo jogador do `roster.ts` tem carta e pode entrar no
+  sorteio. Para tirar alguém, apague-o do roster.
 
 ## Estado de desenvolvimento
 
@@ -129,7 +129,6 @@ uma boa ideia, elas já foram consideradas — pergunte antes de trazer de volta
 | **Pacotinho** | Animação de revelação do resultado (`PackReveal`). Só apresentação, ordem de `revealOrder`. |
 | **Skill** | Nível do jogador, 0–5 em passos de 0.5. Definido pelo dono, no código. |
 | **Nível (Level)** | Nível base: `Math.floor(skill)`, 0–5 inteiro. É o que tem nome ("Craque") e agrupa a UI. |
-| **Aposentado** | `active: false`. Fica no elenco, some do sorteio. |
 | **Confirmados** | Subconjunto do elenco selecionado para o sorteio de hoje. |
 | **Visitante** | Jogador avulso, só do sorteio de hoje. Definido por seletor de overall (aceita meio ponto); não entra no elenco. |
 | **Formato** | Um tamanho por time (`sizes`). Ex.: `[5,5,5,5]` (4×5), `[6,6,5]`. Cada time entre 5 e 7; diferença máxima entre times: 1 jogador. |

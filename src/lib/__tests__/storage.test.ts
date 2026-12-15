@@ -28,7 +28,6 @@ const player = (name: string, skill: Skill): Player => ({
   id: name,
   name,
   skill,
-  active: true,
 });
 
 const RESULT: DrawResult = {

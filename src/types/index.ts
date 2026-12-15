@@ -32,8 +32,6 @@ export interface Player {
   photo?: string;
   /** Atributos declarados à mão. Sem isso, a carta deriva do skill. */
   stats?: CardStats;
-  /** Aposentado: continua no elenco, mas não aparece no sorteio. */
-  active: boolean;
   /** Visitante do sorteio de hoje. Só estado de tela; não existe no elenco. */
   guest?: true;
 }

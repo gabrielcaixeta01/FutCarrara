@@ -41,7 +41,6 @@ export function AlbumGrid({ players }: Props) {
               onClick={() => setOpenId(player.id)}
               className={cn(
                 'rounded-lg transition-transform active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-field [&>article]:w-full',
-                !player.active && 'opacity-50',
               )}
             >
               <PlayerCard player={player} />

@@ -50,8 +50,7 @@ function isPlayer(v: unknown): v is Player {
     isRecord(v) &&
     typeof v.id === 'string' &&
     typeof v.name === 'string' &&
-    isSkill(v.skill) &&
-    typeof v.active === 'boolean'
+    isSkill(v.skill)
   );
 }
 

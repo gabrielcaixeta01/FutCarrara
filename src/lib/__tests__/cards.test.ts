@@ -14,7 +14,6 @@ const base = (skill: Skill): Player => ({
   id: 'x',
   name: 'X',
   skill,
-  active: true,
 });
 
 describe('defaultOverall', () => {
@@ -133,7 +132,7 @@ describe('coerência do elenco', () => {
 });
 
 describe('teamOverall', () => {
-  const base = { active: true } as const;
+  const base = {} as const;
 
   it('é a média arredondada dos overalls do time', () => {
     const team = [

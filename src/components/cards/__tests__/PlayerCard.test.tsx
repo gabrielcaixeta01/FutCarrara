@@ -9,7 +9,6 @@ const player: Player = {
   id: 'teste',
   name: 'Jogador Teste',
   skill: 3,
-  active: true,
 };
 
 describe('PlayerPhoto', () => {

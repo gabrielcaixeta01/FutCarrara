@@ -13,7 +13,6 @@ const mk = (skills: number[]): Player[] =>
     id: `p${i}`,
     name: `P${i}`,
     skill: s as Skill,
-    active: true,
   }));
 
 describe('drawTeams', () => {

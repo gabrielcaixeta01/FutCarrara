@@ -97,7 +97,7 @@ export function CardViewer({ players, openId, onChange }: Props) {
           </span>
           <span className="block text-xs text-paper/80">
             {levelLabel(player.skill)}
-            {player.active ? '' : ' · aposentado'} · {index + 1} de{' '}
+            {' · '}{index + 1} de{' '}
             {players.length}
           </span>
         </p>

@@ -16,7 +16,7 @@ export default function AlbumPage() {
             Todas as cartas do grupo
           </h1>
           <p className="max-w-sm text-sm text-ink-soft">
-            Toque numa carta pra ver de perto. Os aposentados ficam no fim.
+            Toque numa carta pra ver de perto.
           </p>
         </div>
       </header>

@@ -52,13 +52,12 @@ export default function SorteioPage() {
     saveSelection({ selectedIds, guests, rules });
   }, [hydrated, selectedIds, guests, rules]);
 
-  const activePlayers = useMemo(() => ROSTER.filter((p) => p.active), []);
   const activeById = useMemo(
-    () => new Map(activePlayers.map((p) => [p.id, p])),
-    [activePlayers],
+    () => new Map(ROSTER.map((p) => [p.id, p])),
+    [],
   );
 
-  // Só ids ainda ativos entram na seleção efetiva.
+  // Só ids que ainda existem no elenco entram na seleção efetiva.
   const selectedElenco = useMemo(
     () =>
       selectedIds
@@ -84,10 +83,10 @@ export default function SorteioPage() {
   // Busca ativa: lista achatada (sem headers). Ordena por nome.
   const visible = useMemo(() => {
     const q = normalizeText(query);
-    return activePlayers
+    return ROSTER
       .filter((p) => (q ? normalizeText(p.name).includes(q) : true))
       .sort((a, b) => a.name.localeCompare(b.name, 'pt-BR'));
-  }, [activePlayers, query]);
+  }, [query]);
 
   // Sem busca: agrupa por nível base, do mais alto pro mais baixo. O meio ponto
   // é modificador dentro do grupo (▲ no nome), não seção própria. Grupos vazios somem.
@@ -95,14 +94,14 @@ export default function SorteioPage() {
     () =>
       LEVELS_DESC.map((level) => ({
         level,
-        players: activePlayers
+        players: ROSTER
           .filter((p) => levelOf(p.skill) === level)
           .sort(
             (a, b) =>
               b.skill - a.skill || a.name.localeCompare(b.name, 'pt-BR'),
           ),
       })).filter((g) => g.players.length > 0),
-    [activePlayers],
+    [],
   );
 
   // Todos os arranjos que dividem o total sem deixar ninguém de fora. Times
@@ -138,7 +137,6 @@ export default function SorteioPage() {
       id: uid(),
       name,
       skill,
-      active: true,
       guest: true,
     };
     setGuests((prev) => [...prev, guest]);
@@ -204,7 +202,7 @@ export default function SorteioPage() {
           </ul>
         )}
 
-        {activePlayers.length === 0 ? (
+        {ROSTER.length === 0 ? (
           <div className="flex flex-col items-center gap-2 rounded-2xl border border-dashed border-line px-6 py-10 text-center">
             <p className="font-medium text-ink">
               Nenhum jogador ativo no elenco

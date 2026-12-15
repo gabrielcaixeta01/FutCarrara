@@ -8,19 +8,16 @@ import { normalizeText } from '@/lib/utils';
 import { LEVELS_DESC, levelName, levelOf, type Level } from '@/lib/levels';
 import { CardViewer } from '@/components/cards/CardViewer';
 import { PlayerRow } from '@/components/elenco/PlayerRow';
-import { Filters, type StatusFilter } from '@/components/elenco/Filters';
+import { Filters } from '@/components/elenco/Filters';
 import { LevelGroupHeader } from '@/components/ui/LevelGroupHeader';
 import { SearchField } from '@/components/ui/SearchField';
 
-/** Ativos primeiro, depois alfabético. */
-const byActiveThenName = (a: Player, b: Player) =>
-  Number(b.active) - Number(a.active) || a.name.localeCompare(b.name, 'pt-BR');
-
-/** Dentro do grupo: ativos primeiro, skill desc, depois nome. */
-const byActiveThenSkillThenName = (a: Player, b: Player) =>
-  Number(b.active) - Number(a.active) ||
-  b.skill - a.skill ||
+const byName = (a: Player, b: Player) =>
   a.name.localeCompare(b.name, 'pt-BR');
+
+/** Dentro do grupo: skill desc, depois nome. */
+const bySkillThenName = (a: Player, b: Player) =>
+  b.skill - a.skill || a.name.localeCompare(b.name, 'pt-BR');
 
 export default function ElencoPage() {
   // Lista estática do código: não carrega, não muda, não vem de storage.
@@ -28,22 +25,19 @@ export default function ElencoPage() {
 
   const [query, setQuery] = useState('');
   const [levels, setLevels] = useState<Set<Level>>(new Set());
-  const [status, setStatus] = useState<StatusFilter>('active');
 
   const [openId, setOpenId] = useState<string | null>(null);
 
-  const activeCount = players.filter((p) => p.active).length;
   const searching = query.trim() !== '';
 
-  // Nome + status (sem nível): base para a contagem dos chips.
+  // Nome (sem nível): base para a contagem dos chips.
   const base = useMemo(() => {
     const q = normalizeText(query);
     return players.filter((p) => {
       const okName = q ? normalizeText(p.name).includes(q) : true;
-      const okStatus = status === 'active' ? p.active : !p.active;
-      return okName && okStatus;
+      return okName;
     });
-  }, [players, query, status]);
+  }, [players, query]);
 
   // Conta por nível base (4.0 e 4.5 caem juntos em "Craque").
   const levelCounts = useMemo(() => {
@@ -57,7 +51,7 @@ export default function ElencoPage() {
     [base, levels],
   );
 
-  const flat = useMemo(() => [...filtered].sort(byActiveThenName), [filtered]);
+  const flat = useMemo(() => [...filtered].sort(byName), [filtered]);
 
   // Seis grupos por nível base; dentro, skill desc depois nome.
   const groups = useMemo(
@@ -66,7 +60,7 @@ export default function ElencoPage() {
         level,
         players: filtered
           .filter((p) => levelOf(p.skill) === level)
-          .sort(byActiveThenSkillThenName),
+          .sort(bySkillThenName),
       })).filter((g) => g.players.length > 0),
     [filtered],
   );
@@ -92,7 +86,6 @@ export default function ElencoPage() {
           </h1>
           {players.length > 0 && (
             <span className="rounded-full border border-line bg-paper-soft px-3 py-1 text-xs font-medium text-ink-soft">
-              <span className="font-bold text-field">{activeCount}</span> de{' '}
               {players.length}
             </span>
           )}
@@ -107,8 +100,6 @@ export default function ElencoPage() {
             levelCounts={levelCounts}
             selectedLevels={levels}
             onToggleLevel={toggleLevel}
-            status={status}
-            onStatus={setStatus}
           />
         </div>
       )}

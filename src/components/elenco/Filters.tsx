@@ -3,28 +3,17 @@
 import { LEVELS_DESC, levelName, type Level } from '@/lib/levels';
 import { cn } from '@/lib/utils';
 
-export type StatusFilter = 'active' | 'inactive';
-
-const STATUS_OPTIONS: { value: StatusFilter; label: string }[] = [
-  { value: 'active', label: 'Em atividade' },
-  { value: 'inactive', label: 'Aposentados' },
-];
-
 interface Props {
-  /** Contagem por nível base dentro do contexto atual (nome + status). */
+  /** Contagem por nível base dentro do contexto atual (nome). */
   levelCounts: Record<Level, number>;
   selectedLevels: Set<Level>;
   onToggleLevel: (level: Level) => void;
-  status: StatusFilter;
-  onStatus: (status: StatusFilter) => void;
 }
 
 export function Filters({
   levelCounts,
   selectedLevels,
   onToggleLevel,
-  status,
-  onStatus,
 }: Props) {
   return (
     <div className="space-y-3">
@@ -64,28 +53,6 @@ export function Filters({
         })}
       </div>
 
-      <div
-        role="group"
-        aria-label="Filtrar por status"
-        className="flex w-full rounded-xl border border-line bg-paper-soft p-1"
-      >
-        {STATUS_OPTIONS.map((s) => (
-          <button
-            key={s.value}
-            type="button"
-            onClick={() => onStatus(s.value)}
-            aria-pressed={status === s.value}
-            className={cn(
-              'flex-1 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors',
-              status === s.value
-                ? 'bg-field text-paper'
-                : 'text-ink-soft hover:text-ink',
-            )}
-          >
-            {s.label}
-          </button>
-        ))}
-      </div>
     </div>
   );
 }

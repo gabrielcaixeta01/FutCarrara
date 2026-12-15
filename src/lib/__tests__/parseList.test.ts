@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import type { Player } from '@/types';
 import { matchList } from '@/lib/parseList';
 
-function p(id: string, name: string, active = true): Player {
-  return { id, name, skill: 3, active };
+function p(id: string, name: string): Player {
+  return { id, name, skill: 3 };
 }
 
 const ROSTER: Player[] = [
@@ -20,7 +20,7 @@ const ROSTER: Player[] = [
   p('aquino', 'Aquino'),
   p('lucas-aquino', 'Lucas Aquino'),
   p('diego-s', 'Diego S'),
-  p('diego-g', 'Diego G', false),
+  p('diego-g', 'Diego G'),
 ];
 
 /** Word joiner (U+2060) por escape: cru, sumiria do arquivo sem ninguém ver. */
@@ -102,7 +102,7 @@ describe('matchList', () => {
     expect(r.matched[0]?.player.name).toBe('Thiago M');
   });
 
-  it('marca como ambíguo quando dois ativos batem', () => {
+  it('marca como ambíguo quando mais de um bate', () => {
     const roster = [...ROSTER, p('diego-p', 'Diego P')];
     const r = matchList('Diego', roster);
     expect(r.matched).toEqual([]);
@@ -110,14 +110,9 @@ describe('matchList', () => {
     expect(r.ambiguous[0]?.raw).toBe('Diego');
     expect(r.ambiguous[0]?.candidates.map((c) => c.name)).toEqual([
       'Diego S',
+      'Diego G',
       'Diego P',
     ]);
-  });
-
-  it('ignora aposentados', () => {
-    const r = matchList('Diego', ROSTER);
-    expect(r.matched[0]?.player.name).toBe('Diego S');
-    expect(r.ambiguous).toEqual([]);
   });
 
   it('quem não bate com ninguém vira desconhecido', () => {

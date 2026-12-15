@@ -41,7 +41,6 @@ export function GuestAdder({ onAdd }: Props) {
   const matches = copying
     ? ROSTER.filter(
         (p) =>
-          p.active &&
           normalizeText(p.name).includes(normalizeText(query.trim())),
       ).slice(0, 6)
     : [];
@@ -50,7 +49,6 @@ export function GuestAdder({ onAdd }: Props) {
     id: 'preview',
     name: name.trim() || 'Visitante',
     skill,
-    active: true,
     guest: true,
   };
 

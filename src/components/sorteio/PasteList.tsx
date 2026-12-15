@@ -7,7 +7,7 @@ import { matchList } from '@/lib/parseList';
 import { cn } from '@/lib/utils';
 
 interface Props {
-  /** Elenco inteiro; o match ignora aposentado sozinho. */
+  /** Elenco inteiro. */
   roster: readonly Player[];
   /** Substitui a seleção do elenco pelos ids da lista. Visitantes não mexem. */
   onApply: (ids: string[]) => void;

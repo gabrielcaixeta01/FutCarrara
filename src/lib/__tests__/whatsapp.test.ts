@@ -7,7 +7,6 @@ const player = (name: string, skill: Skill, guest?: true): Player => ({
   id: name,
   name,
   skill,
-  active: true,
   ...(guest ? { guest } : {}),
 });
 
