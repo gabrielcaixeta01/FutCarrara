@@ -2,7 +2,7 @@
  * Smoke test do fluxo principal, contra o build estático em ./out:
  *
  *   seleciona 10 → recarrega (seleção sobrevive) → sorteia 2×5 →
- *   pacotinho abre, "Pular" → resultado com as seleções (batendo com o sorteio
+ *   pacotinho abre, "Pular" → resultado com os clubes (batendo com o sorteio
  *   salvo) → recarregar não revela de novo → passar por /sorteio não apaga os
  *   times → re-sortear revela de novo (reload no meio, fim sozinho, reduzir
  *   movimento) → destaques renderizam.
@@ -137,8 +137,8 @@ try {
   // --- Revelação em pacotinho ------------------------------------------------
   // Navegação client-side: a splash não volta, o pacote abre na hora.
   console.log('revelação');
-  // Os times são identificados por seleção da Copa (lib/teams.ts), não por
-  // "Time 1"/"Time 2": o card é um <section> com a bandeira e o nome num <h2>.
+  // Os times são identificados por clube do Brasileirão (lib/teams.ts), não por
+  // "Time 1"/"Time 2": o card é um <section> com o nome num <h2>.
   const teamCards = page.locator('section:has(h2)');
   const reveal = page.getByRole('dialog', { name: 'Revelação do sorteio' });
   const skip = page.getByRole('button', { name: 'Pular', exact: true });
@@ -167,10 +167,10 @@ try {
   check((await teamCards.count()) === 2, '2 times renderizam');
 
   const nomes = await teamCards.locator('h2').allInnerTexts();
-  check(nomes.length === 2 && nomes[0] !== nomes[1], 'seleções distintas por time');
+  check(nomes.length === 2 && nomes[0] !== nomes[1], 'clubes distintos por time');
   check(
     nomes.every((n) => n.trim().length > 0),
-    `seleções nomeadas (${nomes.join(' × ')})`,
+    `clubes nomeados (${nomes.join(' × ')})`,
   );
   check(
     (await page.locator('section li').count()) === 10,

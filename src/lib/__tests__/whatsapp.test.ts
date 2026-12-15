@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { formatForWhatsApp } from '../whatsapp';
-import { teamSelecoes } from '../teams';
+import { teamClubs } from '../teams';
 import type { DrawResult, Team, Player, Skill } from '@/types';
 
 const player = (name: string, skill: Skill, guest?: true): Player => ({
@@ -39,15 +39,15 @@ describe('formatForWhatsApp', () => {
       team([player('Ana', 3), player('Bruno', 3)]),
       team([player('Carla', 3), player('Diego', 3)]),
     ]);
-    const [s1, s2] = teamSelecoes(r.seed, 2);
+    const [s1, s2] = teamClubs(r.seed, 2);
     expect(formatForWhatsApp(r, 'Futebol Carrara')).toBe(
       [
         '⚽ FUTEBOL CARRARA',
         '',
-        `${s1!.flag} ${s1!.name.toUpperCase()}`,
+        s1!.name.toUpperCase(),
         'Ana, Bruno',
         '',
-        `${s2!.flag} ${s2!.name.toUpperCase()}`,
+        s2!.name.toUpperCase(),
         'Carla, Diego',
       ].join('\n'),
     );
@@ -84,7 +84,7 @@ describe('formatForWhatsApp', () => {
       ],
       [0, 2],
     );
-    const sel = teamSelecoes(r.seed, 3);
+    const sel = teamClubs(r.seed, 3);
     expect(formatForWhatsApp(r, 'Grupo')).toContain(
       `▶️ Começam: ${sel[0]!.name} x ${sel[2]!.name}`,
     );
@@ -106,7 +106,7 @@ describe('formatForWhatsApp', () => {
       [1, 2],
       3,
     );
-    const sel = teamSelecoes(r.seed, 4);
+    const sel = teamClubs(r.seed, 4);
     expect(formatForWhatsApp(r, 'Grupo')).toContain(
       [
         `▶️ Começam: ${sel[1]!.name} x ${sel[2]!.name}`,

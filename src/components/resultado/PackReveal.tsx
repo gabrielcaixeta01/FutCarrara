@@ -4,10 +4,10 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DrawResult } from '@/types';
 import { revealOrder } from '@/lib/reveal';
 import { markRevealSeen } from '@/lib/storage';
-import { teamSelecoes } from '@/lib/teams';
+import { teamClubs } from '@/lib/teams';
 import { cn } from '@/lib/utils';
 import { PlayerCard } from '@/components/cards/PlayerCard';
-import { selecaoColor } from './teamColors';
+import { clubColor } from './teamColors';
 
 interface Props {
   result: DrawResult;
@@ -18,12 +18,13 @@ type Phase = 'pack' | 'tear' | 'cards';
 
 // Linha do tempo. Cada time tem o seu pacote e ele espera o toque: nada rasga
 // sozinho. O orçamento abaixo só conta o que é automático.
-// Pausa entre o último jogador de um time e o pacote do próximo.
-const TEAM_HOLD_MS = 500;
+// Pausa entre o último jogador de um time e o pacote do próximo. Cobre a queda
+// e o giro da última carta (~760ms, ver globals.css).
+const TEAM_HOLD_MS = 900;
 // Do rasgo até o quadro dos times: o topo sobe (~300ms) e o corpo some (~440ms).
 const TEAR_MS = 450;
 // Depois da última carta: dá tempo dela assentar antes de ir pro resultado.
-const HOLD_MS = 800;
+const HOLD_MS = 1_100;
 const CARD_INTERVAL_MS = 350;
 // Teto da revelação inteira, mesmo com 28 jogadores: o intervalo encolhe.
 // Meio segundo de folga sob os 10s pro atraso dos timers no celular.
@@ -65,7 +66,7 @@ export function PackReveal({ result, onDone }: Props) {
     });
     return { teamSeq: seq, endsAt: ends };
   }, [order]);
-  const selecoes = teamSelecoes(result.seed, result.teams.length);
+  const clubs = teamClubs(result.seed, result.teams.length);
   // Com até 2 times sobra altura: 4 colunas (duas linhas por time) deixam a
   // carta legível. Com 3+ volta a ser uma linha por time, senão não cabe.
   const teamSize = Math.max(1, ...result.teams.map((t) => t.players.length));
@@ -135,7 +136,7 @@ export function PackReveal({ result, onDone }: Props) {
   const teamRefs = useRef<(HTMLDivElement | null)[]>([]);
   useEffect(() => {
     if (phase !== 'cards') return;
-    teamRefs.current[packTeam]?.scrollIntoView({ block: 'nearest' });
+    teamRefs.current[packTeam]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
   }, [phase, packTeam, shown]);
 
   return (
@@ -176,8 +177,8 @@ export function PackReveal({ result, onDone }: Props) {
         )}
       >
         {result.teams.map((team, t) => {
-          const selecao = selecoes[t]!;
-          const color = selecaoColor(selecao.name);
+          const club = clubs[t]!;
+          const color = clubColor(club.name);
           return (
             <div
               key={t}
@@ -190,16 +191,13 @@ export function PackReveal({ result, onDone }: Props) {
               )}
             >
               <p className="mb-2 flex items-center gap-2 px-1">
-                <span className="text-lg leading-none" aria-hidden>
-                  {selecao.flag}
-                </span>
                 <span
                   className={cn(
                     'truncate font-display text-base uppercase tracking-wide',
                     color.text,
                   )}
                 >
-                  {selecao.name}
+                  {club.name}
                 </span>
               </p>
               <div
@@ -313,8 +311,8 @@ export function PackReveal({ result, onDone }: Props) {
               phase !== 'pack' && 'opacity-0',
             )}
           >
-            {selecoes[packTeam]
-              ? `${selecoes[packTeam].flag} ${selecoes[packTeam].name} · toque para rasgar`
+            {clubs[packTeam]
+              ? `${clubs[packTeam].name} · toque para rasgar`
               : 'Toque para rasgar'}
           </p>
         </div>

@@ -7,7 +7,7 @@ import type { DrawResult } from '@/types';
 import { drawTeams, rerollStarters } from '@/lib/balance';
 import { hasSeenReveal, loadLastResult, saveLastResult } from '@/lib/storage';
 import { GROUP_NAME } from '@/lib/roster';
-import { teamSelecoes } from '@/lib/teams';
+import { teamClubs } from '@/lib/teams';
 import { formatForWhatsApp } from '@/lib/whatsapp';
 import { CardViewer } from '@/components/cards/CardViewer';
 import { TeamCard } from '@/components/resultado/TeamCard';
@@ -99,8 +99,8 @@ export default function ResultadoPage() {
     ? new Set(result.teams.map((t) => t.players.length)).size > 1
     : false;
 
-  // Seleções sorteadas pela seed (estáveis no reroll de starters).
-  const selecoes = result ? teamSelecoes(result.seed, result.teams.length) : [];
+  // Clubes sorteados pela seed (estáveis no reroll de starters).
+  const clubs = result ? teamClubs(result.seed, result.teams.length) : [];
 
   return (
     <main className="mx-auto min-h-dvh max-w-md px-4 pb-6">
@@ -151,7 +151,7 @@ export default function ResultadoPage() {
               <StartersBanner
                 starters={result.starters}
                 next={result.next}
-                selecoes={selecoes}
+                clubs={clubs}
                 onReroll={rerollStartersHandler}
               />
             </div>
@@ -165,7 +165,7 @@ export default function ResultadoPage() {
                 style={{ animationDelay: `${(i + 1) * 80}ms` }}
               >
                 <TeamCard
-                  selecao={selecoes[i]!}
+                  club={clubs[i]!}
                   team={team}
                   showLevels={showLevels}
                   showSize={unevenSizes}

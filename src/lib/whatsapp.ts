@@ -1,40 +1,40 @@
 import type { DrawResult } from '@/types';
-import { teamSelecoes } from './teams';
+import { teamClubs } from './teams';
 
 /**
  * Formata o resultado como texto pronto pra colar no grupo.
  *
  * ⚽ FUTEBOL CARRARA
  *
- * 🇧🇷 BRASIL
+ * FLAMENGO
  * Fulano, Ciclano, ...
  *
- * 🇦🇷 ARGENTINA
+ * SANTOS
  * ...
  *
- * ▶️ Começam: Brasil x Espanha
- * ⏭️ Próximo: Argentina
+ * ▶️ Começam: Flamengo x Santos
+ * ⏭️ Próximo: Grêmio
  *
  * NÃO inclui skill, soma nem média. Isso é informação interna do admin.
  */
 export function formatForWhatsApp(result: DrawResult, groupName: string): string {
   const lines: string[] = [`⚽ ${groupName.toUpperCase()}`];
 
-  const selecoes = teamSelecoes(result.seed, result.teams.length);
+  const clubs = teamClubs(result.seed, result.teams.length);
 
   result.teams.forEach((team, i) => {
-    const s = selecoes[i]!;
+    const s = clubs[i]!;
     const names = team.players
       .map((p) => (p.guest ? `${p.name} (visitante)` : p.name))
       .join(', ');
-    lines.push('', `${s.flag} ${s.name.toUpperCase()}`, names);
+    lines.push('', s.name.toUpperCase(), names);
   });
 
   if (result.starters) {
     const [a, b] = result.starters;
-    lines.push('', `▶️ Começam: ${selecoes[a]!.name} x ${selecoes[b]!.name}`);
+    lines.push('', `▶️ Começam: ${clubs[a]!.name} x ${clubs[b]!.name}`);
     if (result.next !== undefined) {
-      lines.push(`⏭️ Próximo: ${selecoes[result.next]!.name}`);
+      lines.push(`⏭️ Próximo: ${clubs[result.next]!.name}`);
     }
   }
 

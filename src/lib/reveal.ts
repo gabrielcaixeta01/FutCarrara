@@ -23,7 +23,7 @@ export interface RevealSlot {
  * do time os jogadores em ordem embaralhada. A ordem dos times também é sorteada
  * (não segue o índice do resultado). Cobre todas as posições `(team, slot)`.
  * O XOR desacopla esta sequência das outras que usam a mesma seed (o próprio
- * sorteio, as seleções), pra ordem de revelação não ecoar a ordem do sorteio.
+ * sorteio, os clubes), pra ordem de revelação não ecoar a ordem do sorteio.
  */
 export function revealOrder(result: DrawResult): RevealSlot[] {
   const rng = mulberry32((result.seed ^ 0x2c1b3c6d) >>> 0);

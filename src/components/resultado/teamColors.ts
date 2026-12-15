@@ -1,10 +1,10 @@
-import type { SelecaoName } from '@/lib/teams';
+import type { ClubName } from '@/lib/teams';
 
 /**
- * Cor por seleção. Strings de classe completas (Tailwind não gera classes
- * montadas dinamicamente). A cor viaja junto do nome — Brasil é sempre amarelo,
+ * Cor por clube. Strings de classe completas (Tailwind não gera classes
+ * montadas dinamicamente). A cor viaja junto do nome — Palmeiras é sempre verde,
  * mesmo quando cai no time 3. O Record garante (em compile-time) uma cor por
- * seleção listada em lib/teams.ts.
+ * clube listado em lib/teams.ts.
  */
 type ColorSet = {
   dot: string;
@@ -13,17 +13,21 @@ type ColorSet = {
   soft: string;
 };
 
-const COLORS: Record<SelecaoName, ColorSet> = {
-  Brasil: { dot: 'bg-amber-400', text: 'text-amber-700', border: 'border-amber-500/40', soft: 'bg-amber-500/10' },
-  Argentina: { dot: 'bg-sky-400', text: 'text-sky-700', border: 'border-sky-500/40', soft: 'bg-sky-500/10' },
-  França: { dot: 'bg-blue-400', text: 'text-blue-700', border: 'border-blue-500/40', soft: 'bg-blue-500/10' },
-  Espanha: { dot: 'bg-rose-400', text: 'text-rose-700', border: 'border-rose-500/40', soft: 'bg-rose-500/10' },
-  Holanda: { dot: 'bg-orange-400', text: 'text-orange-700', border: 'border-orange-500/40', soft: 'bg-orange-500/10' },
-  Portugal: { dot: 'bg-emerald-400', text: 'text-emerald-700', border: 'border-emerald-500/40', soft: 'bg-emerald-500/10' },
-  Alemanha: { dot: 'bg-zinc-400', text: 'text-zinc-700', border: 'border-zinc-500/40', soft: 'bg-zinc-500/10' },
-  Itália: { dot: 'bg-cyan-400', text: 'text-cyan-700', border: 'border-cyan-500/40', soft: 'bg-cyan-500/10' },
+const COLORS: Record<ClubName, ColorSet> = {
+  Flamengo: { dot: 'bg-red-400', text: 'text-red-700', border: 'border-red-500/40', soft: 'bg-red-500/10' },
+  Palmeiras: { dot: 'bg-green-400', text: 'text-green-700', border: 'border-green-500/40', soft: 'bg-green-500/10' },
+  Corinthians: { dot: 'bg-zinc-400', text: 'text-zinc-700', border: 'border-zinc-500/40', soft: 'bg-zinc-500/10' },
+  'São Paulo': { dot: 'bg-rose-400', text: 'text-rose-700', border: 'border-rose-500/40', soft: 'bg-rose-500/10' },
+  Santos: { dot: 'bg-slate-400', text: 'text-slate-700', border: 'border-slate-500/40', soft: 'bg-slate-500/10' },
+  Vasco: { dot: 'bg-stone-400', text: 'text-stone-700', border: 'border-stone-500/40', soft: 'bg-stone-500/10' },
+  Fluminense: { dot: 'bg-emerald-400', text: 'text-emerald-700', border: 'border-emerald-500/40', soft: 'bg-emerald-500/10' },
+  Botafogo: { dot: 'bg-neutral-400', text: 'text-neutral-700', border: 'border-neutral-500/40', soft: 'bg-neutral-500/10' },
+  Grêmio: { dot: 'bg-sky-400', text: 'text-sky-700', border: 'border-sky-500/40', soft: 'bg-sky-500/10' },
+  Internacional: { dot: 'bg-red-400', text: 'text-red-700', border: 'border-red-500/40', soft: 'bg-red-500/10' },
+  Cruzeiro: { dot: 'bg-blue-400', text: 'text-blue-700', border: 'border-blue-500/40', soft: 'bg-blue-500/10' },
+  'Atlético-MG': { dot: 'bg-yellow-400', text: 'text-yellow-700', border: 'border-yellow-500/40', soft: 'bg-yellow-500/10' },
 };
 
-export function selecaoColor(name: SelecaoName): ColorSet {
+export function clubColor(name: ClubName): ColorSet {
   return COLORS[name];
 }

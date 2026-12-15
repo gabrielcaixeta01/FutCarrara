@@ -1,30 +1,30 @@
 'use client';
 
 import { Shuffle } from 'lucide-react';
-import type { Selecao } from '@/lib/teams';
+import type { Club } from '@/lib/teams';
 
 interface Props {
   starters: [number, number];
   /** Próximo time a entrar. Ausente quando não há times de fora. */
   next?: number;
-  /** Seleções sorteadas, na ordem dos times. Indexadas por número do time. */
-  selecoes: Selecao[];
+  /** Clubes sorteados, na ordem dos times. Indexadas por número do time. */
+  clubs: Club[];
   onReroll: () => void;
 }
 
 /** Destaque de quem começa + re-sorteio só dos starters (times intactos). */
-export function StartersBanner({ starters, next, selecoes, onReroll }: Props) {
+export function StartersBanner({ starters, next, clubs, onReroll }: Props) {
   const [a, b] = starters;
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-field/40 bg-field/10 px-4 py-3">
       <div className="space-y-0.5">
         <p className="text-sm text-ink">
           <span className="font-semibold text-field">Começam:</span>{' '}
-          {selecoes[a]?.name} × {selecoes[b]?.name}
+          {clubs[a]?.name} × {clubs[b]?.name}
         </p>
         {next !== undefined && (
           <p className="text-xs text-ink-soft">
-            Próximo a entrar: {selecoes[next]?.name}
+            Próximo a entrar: {clubs[next]?.name}
           </p>
         )}
       </div>

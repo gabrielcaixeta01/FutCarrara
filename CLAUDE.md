@@ -49,6 +49,9 @@ Camadas, sem vazamento entre elas:
 
 ## Edição 2027 (entregue)
 
+Os times do resultado levam nomes de clubes do Brasileirão (`lib/teams.ts`),
+sorteados pela seed; cores em `components/resultado/teamColors.ts`.
+
 Identidade "Álbum de figurinhas": modo claro, papel creme, tinta escura, cores
 chapadas, foto do jogador como centro. Tokens Tailwind: `paper`, `paper-soft`,
 `paper-raised`, `line`, `ink`, `ink-soft`, `field`/`field-soft`/`field-deep`, `sun`,

@@ -1,15 +1,15 @@
 'use client';
 
 import type { Team } from '@/types';
-import type { Selecao } from '@/lib/teams';
+import type { Club } from '@/lib/teams';
 import { cn } from '@/lib/utils';
 import { overallOf, teamOverall } from '@/lib/cards';
 import { OverallBadge } from '@/components/ui/OverallBadge';
 import { PlayerPhoto } from '@/components/ui/PlayerPhoto';
-import { selecaoColor } from './teamColors';
+import { clubColor } from './teamColors';
 
 interface Props {
-  selecao: Selecao;
+  club: Club;
   team: Team;
   showLevels: boolean;
   /**
@@ -21,8 +21,8 @@ interface Props {
   onOpenPlayer: (id: string) => void;
 }
 
-export function TeamCard({ selecao, team, showLevels, showSize, onOpenPlayer }: Props) {
-  const color = selecaoColor(selecao.name);
+export function TeamCard({ club, team, showLevels, showSize, onOpenPlayer }: Props) {
+  const color = clubColor(club.name);
 
   return (
     <section
@@ -31,7 +31,7 @@ export function TeamCard({ selecao, team, showLevels, showSize, onOpenPlayer }: 
         color.border,
       )}
     >
-      {/* Faixa da seleção: bandeira + nome dão identidade ao time no reveal. */}
+      {/* Faixa do clube: nome e cor dão identidade ao time no reveal. */}
       <header
         className={cn(
           'flex items-center justify-between gap-2 px-4 py-2.5',
@@ -39,16 +39,13 @@ export function TeamCard({ selecao, team, showLevels, showSize, onOpenPlayer }: 
         )}
       >
         <div className="flex min-w-0 items-center gap-2">
-          <span className="text-xl leading-none" aria-hidden>
-            {selecao.flag}
-          </span>
           <h2
             className={cn(
               'truncate font-display text-lg uppercase tracking-wide',
               color.text,
             )}
           >
-            {selecao.name}
+            {club.name}
           </h2>
         </div>
         <div className="flex shrink-0 items-center gap-2 text-xs font-medium tabular-nums text-ink-soft/80">
