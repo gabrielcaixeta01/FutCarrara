@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils';
 import { overallOf, teamOverall } from '@/lib/cards';
 import { OverallBadge } from '@/components/ui/OverallBadge';
 import { PlayerPhoto } from '@/components/ui/PlayerPhoto';
+import { InjuryMark } from '@/components/ui/InjuryMark';
 import { clubColor } from './teamColors';
 
 interface Props {
@@ -79,6 +80,7 @@ export function TeamCard({
                   className="rounded-full"
                 />
                 <span className="truncate">{p.name}</span>
+                {p.injured && <InjuryMark />}
                 {p.guest && (
                   <span className="shrink-0 rounded-full bg-field/15 px-1.5 py-0.5 text-xs text-field">
                     visitante

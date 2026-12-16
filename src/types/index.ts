@@ -36,6 +36,8 @@ export interface Player {
   active: boolean;
   /** Visitante do sorteio de hoje. Só estado de tela; não existe no elenco. */
   guest?: true;
+  /** Lesionado: só sinalização na tela. */
+  injured?: true;
 }
 
 /** Um time já sorteado, pronto pra exibição. */

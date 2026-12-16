@@ -30,6 +30,8 @@ const PLAYERS: Array<{
   skill: Skill;
   /** Fora do sorteio e no fim do elenco; omitido = em atividade. */
   active?: boolean;
+  /** Só sinaliza na tela; não muda sorteio nem overall. */
+  injured?: boolean;
   photo?: string;
   stats?: CardStats;
 }> = [
@@ -74,6 +76,7 @@ const PLAYERS: Array<{
   },
   {
     name: 'Pedro Carrara',
+    injured: true,
     skill: 4.5,
     photo: '/players/carrara.webp',
     stats: {
@@ -113,6 +116,7 @@ const PLAYERS: Array<{
   },
   {
     name: 'Pedro Zorron (PZ)',
+    injured: true,
     skill: 4.5,
     photo: '/players/pz.webp',
     stats: {
@@ -600,6 +604,7 @@ const PLAYERS: Array<{
   },
   {
     name: 'Guilherme Galo',
+    injured: true,
     skill: 2.5,
     photo: '/players/galo.webp',
     stats: {
@@ -731,6 +736,7 @@ const PLAYERS: Array<{
   },
   {
     name: 'Carrara Irmão',
+    injured: true,
     active: false,
     skill: 1.5,
     photo: '/players/irmaocarrara.webp',
@@ -764,6 +770,7 @@ export const ROSTER: readonly Player[] = PLAYERS.map((p) => ({
   name: p.name,
   skill: p.skill,
   active: p.active ?? true,
+  ...(p.injured ? { injured: true as const } : {}),
   ...(p.photo ? { photo: p.photo } : {}),
   ...(p.stats ? { stats: p.stats } : {}),
 }));

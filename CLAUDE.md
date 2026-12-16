@@ -80,6 +80,9 @@ saíram.
 - **Carta grande.** `CardViewer` (dialog modal) abre com um toque no Álbum, no Elenco
   e no resultado, este só com "ver overall" ligado (senão a carta entregaria o
   número escondido). Setas, teclado e arrasto andam pela lista na ordem da tela.
+- **Lesionado.** `injured: true` no `roster.ts` mostra uma cruz vermelha (`InjuryMark`) só
+  no elenco e nos times do resultado, nunca nas cartas nem no sorteio. É só aviso: não muda
+  sorteio, overall nem WhatsApp.
 - **Resultado com overall** mostra a média de overall do time (`teamOverall`), na
   mesma escala dos jogadores; é só exibição.
 - **Regras ficam recolhidas** atrás de um botão até serem pedidas, pra o painel não

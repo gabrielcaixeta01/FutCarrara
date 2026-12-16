@@ -6,6 +6,7 @@ import { overallOf } from '@/lib/cards';
 import { OverallBadge } from '@/components/ui/OverallBadge';
 import { cn } from '@/lib/utils';
 import { PlayerPhoto } from '@/components/ui/PlayerPhoto';
+import { InjuryMark } from '@/components/ui/InjuryMark';
 
 interface Props {
   player: Player;
@@ -34,6 +35,7 @@ export function PlayerRow({ player, showLevelName = false, onOpen }: Props) {
         <span className="min-w-0 flex-1 truncate text-base font-medium text-ink">
           {player.name}
         </span>
+        {player.injured && <InjuryMark />}
         <div className="flex shrink-0 items-center gap-2.5">
           {showLevelName && (
             <span className="text-xs font-medium text-ink-soft">
