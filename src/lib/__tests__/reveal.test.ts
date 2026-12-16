@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { overallOf } from '../cards';
-import { revealOrder } from '../reveal';
+import { matchup, revealOrder } from '../reveal';
 import type { DrawResult, Player, Skill, Team } from '@/types';
 
 const player = (name: string, skill: Skill): Player => ({
@@ -172,5 +172,26 @@ describe('revealOrder', () => {
 
   it('resultado sem times → ordem vazia', () => {
     expect(revealOrder({ ...RESULT, teams: [] })).toEqual([]);
+  });
+});
+
+describe('matchup', () => {
+  it('com 3+ times usa os starters sorteados e o próximo', () => {
+    expect(matchup({ ...RESULT, starters: [2, 0], next: 1 })).toEqual({
+      home: 2,
+      away: 0,
+      next: 1,
+    });
+  });
+
+  it('com 2 times é um contra o outro, sem próximo', () => {
+    expect(matchup({ ...RESULT, teams: RESULT.teams.slice(0, 2) })).toEqual({
+      home: 0,
+      away: 1,
+    });
+  });
+
+  it('sem dois times não há confronto', () => {
+    expect(matchup({ ...RESULT, teams: RESULT.teams.slice(0, 1) })).toBeNull();
   });
 });

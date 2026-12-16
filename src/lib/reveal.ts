@@ -48,3 +48,21 @@ export function revealOrder(result: DrawResult): RevealSlot[] {
     return slots.map((slot) => ({ team, slot }));
   });
 }
+
+/** Índices em `result.teams` de quem começa jogando e, com 3+, quem entra depois. */
+export interface Matchup {
+  home: number;
+  away: number;
+  next?: number;
+}
+
+/**
+ * O confronto que fecha a revelação. Com 3+ times sai dos starters sorteados;
+ * com 2 não há o que sortear.
+ */
+export function matchup(result: DrawResult): Matchup | null {
+  if (result.teams.length < 2) return null;
+  if (!result.starters) return { home: 0, away: 1 };
+  const [home, away] = result.starters;
+  return { home, away, next: result.next };
+}

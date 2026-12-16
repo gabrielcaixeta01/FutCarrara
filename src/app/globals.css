@@ -372,6 +372,73 @@ html[data-splash-seen] .splash-screen {
   }
 }
 
+/* Confronto (Matchup): as faixas entram pelos lados e batem aos ~450ms; o "×"
+   estoura e o bloco treme com a pancada. */
+.matchup-home {
+  animation: matchup-home 450ms cubic-bezier(0.7, 0, 0.9, 0.6) both;
+}
+
+.matchup-away {
+  animation: matchup-away 450ms cubic-bezier(0.7, 0, 0.9, 0.6) both;
+}
+
+@keyframes matchup-home {
+  from {
+    transform: translateX(-120%) rotate(-6deg);
+  }
+
+  to {
+    transform: translateX(0) rotate(-2deg);
+  }
+}
+
+@keyframes matchup-away {
+  from {
+    transform: translateX(120%) rotate(6deg);
+  }
+
+  to {
+    transform: translateX(0) rotate(2deg);
+  }
+}
+
+.matchup-shake {
+  animation: matchup-shake 320ms 440ms linear;
+}
+
+@keyframes matchup-shake {
+  20% {
+    transform: translate(-6px, 4px);
+  }
+
+  40% {
+    transform: translate(5px, -4px);
+  }
+
+  60% {
+    transform: translate(-3px, 2px);
+  }
+
+  80% {
+    transform: translate(2px, -1px);
+  }
+}
+
+.matchup-x {
+  animation: matchup-x 380ms 430ms cubic-bezier(0.34, 1.6, 0.64, 1) both;
+}
+
+@keyframes matchup-x {
+  from {
+    opacity: 0;
+    transform: scale(3) rotate(-90deg);
+  }
+}
+
+.matchup-note {
+  animation: pack-star-fade 300ms 900ms ease-out both;
+}
+
 /* O destaque depois de pousar: já virado, parado. */
 .pack-card-landed {
   z-index: 3;

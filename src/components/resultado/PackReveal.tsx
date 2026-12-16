@@ -9,11 +9,12 @@ import {
   useState,
 } from 'react';
 import type { DrawResult } from '@/types';
-import { revealOrder } from '@/lib/reveal';
+import { matchup, revealOrder } from '@/lib/reveal';
 import { markRevealSeen } from '@/lib/storage';
 import { teamClubs } from '@/lib/teams';
 import { cn } from '@/lib/utils';
 import { PlayerCard } from '@/components/cards/PlayerCard';
+import { Matchup } from './Matchup';
 import { clubColor } from './teamColors';
 
 interface Props {
@@ -22,7 +23,7 @@ interface Props {
 }
 
 // 'star': a última carta do time, grande no centro. 'fly': ela indo pro lugar.
-type Phase = 'pack' | 'tear' | 'cards' | 'star' | 'fly';
+type Phase = 'pack' | 'tear' | 'cards' | 'star' | 'fly' | 'versus';
 
 /** Para onde a carta em destaque voa, relativo a onde ela está. */
 interface Flight {
@@ -97,6 +98,8 @@ export function PackReveal({ result, onDone }: Props) {
     return { teamSeq: seq, endsAt: ends };
   }, [order]);
   const clubs = teamClubs(result.seed, result.teams.length);
+  const match = matchup(result);
+  const hasMatch = match !== null;
   // Com até 2 times sobra altura: 4 colunas (duas linhas por time) deixam a
   // carta legível. Com 3+ volta a ser uma linha por time, senão não cabe.
   const teamSize = Math.max(1, ...result.teams.map((t) => t.players.length));
@@ -149,7 +152,7 @@ export function PackReveal({ result, onDone }: Props) {
 
   useEffect(() => {
     let id: number;
-    if (phase === 'pack') {
+    if (phase === 'pack' || phase === 'versus') {
       return;
     } else if (phase === 'tear') {
       id = window.setTimeout(() => {
@@ -207,7 +210,10 @@ export function PackReveal({ result, onDone }: Props) {
         setPhase('pack');
       }, TEAM_HOLD_MS);
     } else {
-      id = window.setTimeout(finish, HOLD_MS);
+      id = window.setTimeout(
+        () => (hasMatch ? setPhase('versus') : finish()),
+        HOLD_MS,
+      );
     }
     return () => window.clearTimeout(id);
   }, [
@@ -219,6 +225,7 @@ export function PackReveal({ result, onDone }: Props) {
     order,
     starIndexes,
     step,
+    hasMatch,
     finish,
   ]);
 
@@ -248,16 +255,22 @@ export function PackReveal({ result, onDone }: Props) {
       // z-70: acima da splash (z-60). Num carregamento completo da página a
       // splash subiria por cima e o pacote rasgaria escondido; o pacote já é a
       // abertura, então ele assume a tela.
-      className="fixed inset-0 z-70 flex flex-col overflow-hidden bg-paper motion-reduce:hidden"
+      // overflow-clip, não hidden: o pacote escondido abaixo da tela deixaria o
+      // contêiner rolável, e o scrollIntoView levaria o "Pular" embora.
+      className="fixed inset-0 z-70 flex flex-col overflow-clip bg-paper motion-reduce:hidden"
     >
       {/* z-10: o topo do pacote voa por aqui no rasgo; "Pular" fica por cima. */}
       <div className="relative z-10 mx-auto flex w-full max-w-md items-center justify-between gap-3 px-4 pb-2 pt-[max(1.25rem,env(safe-area-inset-top))]">
         <p className="font-display text-xl uppercase leading-none tracking-tight text-ink">
-          {!onPack
-            ? 'Os times'
-            : teamSeq.length > 1
-              ? `Pacotinho ${teamPos + 1} de ${teamSeq.length}`
-              : 'Pacotinho'}
+          {phase === 'versus'
+            ? match?.next === undefined
+              ? 'O confronto'
+              : 'Quem começa'
+            : !onPack
+              ? 'Os times'
+              : teamSeq.length > 1
+                ? `Pacotinho ${teamPos + 1} de ${teamSeq.length}`
+                : 'Pacotinho'}
         </p>
         <button
           type="button"
@@ -441,6 +454,15 @@ export function PackReveal({ result, onDone }: Props) {
             </p>
           </div>
         </div>
+      )}
+
+      {phase === 'versus' && match && (
+        <Matchup
+          home={clubs[match.home]!.name}
+          away={clubs[match.away]!.name}
+          next={match.next === undefined ? undefined : clubs[match.next]!.name}
+          onClose={finish}
+        />
       )}
 
       {onPack && (

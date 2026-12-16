@@ -267,19 +267,28 @@ try {
   const t0 = Date.now();
   // Um pacote por time: toca em cada um até a revelação acabar.
   let packsOpened = 0;
-  while (Date.now() - t0 < 14_000 && (await reveal.count()) > 0) {
+  let sawMatchup = false;
+  while (Date.now() - t0 < 22_000 && (await reveal.count()) > 0) {
     const openPack = page.getByRole('button', { name: 'Abrir o pacotinho' });
     if ((await openPack.count()) > 0 && (await openPack.isEnabled())) {
       await openPack.click().catch(() => {});
       packsOpened++;
       await page.waitForTimeout(700);
     } else {
+      // O confronto fecha a revelação e espera o toque.
+      const seeTeams = page.getByRole('button', { name: 'Ver os times' });
+      if ((await seeTeams.count()) > 0) {
+        await page.waitForTimeout(1500);
+        sawMatchup = await seeTeams.isVisible();
+        await seeTeams.click().catch(() => {});
+      }
       await page.waitForTimeout(150);
     }
   }
+  check(sawMatchup, 'confronto aparece no fim e espera o toque');
   check(packsOpened === 2, `um pacote por time (${packsOpened} abertos)`);
   const ended = (await reveal.count()) === 0;
-  check(ended, `revelação termina sozinha (${Date.now() - t0}ms)`);
+  check(ended, `revelação termina depois do confronto (${Date.now() - t0}ms)`);
   check(await matchesSaved(), 'e cai no resultado certo');
 
   // "Reduzir movimento" do sistema: sem pacotinho, resultado direto.

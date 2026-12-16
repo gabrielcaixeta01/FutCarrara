@@ -88,7 +88,8 @@ saíram.
 - **Regras ficam recolhidas** atrás de um botão até serem pedidas, pra o painel não
   empurrar a lista no meio da marcação. O motivo do bloqueio aparece no rodapé.
 - **Pacotinho.** `PackReveal` mostra as cartas caindo nos times; só apresentação. A
-  ordem sai de `revealOrder` (seedada por `result.seed`). A última carta de cada time (a de maior overall) aparece grande no centro antes de voar pro lugar. Re-sortear revela de novo;
+  ordem sai de `revealOrder` (seedada por `result.seed`). A última carta de cada time (a de maior overall) aparece grande no centro antes de voar pro lugar. No fim, o confronto (`Matchup`, via `matchup()` de `lib/reveal.ts`: starters
+  e próximo com 3+ times) espera o toque. Re-sortear revela de novo;
   recarregar ou re-sortear só os starters não. Respeita "reduzir movimento"; "Pular"
   sempre visível. CSS, sem lib de animação.
 
