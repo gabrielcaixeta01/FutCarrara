@@ -5,11 +5,9 @@ export default function NewsPage() {
     <main className="mx-auto min-h-dvh max-w-md px-4 pb-6 pt-6">
       <header className="border-b border-line/70 pb-4">
         <div className="space-y-2">
-          <p className="text-xs font-bold uppercase tracking-[0.3em] text-field">
-            Notícias
-          </p>
+          
           <h1 className="font-display text-4xl uppercase leading-none tracking-tight text-ink">
-            O que rola no grupo
+            Notícias
           </h1>
         </div>
       </header>

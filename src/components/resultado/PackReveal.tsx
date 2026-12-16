@@ -112,7 +112,7 @@ export function PackReveal({ result, onDone }: Props) {
     return m;
   }, [order]);
 
-  // A última carta de cada time (a melhor, ver `revealOrder`) é o destaque.
+  // A última carta de cada time, escolhida pela ordem embaralhada, é o destaque.
   const starIndexes = useMemo(
     () => new Set(endsAt.map((end) => end - 1)),
     [endsAt],

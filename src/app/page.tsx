@@ -65,7 +65,6 @@ export default function HomePage() {
               href="/noticias"
               icon={Newspaper}
               title="Notícias"
-              desc="O que rola no grupo."
               tilt="-rotate-1"
             />
           </div>
@@ -84,8 +83,8 @@ function SecondaryCard({
 }: {
   href: string;
   icon: LucideIcon;
-  title: string;
-  desc: string;
+  title?: string;
+  desc?: string;
   tilt: string;
 }) {
   return (
@@ -101,10 +100,12 @@ function SecondaryCard({
         <Icon className="size-5" />
       </span>
       <span>
-        <span className="block font-display text-2xl uppercase leading-none tracking-wide text-ink">
-          {title}
-        </span>
-        <span className="mt-1 block text-xs text-ink-soft">{desc}</span>
+        {title && (
+          <span className="block font-display text-2xl uppercase leading-none tracking-wide text-ink">
+            {title}
+          </span>
+        )}
+        {desc && <span className="mt-1 block text-xs text-ink-soft">{desc}</span>}
       </span>
     </Link>
   );

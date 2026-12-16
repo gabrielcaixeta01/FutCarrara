@@ -1,5 +1,4 @@
 import { describe, expect, it } from 'vitest';
-import { overallOf } from '../cards';
 import { matchup, revealOrder } from '../reveal';
 import type { DrawResult, Player, Skill, Team } from '@/types';
 
@@ -119,55 +118,16 @@ describe('revealOrder', () => {
     }
   });
 
-  it('fecha cada time com o maior overall dele', () => {
-    for (let seed = 1; seed <= 30; seed++) {
-      const order = revealOrder({ ...RESULT, seed });
-      RESULT.teams.forEach((t, i) => {
-        const last = order.filter((p) => p.team === i).at(-1)!;
-        expect(overallOf(t.players[last.slot]!)).toBe(
-          Math.max(...t.players.map(overallOf)),
-        );
-      });
-    }
-  });
-
-  it('o melhor é o do overall da carta, não o do skill', () => {
-    const flat = (v: number) => ({
-      pace: v,
-      shot: v,
-      pass: v,
-      dribble: v,
-      defense: v,
-      physical: v,
-    });
+  it('a última carta de cada time varia com a seed', () => {
     const result: DrawResult = {
       ...RESULT,
-      teams: [
-        team([
-          { ...player('skill alto', 5), stats: flat(70) },
-          { ...player('carta alta', 1), stats: flat(90) },
-          { ...player('outro', 3), stats: flat(75) },
-        ]),
-      ],
-    };
-    for (let seed = 1; seed <= 10; seed++) {
-      expect(revealOrder({ ...result, seed }).at(-1)).toEqual({
-        team: 0,
-        slot: 1,
-      });
-    }
-  });
-
-  it('empate no overall: quem fecha varia com a seed', () => {
-    const result: DrawResult = {
-      ...RESULT,
-      teams: [team([player('X', 4), player('Y', 4), player('Z', 1)])],
+      teams: [team([player('X', 5), player('Y', 3), player('Z', 1)])],
     };
     const lasts = new Set<number>();
     for (let seed = 1; seed <= 30; seed++) {
       lasts.add(revealOrder({ ...result, seed }).at(-1)!.slot);
     }
-    expect(lasts).toEqual(new Set([0, 1]));
+    expect(lasts.size).toBeGreaterThan(1);
   });
 
   it('resultado sem times → ordem vazia', () => {
