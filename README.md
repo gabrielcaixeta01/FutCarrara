@@ -78,7 +78,7 @@ src/
 │   ├── elenco/page.tsx       # Elenco (só leitura): busca, filtros, níveis
 │   ├── sorteio/page.tsx      # Seleção dos confirmados + visitantes + regras + formato
 │   ├── resultado/page.tsx    # Pacotinho, times sorteados, quem começa, copiar pro zap
-│   └── destaques/page.tsx    # Álbum: uma carta por jogador do elenco
+│   └── noticias/page.tsx     # Notícias do grupo
 ├── components/
 │   ├── ui/                   # PlayerPhoto, OverallBadge, OverallSlider, MobileNav, ...
 │   ├── cards/                # PlayerCard
@@ -89,7 +89,7 @@ src/
 │   ├── balance.ts            # ⭐ algoritmo (puro, não importa nada)
 │   ├── roster.ts             # ⭐ o elenco — edite aqui pra mudar jogador/nível
 │   ├── cards.ts              # overall, atributos e moldura das cartas
-│   ├── album.ts              # ordem do Álbum
+│   ├── news.ts               # as notícias — edite aqui pra publicar
 │   ├── reveal.ts             # ordem de revelação do pacotinho (seedada)
 │   ├── levels.ts             # nome dos níveis, meio ponto
 │   ├── storage.ts            # sessionStorage do resultado atual (só isso)

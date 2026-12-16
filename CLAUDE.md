@@ -24,7 +24,7 @@ Camadas, sem vazamento entre elas:
 
 1. **`src/lib/balance.ts`** — lógica de sorteio. Funções **puras**. Sem React, sem `localStorage`, sem `Date.now()` implícito, sem `Math.random()` direto. A seed entra como parâmetro. É o coração do app e é o único lugar com cobertura de teste obrigatória.
 2. **`src/lib/roster.ts`** — o elenco. Lista **estática**, editada à mão no código. Não vem de storage, não é editável pelo app. É a fonte única de verdade dos jogadores; cada um pode ter `photo` e `stats` (atributos) opcionais.
-3. **`src/lib/cards.ts`** — as cartas de `/destaques` (o Álbum). Não há lista de cartas: cada jogador do `roster.ts` tem a sua, derivada dele. `statsOf()` pega os atributos declarados ou os deriva do `skill`; `ratingOf()`/`overallOf()` tiram a média dos seis atributos (mexer num stat move o overall); `tierOf()` dá a moldura. Régua: bronze inferior ≤ 68, bronze superior ≤ 75, prata inferior ≤ 79, prata superior ≤ 81, ouro inferior ≤ 85, ouro superior acima. `lib/album.ts` ordena o Álbum (ativos por overall decrescente, aposentados no fim).
+3. **`src/lib/cards.ts`** — as cartas dos jogadores. Não há lista de cartas: cada jogador do `roster.ts` tem a sua, derivada dele. `statsOf()` pega os atributos declarados ou os deriva do `skill`; `ratingOf()`/`overallOf()` tiram a média dos seis atributos (mexer num stat move o overall); `tierOf()` dá a moldura. Régua: bronze inferior ≤ 68, bronze superior ≤ 75, prata inferior ≤ 79, prata superior ≤ 81, ouro inferior ≤ 85, ouro superior acima. As notícias de `/noticias` são uma lista estática em `lib/news.ts`, escrita à mão, com uma capa cada (`public/capas/`); a página tomou o lugar do Álbum a pedido do dono.
 4. **`src/lib/parseList.ts`** — casa a lista de confirmados colada do WhatsApp contra o elenco. Função pura, sem storage e sem React: devolve reconhecidos, ambíguos e não identificados, e quem decide o que fazer é a UI (`components/sorteio/PasteList.tsx`).
 5. **`src/lib/reveal.ts`** — `revealOrder(result)`: ordem de revelação do pacotinho, pura e seedada por `result.seed` (não segue skill).
 6. **`src/lib/storage.ts`** — único lugar que toca storage do navegador. Hoje só `sessionStorage`, para dados transitórios: o resultado de `/sorteio` até `/resultado`, a seleção em andamento (com as regras; sobrevive a reload, morre ao fechar o app) e a marca de "revelação já vista" por seed. **Nada do usuário é persistido além da sessão.**
@@ -71,13 +71,13 @@ saíram.
   não repete: um script no `<head>` do layout marca `data-splash-seen` no `<html>` antes
   da hidratação e o CSS esconde a splash.
 - **Cartas = jogadores do elenco.** Uma carta por jogador, sem edições especiais; a
-  moldura sai sempre do overall (`tierOf`). `/destaques` é o Álbum (rota mantida).
+  moldura sai sempre do overall (`tierOf`). Não há mais página de álbum.
 - **Regras do sorteio.** `DrawRules` (juntos/separados, pares de ids) entra em
   `drawTeams` por parâmetro; `validateRules` lança erro em regra impossível e a UI
   (`RulesEditor`) avisa antes. Sem regras, mesma seed dá o mesmo resultado de antes.
   As regras vivem na seleção em andamento (`storage.ts`, só sessão). Não há troca
   manual de jogadores no resultado.
-- **Carta grande.** `CardViewer` (dialog modal) abre com um toque no Álbum, no Elenco
+- **Carta grande.** `CardViewer` (dialog modal) abre com um toque no Elenco
   e no resultado, este só com "ver overall" ligado (senão a carta entregaria o
   número escondido). Setas, teclado e arrasto andam pela lista na ordem da tela.
 - **Lesionado.** `injured: true` no `roster.ts` mostra uma cruz vermelha (`InjuryMark`) só
@@ -102,7 +102,7 @@ Decisões que continuam valendo:
   vira o skill que o elenco usa naquela faixa (`lib/skillSlider.ts`), e o número
   escolhido aparece na carta. "Copiar de um jogador" leva o overall da carta e o
   `skill` real dele.
-- Aposentado (`active: false`) tem carta no Álbum (esmaecida, no fim) e aparece
+- Aposentado (`active: false`) tem aparece
   no fim da lista do `/elenco` (sem aba nem filtro próprio), mas nunca entra no
   sorteio nem no pacotinho.
 
@@ -134,7 +134,7 @@ uma boa ideia, elas já foram consideradas — pergunte antes de trazer de volta
 | Termo | Significado |
 |---|---|
 | **Elenco** | Os jogadores do grupo. Lista estática em `lib/roster.ts`, editada no código. |
-| **Carta / Destaque** | Cartinha estilo FIFA, uma por jogador do elenco, exibida no Álbum (`/destaques`). Derivada do `Player` via `lib/cards.ts`; os seis atributos são parte visual e **não** entram no sorteio (só o `skill` entra). Régua de moldura: bronze inferior ≤ 68, bronze superior ≤ 75, prata inferior ≤ 79, prata superior ≤ 81, ouro inferior ≤ 85, ouro superior acima. |
+| **Carta / Destaque** | Cartinha estilo FIFA, uma por jogador do elenco, exibida no elenco e nos times. Derivada do `Player` via `lib/cards.ts`; os seis atributos são parte visual e **não** entram no sorteio (só o `skill` entra). Régua de moldura: bronze inferior ≤ 68, bronze superior ≤ 75, prata inferior ≤ 79, prata superior ≤ 81, ouro inferior ≤ 85, ouro superior acima. |
 | **Rating / Overall** | Média dos seis atributos de uma carta (`ratingOf`/`overallOf`). Derivado, nunca declarado à mão. É o que a UI mostra no lugar de estrelas; quem decide o sorteio é o `skill`. |
 | **Tier** | Moldura da carta (bronze, prata e ouro, cada um inferior/superior), sempre derivada do overall (`tierOf`). Não há edições especiais. |
 | **Regras** | `DrawRules`: pares de jogadores que ficam juntos ou separados no sorteio. Entram em `drawTeams` por parâmetro. |

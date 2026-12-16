@@ -5,14 +5,14 @@
  *   pacotinho abre, "Pular" → resultado com os clubes (batendo com o sorteio
  *   salvo) → recarregar não revela de novo → passar por /sorteio não apaga os
  *   times → re-sortear revela de novo (reload no meio, fim sozinho, reduzir
- *   movimento) → destaques renderizam.
+ *   movimento) → notícias renderizam.
  *
  * Uso:  npm run build && npm run test:e2e
  * Requer o Chromium do Playwright (uma vez): npx playwright install chromium
  */
 import { chromium } from 'playwright';
 import http from 'node:http';
-import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, statSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -38,6 +38,7 @@ const MIME = {
   // Payload RSC do export. Sem text/plain o Next desiste da navegação
   // client-side e recarrega a página (com splash); a Vercel serve assim.
   '.txt': 'text/plain',
+  '.svg': 'image/svg+xml',
 };
 
 const server = http.createServer((req, res) => {
@@ -300,18 +301,15 @@ try {
   await page.keyboard.press('Escape');
   check((await viewer.count()) === 0, 'Esc fecha a carta');
 
-  // --- Álbum -----------------------------------------------------------------
-  const rosterSrc = readFileSync(new URL('../src/lib/roster.ts', import.meta.url), 'utf8');
-  const rosterSize = (rosterSrc.match(/^\s*(?:\{ )?name: '/gm) ?? []).length;
-  // --- Destaques -------------------------------------------------------------
-  console.log('destaques');
-  await page.goto(`http://localhost:${PORT}/destaques`, { waitUntil: 'networkidle' });
+  // --- Notícias --------------------------------------------------------------
+  console.log('notícias');
+  await page.goto(`http://localhost:${PORT}/noticias`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(SPLASH_MS);
-  check(
-    (await page.locator('main section article').count()) === rosterSize,
-    `${rosterSize} cartas renderizam (todo o elenco)`,
+  check((await page.locator('main article').count()) >= 1, 'notícias renderizam');
+  const capasOk = await page.locator('main article img').evaluateAll((imgs) =>
+    imgs.every((img) => img.complete && img.naturalWidth > 0),
   );
-  check((await page.getByText('Caixeta').count()) >= 1, 'carta do Caixeta presente');
+  check(capasOk, 'capas carregam');
 } catch (err) {
   console.error('FALHOU – erro inesperado:', err.message);
   failures++;

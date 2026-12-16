@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowRight, Shuffle, Star, Users, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Newspaper, Shuffle, Users, type LucideIcon } from 'lucide-react';
 import { HomeTagline } from '@/components/home/HomeTagline';
 import { cn } from '@/lib/utils';
 
@@ -62,10 +62,10 @@ export default function HomePage() {
           </div>
           <div className="team-reveal" style={{ animationDelay: '240ms' }}>
             <SecondaryCard
-              href="/destaques"
-              icon={Star}
-              title="Álbum"
-              desc="As cartas da pelada."
+              href="/noticias"
+              icon={Newspaper}
+              title="Notícias"
+              desc="O que rola no grupo."
               tilt="-rotate-1"
             />
           </div>

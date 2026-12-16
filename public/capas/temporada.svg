@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 320">
+  <rect width="640" height="320" fill="#1f7a4d"/>
+  <g fill="#fff" opacity=".07"><path d="M0 0h80v320H0zM160 0h80v320h-80zM320 0h80v320h-80zM480 0h80v320h-80z"/></g>
+  <g fill="none" stroke="#f4ecd8" stroke-width="5" opacity=".7"><path d="M20 20h600v280H20zM320 20v280"/><circle cx="320" cy="160" r="64"/><path d="M20 80h90v160H20M620 80h-90v160h90"/></g>
+  <g transform="translate(205 170)"><circle r="68" fill="#f4ecd8" stroke="#1b1a17" stroke-width="7"/><path d="M0-27L26-8 16 23h-32L-26-8z" fill="#1b1a17"/><path d="M0-27v-40M26-8l38-13M16 23l24 33M-16 23l-24 33M-26-8l-38-13" stroke="#1b1a17" stroke-width="7"/></g>
+  <g transform="rotate(6 450 160)"><rect x="385" y="90" width="130" height="140" rx="14" fill="#f4ecd8" stroke="#1b1a17" stroke-width="7"/><path d="M385 130v-26q0-14 14-14h102q14 0 14 14v26z" fill="#f0b429" stroke="#1b1a17" stroke-width="7"/><text x="450" y="205" font-family="Arial Black,Arial,sans-serif" font-weight="900" font-size="68" text-anchor="middle" fill="#1b1a17">19</text></g>
+</svg>
