@@ -536,7 +536,7 @@ const PLAYERS: Array<{
     },
   },
   {
-    name: 'Pedro Andrade',
+    name: 'Pedro A.',
     skill: 2.5,
     photo: '/players/pedroandrade.webp',
     stats: {

@@ -128,14 +128,21 @@ describe('matchList', () => {
     expect(r.unknown).toEqual(['Fulano da Silva']);
   });
 
-  it('não repete jogador quando o nome aparece duas vezes', () => {
-    const r = matchList('1. Carrara\n2. Carrara\n3. GB', ROSTER);
-    expect(r.matched.map((m) => m.player.name)).toEqual(['Carrara', 'GB']);
+  it('segundo nome igual vira desconhecido: é outra pessoa da lista', () => {
+    const r = matchList('1. Thiago\n2. Thiago', ROSTER);
+    expect(r.matched.map((m) => m.player.name)).toEqual(['Thiago M']);
+    expect(r.unknown).toEqual(['Thiago']);
   });
 
-  it('não repete desconhecido duplicado', () => {
-    const r = matchList('Fulano\nFulano', ROSTER);
-    expect(r.unknown).toEqual(['Fulano']);
+  it('o nome exato fica com o jogador, mesmo vindo depois na lista', () => {
+    const r = matchList('1. Thiago\n2. Thiago M', ROSTER);
+    expect(r.matched.map((m) => m.raw)).toEqual(['Thiago M']);
+    expect(r.unknown).toEqual(['Thiago']);
+  });
+
+  it('numera os desconhecidos repetidos', () => {
+    const r = matchList('1. Fulano\n2. Fulano\n3. Fulano', ROSTER);
+    expect(r.unknown).toEqual(['Fulano', 'Fulano (2)', 'Fulano (3)']);
   });
 
   it('preserva o texto original do desconhecido, sem a numeração', () => {

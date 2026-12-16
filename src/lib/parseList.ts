@@ -91,42 +91,57 @@ function candidatesFor(raw: string, roster: readonly Player[]): Player[] {
  * Casa a lista colada contra os jogadores **ativos** do elenco. Aposentado
  * nunca é sugerido — ele não entra no sorteio.
  *
- * Nome repetido na lista entra uma vez só; a ordem é a da colagem.
+ * Cada linha é uma pessoa: se duas apontam pro mesmo jogador, o nome exato fica
+ * com ele (senão, a primeira) e a outra vira desconhecida, pra poder entrar
+ * como visitante. A ordem é a da colagem.
  */
 export function matchList(
   text: string,
   roster: readonly Player[],
 ): MatchListResult {
   const active = roster.filter((p) => p.active);
+  const entries = parseEntries(text).map((raw) => ({
+    raw,
+    candidates: candidatesFor(raw, active),
+  }));
+
+  // Quem fica com cada jogador: primeiro os nomes exatos, depois o resto.
+  const isExact = ({ raw, candidates }: (typeof entries)[number]) =>
+    normalizeText(candidates[0]!.name) === normalizeText(raw);
+  const single = entries.filter((e) => e.candidates.length === 1);
+  const owners = new Map<string, (typeof entries)[number]>();
+  for (const e of [...single.filter(isExact), ...single]) {
+    const { id } = e.candidates[0]!;
+    if (!owners.has(id)) owners.set(id, e);
+  }
 
   const matched: MatchedEntry[] = [];
   const ambiguous: AmbiguousEntry[] = [];
   const unknown: string[] = [];
 
-  const takenIds = new Set<string>();
-  const seenRaw = new Set<string>();
-
-  for (const raw of parseEntries(text)) {
+  // Ambíguos e desconhecidos são identificados pelo texto na UI: repetido
+  // ganha número ("Zé (2)").
+  const seen = new Map<string, number>();
+  const label = (raw: string) => {
     const key = normalizeText(raw);
-    if (seenRaw.has(key)) continue;
-    seenRaw.add(key);
+    const n = (seen.get(key) ?? 0) + 1;
+    seen.set(key, n);
+    return n === 1 ? raw : `${raw} (${n})`;
+  };
 
-    const candidates = candidatesFor(raw, active);
-
-    if (candidates.length === 0) {
-      unknown.push(raw);
-      continue;
-    }
-
+  for (const entry of entries) {
+    const { raw, candidates } = entry;
     if (candidates.length > 1) {
-      ambiguous.push({ raw, candidates });
+      ambiguous.push({ raw: label(raw), candidates });
       continue;
     }
 
-    const player = candidates[0]!;
-    if (takenIds.has(player.id)) continue;
-    takenIds.add(player.id);
-    matched.push({ raw, player });
+    const player = candidates[0];
+    if (player && owners.get(player.id) === entry) {
+      matched.push({ raw, player });
+    } else {
+      unknown.push(label(raw));
+    }
   }
 
   return { matched, ambiguous, unknown };

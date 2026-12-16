@@ -3,7 +3,6 @@
 import { useEffect, useRef } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { Player } from '@/types';
-import { levelName } from '@/lib/levels';
 import { PlayerCard } from '@/components/cards/PlayerCard';
 
 interface Props {
@@ -96,9 +95,8 @@ export function CardViewer({ players, openId, onChange }: Props) {
             {player.name}
           </span>
           <span className="block text-xs text-paper/80">
-            {levelName(player.skill)}
-            {player.active ? '' : ' · aposentado'} · {index + 1} de{' '}
-            {players.length}
+            {player.active ? '' : 'aposentado · '}
+            {index + 1} de {players.length}
           </span>
         </p>
         <button

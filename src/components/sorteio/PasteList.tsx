@@ -43,7 +43,8 @@ export function PasteList({ open, onClose, roster, onApply, onAddGuest }: Props)
     const picked = result.ambiguous
       .map((a) => picks[a.raw])
       .filter((id): id is string => id !== undefined);
-    return [...result.matched.map((m) => m.player.id), ...picked];
+    // Duas linhas ambíguas podem escolher o mesmo jogador: conta uma vez.
+    return [...new Set([...result.matched.map((m) => m.player.id), ...picked])];
   }, [result, picks]);
 
   function reset() {
