@@ -63,7 +63,7 @@ export function SorteioTools({
               type="button"
               aria-label={label}
               title={label}
-              aria-pressed={tool === id}
+              aria-expanded={tool === id}
               onClick={() => toggle(id)}
               className={cn(
                 'relative flex h-12 items-center justify-center rounded-xl border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-field',
