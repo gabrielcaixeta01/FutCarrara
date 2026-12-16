@@ -242,7 +242,7 @@ html[data-splash-seen] .splash-screen {
 
   to {
     opacity: 0;
-    transform: translateY(18%) scale(0.92);
+    transform: translateY(45%) scale(0.7);
   }
 }
 
@@ -269,27 +269,38 @@ html[data-splash-seen] .splash-screen {
 }
 
 .pack-card-drop {
-  z-index: 1;
-  animation: pack-card-drop 460ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  z-index: 3;
+  animation: pack-card-out 520ms cubic-bezier(0.3, 0.7, 0.3, 1) both;
 }
 
 .pack-card-drop .pack-card {
   animation: pack-card-flip 560ms 200ms cubic-bezier(0.45, 0.05, 0.25, 1) both;
 }
 
-@keyframes pack-card-drop {
+/* A carta salta da boca do pacote (--from-x/y, medidos no componente), passa um
+   pouco do caminho reto e cai no slot. */
+@keyframes pack-card-out {
   from {
     opacity: 0;
-    transform: translateY(-35%) rotate(-5deg) scale(1.15);
+    transform: translate(var(--from-x, 0), var(--from-y, 40dvh)) rotate(-14deg)
+      scale(0.6);
   }
 
-  60% {
+  15% {
     opacity: 1;
+  }
+
+  55% {
+    transform: translate(
+        calc(var(--from-x, 0px) * 0.3),
+        calc(var(--from-y, 40dvh) * 0.3 - 2.5rem)
+      )
+      rotate(4deg) scale(1.2);
   }
 
   to {
     opacity: 1;
-    transform: translateY(0) rotate(0deg) scale(1);
+    transform: translate(0, 0) rotate(0deg) scale(1);
   }
 }
 
@@ -307,6 +318,67 @@ html[data-splash-seen] .splash-screen {
   to {
     transform: perspective(600px) rotateY(0deg) scale(1);
   }
+}
+
+/* Destaque: a última carta do time, grande no centro. Entra de costas, segura o
+   suspense e vira devagar (termina por volta de 1,35s; STAR_MS no componente). */
+.pack-star {
+  /* backwards, não both: com fill no fim a animação prenderia o transform do voo. */
+  animation: pack-star-out 420ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+/* O destaque também sai do pacote, lá de baixo. */
+@keyframes pack-star-out {
+  from {
+    opacity: 0;
+    transform: translateY(40dvh) rotate(-8deg) scale(0.2);
+  }
+}
+
+.pack-star .pack-card {
+  animation: pack-card-flip 800ms 550ms cubic-bezier(0.45, 0.05, 0.25, 1) both;
+}
+
+.pack-star-backdrop {
+  animation: pack-star-fade 250ms ease-out;
+}
+
+.pack-star-name {
+  animation: pack-star-fade 250ms 1200ms ease-out both;
+}
+
+@keyframes pack-star-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Time completo: o quadro acende na cor do clube (currentColor) e assenta. */
+.pack-team-glow {
+  animation: pack-team-glow 800ms ease-out both;
+}
+
+@keyframes pack-team-glow {
+  from {
+    box-shadow: 0 0 0 0 currentColor;
+  }
+
+  35% {
+    box-shadow: 0 0 1.5rem 0.25rem currentColor;
+  }
+
+  to {
+    box-shadow: 0 0 0 1px currentColor;
+  }
+}
+
+/* O destaque depois de pousar: já virado, parado. */
+.pack-card-landed {
+  z-index: 3;
+}
+
+.pack-card-landed .pack-card {
+  transform: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

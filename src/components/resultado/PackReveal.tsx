@@ -1,6 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react';
 import type { DrawResult } from '@/types';
 import { revealOrder } from '@/lib/reveal';
 import { markRevealSeen } from '@/lib/storage';
@@ -14,7 +21,15 @@ interface Props {
   onDone: () => void;
 }
 
-type Phase = 'pack' | 'tear' | 'cards';
+// 'star': a última carta do time, grande no centro. 'fly': ela indo pro lugar.
+type Phase = 'pack' | 'tear' | 'cards' | 'star' | 'fly';
+
+/** Para onde a carta em destaque voa, relativo a onde ela está. */
+interface Flight {
+  x: number;
+  y: number;
+  scale: number;
+}
 
 // Linha do tempo. Cada time tem o seu pacote e ele espera o toque: nada rasga
 // sozinho. O orçamento abaixo só conta o que é automático.
@@ -26,9 +41,24 @@ const TEAR_MS = 450;
 // Depois da última carta: dá tempo dela assentar antes de ir pro resultado.
 const HOLD_MS = 1_100;
 const CARD_INTERVAL_MS = 350;
-// Teto da revelação inteira, mesmo com 28 jogadores: o intervalo encolhe.
-// Meio segundo de folga sob os 10s pro atraso dos timers no celular.
+// Destaque: entra, segura o verso, vira e fica à mostra (ver .pack-star no
+// globals.css); depois voa pro lugar.
+const STAR_MS = 1_900;
+const FLY_MS = 420;
+// Teto das cartas comuns, mesmo com 28 jogadores: o intervalo encolhe. Os
+// destaques (um por time) ficam por fora, senão as outras cartas atropelariam.
 const BUDGET_MS = 9_500;
+
+/** Variáveis do voo, lidas pelo keyframe `pack-card-out` (globals.css). */
+function flightVars(
+  origin: { x: number; y: number } | undefined,
+): CSSProperties | undefined {
+  if (!origin) return undefined;
+  return {
+    '--from-x': `${origin.x}px`,
+    '--from-y': `${origin.y}px`,
+  } as CSSProperties;
+}
 
 /** Intervalo entre cartas: 350ms, ou menos se não couber no orçamento. */
 function cardInterval(count: number, teams: number): number {
@@ -79,6 +109,22 @@ export function PackReveal({ result, onDone }: Props) {
     return m;
   }, [order]);
 
+  // A última carta de cada time (a melhor, ver `revealOrder`) é o destaque.
+  const starIndexes = useMemo(
+    () => new Set(endsAt.map((end) => end - 1)),
+    [endsAt],
+  );
+  const [flight, setFlight] = useState<Flight | null>(null);
+  const starRef = useRef<HTMLDivElement | null>(null);
+  const slotRefs = useRef(new Map<string, HTMLDivElement>());
+  const teamRefs = useRef<(HTMLDivElement | null)[]>([]);
+  // Boca do pacote rasgado, no pé da tela: de onde as cartas saem. `origins`
+  // guarda, por posição, o deslocamento do slot até lá.
+  const mouthRef = useRef<HTMLSpanElement | null>(null);
+  const [origins, setOrigins] = useState<
+    Record<string, { x: number; y: number }>
+  >({});
+
   // O pai passa uma função nova a cada render; a ref evita reiniciar os timers.
   const onDoneRef = useRef(onDone);
   useEffect(() => {
@@ -106,9 +152,54 @@ export function PackReveal({ result, onDone }: Props) {
     if (phase === 'pack') {
       return;
     } else if (phase === 'tear') {
-      id = window.setTimeout(() => setPhase('cards'), TEAR_MS);
+      id = window.setTimeout(() => {
+        // Rola antes de medir: o voo é relativo ao slot já no lugar.
+        const team = teamSeq[teamPos] ?? 0;
+        teamRefs.current[team]?.scrollIntoView({ block: 'nearest' });
+        const mouth = mouthRef.current?.getBoundingClientRect();
+        if (mouth) {
+          const measured: Record<string, { x: number; y: number }> = {};
+          slotRefs.current.forEach((el, key) => {
+            const slot = el.getBoundingClientRect();
+            measured[key] = {
+              x: mouth.left - (slot.left + slot.width / 2),
+              y: mouth.top - (slot.top + slot.height / 2),
+            };
+          });
+          setOrigins(measured);
+        }
+        setPhase('cards');
+      }, TEAR_MS);
+    } else if (phase === 'star') {
+      // Mede na hora de voar: o quadro já rolou até o time.
+      id = window.setTimeout(() => {
+        const next = order[shown];
+        const from = starRef.current?.getBoundingClientRect();
+        const to =
+          next &&
+          slotRefs.current
+            .get(`${next.team}:${next.slot}`)
+            ?.getBoundingClientRect();
+        if (from && to) {
+          setFlight({
+            x: to.left + to.width / 2 - (from.left + from.width / 2),
+            y: to.top + to.height / 2 - (from.top + from.height / 2),
+            scale: to.width / from.width,
+          });
+        }
+        setPhase('fly');
+      }, STAR_MS);
+    } else if (phase === 'fly') {
+      id = window.setTimeout(() => {
+        setShown((s) => s + 1);
+        setFlight(null);
+        setPhase('cards');
+      }, FLY_MS);
     } else if (shown < (endsAt[teamPos] ?? order.length)) {
-      id = window.setTimeout(() => setShown((s) => s + 1), step);
+      id = window.setTimeout(() => {
+        if (starIndexes.has(shown)) setPhase('star');
+        else setShown((s) => s + 1);
+      }, step);
     } else if (teamPos < teamSeq.length - 1) {
       // Time completo: pausa curta e vem o pacote do próximo.
       id = window.setTimeout(() => {
@@ -124,19 +215,29 @@ export function PackReveal({ result, onDone }: Props) {
     shown,
     teamPos,
     endsAt,
-    teamSeq.length,
-    order.length,
+    teamSeq,
+    order,
+    starIndexes,
     step,
     finish,
   ]);
 
   const packTeam = teamSeq[teamPos] ?? 0;
+  const onPack = phase === 'pack' || phase === 'tear';
+  const starSlot =
+    phase === 'star' || phase === 'fly' ? order[shown] : undefined;
+  const star = starSlot && result.teams[starSlot.team]?.players[starSlot.slot];
+
+  const teamDone = (pos: number) => shown >= (endsAt[pos] ?? Infinity);
+  const mouthUp = !onPack && !teamDone(teamPos);
 
   // Tela baixa: garante que o time que está recebendo cartas está à vista.
-  const teamRefs = useRef<(HTMLDivElement | null)[]>([]);
   useEffect(() => {
     if (phase !== 'cards') return;
-    teamRefs.current[packTeam]?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    teamRefs.current[packTeam]?.scrollIntoView({
+      block: 'nearest',
+      behavior: 'smooth',
+    });
   }, [phase, packTeam, shown]);
 
   return (
@@ -152,7 +253,7 @@ export function PackReveal({ result, onDone }: Props) {
       {/* z-10: o topo do pacote voa por aqui no rasgo; "Pular" fica por cima. */}
       <div className="relative z-10 mx-auto flex w-full max-w-md items-center justify-between gap-3 px-4 pb-2 pt-[max(1.25rem,env(safe-area-inset-top))]">
         <p className="font-display text-xl uppercase leading-none tracking-tight text-ink">
-          {phase === 'cards'
+          {!onPack
             ? 'Os times'
             : teamSeq.length > 1
               ? `Pacotinho ${teamPos + 1} de ${teamSeq.length}`
@@ -170,15 +271,16 @@ export function PackReveal({ result, onDone }: Props) {
       {/* O quadro existe desde o começo (invisível) pra as imagens das cartas
           já irem carregando enquanto o pacote está na tela. */}
       <div
-        aria-hidden={phase !== 'cards'}
+        aria-hidden={onPack}
         className={cn(
           'mx-auto w-full max-w-md flex-1 space-y-3 overflow-y-auto px-4 pb-6 pt-2 transition-opacity duration-300',
-          phase === 'cards' ? 'opacity-100' : 'opacity-0',
+          onPack ? 'opacity-0' : 'opacity-100',
         )}
       >
         {result.teams.map((team, t) => {
           const club = clubs[t]!;
           const color = clubColor(club.name);
+          const complete = teamDone(teamSeq.indexOf(t));
           return (
             <div
               key={t}
@@ -186,10 +288,19 @@ export function PackReveal({ result, onDone }: Props) {
                 teamRefs.current[t] = el;
               }}
               className={cn(
-                'rounded-2xl border bg-paper-soft p-2.5',
+                'relative rounded-2xl border bg-paper-soft p-2.5',
                 color.border,
               )}
             >
+              {complete && (
+                <span
+                  aria-hidden
+                  className={cn(
+                    'pack-team-glow pointer-events-none absolute inset-0 rounded-2xl',
+                    color.text,
+                  )}
+                />
+              )}
               <p className="mb-2 flex items-center gap-2 px-1">
                 <span
                   className={cn(
@@ -207,19 +318,30 @@ export function PackReveal({ result, onDone }: Props) {
                 }}
               >
                 {team.players.map((player, slot) => {
-                  const revealed =
-                    (revealIndex.get(`${t}:${slot}`) ?? Infinity) < shown;
+                  const index = revealIndex.get(`${t}:${slot}`) ?? Infinity;
+                  const revealed = index < shown;
                   return (
                     <div
                       key={player.id}
                       className="flex min-w-0 flex-col gap-1"
                     >
-                      <div className="relative aspect-847/1184 rounded-[8%] border border-dashed border-line">
+                      <div
+                        ref={(el) => {
+                          if (el) slotRefs.current.set(`${t}:${slot}`, el);
+                        }}
+                        className="relative aspect-847/1184 rounded-[8%] border border-dashed border-line"
+                      >
                         <div
                           className={cn(
                             'absolute inset-0',
-                            revealed ? 'pack-card-drop' : 'opacity-0',
+                            // O destaque chega voando, já virado: sem queda.
+                            !revealed
+                              ? 'opacity-0'
+                              : starIndexes.has(index)
+                                ? 'pack-card-landed'
+                                : 'pack-card-drop',
                           )}
+                          style={flightVars(origins[`${t}:${slot}`])}
                         >
                           <div className="pack-card">
                             <div className="pack-card__face [&>article]:w-full">
@@ -250,7 +372,78 @@ export function PackReveal({ result, onDone }: Props) {
         })}
       </div>
 
-      {phase !== 'cards' && (
+      {/* Fica montado desde o começo: a medida da boca precisa existir no
+          rasgo. Abaixo das cartas (z-3) pra elas saírem por cima. */}
+      <div
+        aria-hidden
+        className={cn(
+          'pointer-events-none absolute bottom-0 left-1/2 z-2 aspect-659/1095 h-[min(30dvh,16rem)] -translate-x-1/2 transition-transform duration-300 ease-out',
+          mouthUp ? 'translate-y-[45%]' : 'translate-y-full',
+        )}
+      >
+        {/* eslint-disable-next-line @next/next/no-img-element -- export estático, sem otimizador */}
+        <img
+          src="/figurinhas/pacote-aberto-corpo.webp"
+          alt=""
+          className="size-full"
+        />
+      </div>
+      {/* A boca, já na posição final: o pacote pode ainda estar subindo na
+          hora de medir. 40% da altura do pacote acima do pé da tela. */}
+      <span
+        ref={mouthRef}
+        aria-hidden
+        className="absolute bottom-[calc(min(30dvh,16rem)*0.4)] left-1/2"
+      />
+
+      {star && (
+        <div className="pointer-events-none absolute inset-0 z-5 grid place-items-center">
+          <div
+            className={cn(
+              'pack-star-backdrop absolute inset-0 bg-ink/60 transition-opacity duration-300',
+              phase === 'fly' && 'opacity-0',
+            )}
+          />
+          <div className="relative flex flex-col items-center gap-3">
+            <div
+              ref={starRef}
+              className="pack-star relative aspect-847/1184 w-[min(72vw,18rem,42dvh)]"
+              style={{
+                transition: `transform ${FLY_MS}ms cubic-bezier(0.5, 0, 0.2, 1)`,
+                transform: flight
+                  ? `translate(${flight.x}px, ${flight.y}px) scale(${flight.scale})`
+                  : undefined,
+              }}
+            >
+              <div className="pack-card">
+                <div className="pack-card__face [&>article]:w-full">
+                  <PlayerCard player={star} />
+                </div>
+                <div
+                  aria-hidden
+                  className="pack-card__face pack-card__back [&>article]:w-full"
+                >
+                  <PlayerCard player={star} side="back" />
+                </div>
+              </div>
+            </div>
+            <p
+              className={cn(
+                'text-center font-display text-2xl uppercase leading-tight tracking-tight text-paper transition-opacity duration-200',
+                phase === 'fly' && 'opacity-0',
+              )}
+            >
+              {/* O nome só entra depois do giro, pra não entregar a carta. */}
+              <span className="pack-star-name block">{star.name}</span>
+              <span className="block text-sm text-paper/80">
+                fecha o {clubs[packTeam]?.name}
+              </span>
+            </p>
+          </div>
+        </div>
+      )}
+
+      {onPack && (
         <div
           className={cn(
             'absolute inset-0 top-16 grid place-items-center px-6 pb-10',

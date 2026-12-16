@@ -26,7 +26,7 @@ Camadas, sem vazamento entre elas:
 2. **`src/lib/roster.ts`** — o elenco. Lista **estática**, editada à mão no código. Não vem de storage, não é editável pelo app. É a fonte única de verdade dos jogadores; cada um pode ter `photo` e `stats` (atributos) opcionais.
 3. **`src/lib/cards.ts`** — as cartas dos jogadores. Não há lista de cartas: cada jogador do `roster.ts` tem a sua, derivada dele. `statsOf()` pega os atributos declarados ou os deriva do `skill`; `ratingOf()`/`overallOf()` tiram a média dos seis atributos (mexer num stat move o overall); `tierOf()` dá a moldura. Régua: bronze inferior ≤ 68, bronze superior ≤ 75, prata inferior ≤ 79, prata superior ≤ 81, ouro inferior ≤ 85, ouro superior acima. As notícias de `/noticias` são uma lista estática em `lib/news.ts`, escrita à mão, com uma capa cada (`public/capas/`); a página tomou o lugar do Álbum a pedido do dono.
 4. **`src/lib/parseList.ts`** — casa a lista de confirmados colada do WhatsApp contra o elenco. Função pura, sem storage e sem React: devolve reconhecidos, ambíguos e não identificados, e quem decide o que fazer é a UI (`components/sorteio/PasteList.tsx`).
-5. **`src/lib/reveal.ts`** — `revealOrder(result)`: ordem de revelação do pacotinho, pura e seedada por `result.seed` (não segue skill).
+5. **`src/lib/reveal.ts`** — `revealOrder(result)`: ordem de revelação do pacotinho, pura e seedada por `result.seed`. Não segue skill, mas cada time fecha com o seu maior overall (a pedido do dono).
 6. **`src/lib/storage.ts`** — único lugar que toca storage do navegador. Hoje só `sessionStorage`, para dados transitórios: o resultado de `/sorteio` até `/resultado`, a seleção em andamento (com as regras; sobrevive a reload, morre ao fechar o app) e a marca de "revelação já vista" por seed. **Nada do usuário é persistido além da sessão.**
 7. **`src/app/` + `src/components/`** — UI. Não implementa regra de negócio; só chama `lib`.
 
@@ -88,7 +88,7 @@ saíram.
 - **Regras ficam recolhidas** atrás de um botão até serem pedidas, pra o painel não
   empurrar a lista no meio da marcação. O motivo do bloqueio aparece no rodapé.
 - **Pacotinho.** `PackReveal` mostra as cartas caindo nos times; só apresentação. A
-  ordem sai de `revealOrder` (seedada por `result.seed`). Re-sortear revela de novo;
+  ordem sai de `revealOrder` (seedada por `result.seed`). A última carta de cada time (a de maior overall) aparece grande no centro antes de voar pro lugar. Re-sortear revela de novo;
   recarregar ou re-sortear só os starters não. Respeita "reduzir movimento"; "Pular"
   sempre visível. CSS, sem lib de animação.
 

@@ -10,6 +10,7 @@
  */
 import type { DrawResult } from '@/types';
 import { mulberry32, shuffle } from './balance';
+import { overallOf } from './cards';
 
 export interface RevealSlot {
   /** Índice do time em `result.teams`. */
@@ -20,9 +21,10 @@ export interface RevealSlot {
 
 /**
  * Ordem de revelação: um time por vez (cada time tem o seu pacotinho), e dentro
- * do time os jogadores em ordem embaralhada. A ordem dos times também é sorteada
- * (não segue o índice do resultado). Cobre todas as posições `(team, slot)`.
- * O XOR desacopla esta sequência das outras que usam a mesma seed (o próprio
+ * do time os jogadores em ordem embaralhada, menos o de maior overall, que fica
+ * por último (empate: o último deles no embaralhamento). A ordem dos times também
+ * é sorteada (não segue o índice do resultado). Cobre todas as posições
+ * `(team, slot)`. O XOR desacopla esta sequência das outras que usam a mesma seed (o próprio
  * sorteio, os clubes), pra ordem de revelação não ecoar a ordem do sorteio.
  */
 export function revealOrder(result: DrawResult): RevealSlot[] {
@@ -31,10 +33,18 @@ export function revealOrder(result: DrawResult): RevealSlot[] {
     result.teams.map((_, team) => team),
     rng,
   );
-  return teamOrder.flatMap((team) =>
-    shuffle(
-      (result.teams[team]?.players ?? []).map((_, slot) => ({ team, slot })),
+  return teamOrder.flatMap((team) => {
+    const players = result.teams[team]?.players ?? [];
+    const slots = shuffle(
+      players.map((_, slot) => slot),
       rng,
-    ),
-  );
+    );
+    const overall = (slot: number) => overallOf(players[slot]!);
+    let best = 0;
+    slots.forEach((slot, i) => {
+      if (overall(slot) >= overall(slots[best]!)) best = i;
+    });
+    slots.push(...slots.splice(best, 1));
+    return slots.map((slot) => ({ team, slot }));
+  });
 }
