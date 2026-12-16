@@ -14,6 +14,7 @@ import { LevelGroupHeader } from '@/components/ui/LevelGroupHeader';
 import { SearchField } from '@/components/ui/SearchField';
 import { SorteioTools } from '@/components/sorteio/SorteioTools';
 import { GuestCard } from '@/components/sorteio/GuestCard';
+import { flatStats, skillForOverall, START_OVERALL } from '@/lib/skillSlider';
 import { SortearFooter } from '@/components/sorteio/SortearFooter';
 
 const NO_RULES: DrawRules = { together: [], apart: [] };
@@ -133,20 +134,29 @@ export default function SorteioPage() {
     });
   }
 
-  function addGuest(name: string, skill: Skill = 2.5) {
+  function addGuest(
+    name: string,
+    skill: Skill = skillForOverall(START_OVERALL),
+    overall: number = START_OVERALL,
+  ) {
     const guest: Player = {
       id: uid(),
       name,
       skill,
+      stats: flatStats(overall),
       active: true,
       guest: true,
     };
     setGuests((prev) => [...prev, guest]);
   }
 
-  function setGuestSkill(id: string, skill: Skill) {
+  function setGuestOverall(id: string, overall: number) {
+    const patch = {
+      skill: skillForOverall(overall),
+      stats: flatStats(overall),
+    };
     setGuests((prev) =>
-      prev.map((g) => (g.id === id ? { ...g, skill } : g)),
+      prev.map((g) => (g.id === id ? { ...g, ...patch } : g)),
     );
   }
 
@@ -191,7 +201,7 @@ export default function SorteioPage() {
               <li key={g.id}>
                 <GuestCard
                   guest={g}
-                  onSkill={(skill) => setGuestSkill(g.id, skill)}
+                  onOverall={(overall) => setGuestOverall(g.id, overall)}
                   onRemove={() => removeGuest(g.id)}
                 />
               </li>

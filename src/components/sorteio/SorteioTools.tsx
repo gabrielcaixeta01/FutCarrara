@@ -18,7 +18,7 @@ interface Props {
   rules: DrawRules;
   onRules: (rules: DrawRules) => void;
   onApplyList: (ids: string[]) => void;
-  onAddGuest: (name: string, skill?: Skill) => void;
+  onAddGuest: (name: string, skill?: Skill, overall?: number) => void;
 }
 
 const TOOLS: { id: Tool; label: string; Icon: LucideIcon }[] = [

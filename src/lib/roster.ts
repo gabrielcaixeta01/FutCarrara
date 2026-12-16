@@ -708,6 +708,32 @@ const PLAYERS: Array<{
     },
   },
   {
+    name: 'Ximenes',
+    skill: 3,
+    photo: '/players/ximenes.webp',
+    stats: {
+      pace: 77,
+      shot: 79,
+      pass: 81,
+      dribble: 76,
+      defense: 79,
+      physical: 82,
+    },
+  },
+  {
+    name: 'GM (Goiás)',
+    skill: 2.5,
+    photo: '/players/gmgoias.webp',
+    stats: {
+      pace: 78,
+      shot: 75,
+      pass: 78,
+      dribble: 77,
+      defense: 76,
+      physical: 78,
+    },
+  },
+  {
     name: 'Father Carrara',
     active: false,
     skill: 0.5,

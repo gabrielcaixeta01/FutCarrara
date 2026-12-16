@@ -98,9 +98,10 @@ Decisões que continuam valendo:
   (um teste acusa incoerência grossa, ex.: skill 5 com carta bronze). Derivar o
   skill do rating foi descartado: viraria sorteio contínuo.
 - Estrelas de nível saíram; o overall da carta as substitui no elenco e no resultado.
-- Visitante é definido por `OverallSlider` (11 posições = os 11 skills, overall 50 a
-  90 via `defaultOverall`), aceita meio ponto. "Copiar de um jogador" copia o
-  `skill`, não o overall da carta.
+- Visitante é definido por `OverallSlider` (overall 66 a 91, de 1 em 1). Cada overall
+  vira o skill que o elenco usa naquela faixa (`lib/skillSlider.ts`), e o número
+  escolhido aparece na carta. "Copiar de um jogador" leva o overall da carta e o
+  `skill` real dele.
 - Aposentado (`active: false`) tem carta no Álbum (esmaecida, no fim) e aparece
   no fim da lista do `/elenco` (sem aba nem filtro próprio), mas nunca entra no
   sorteio nem no pacotinho.
@@ -142,7 +143,7 @@ uma boa ideia, elas já foram consideradas — pergunte antes de trazer de volta
 | **Skill** | Nível do jogador, 0–5 em passos de 0.5. Definido pelo dono, no código. |
 | **Nível (Level)** | Nível base: `Math.floor(skill)`, 0–5 inteiro. É o que tem nome ("Craque") e agrupa a UI. |
 | **Confirmados** | Subconjunto do elenco selecionado para o sorteio de hoje. |
-| **Visitante** | Jogador avulso, só do sorteio de hoje. Definido por seletor de overall (aceita meio ponto); não entra no elenco. |
+| **Visitante** | Jogador avulso, só do sorteio de hoje. Definido por seletor de overall (66–91); não entra no elenco. |
 | **Formato** | Um tamanho por time (`sizes`). Ex.: `[5,5,5,5]` (4×5), `[6,6,5]`. Cada time entre 5 e 7; diferença máxima entre times: 1 jogador. |
 | **Sobras** | Não existem. Quando N não dá pra dividir na régua (5–7 por time), nenhum arranjo aparece e a UI diz quantos tirar ou chamar. |
 | **Spread** | `max(soma de skill) - min(soma de skill)` entre times — só compara direito times do mesmo tamanho. O **`avgSpread`** (mesma conta com médias) é o número honesto e é o que o custo do sorteio usa. |

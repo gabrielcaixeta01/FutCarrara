@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Copy, Plus, X } from 'lucide-react';
 import type { Player, Skill } from '@/types';
 import { ROSTER } from '@/lib/roster';
+import { overallOf } from '@/lib/cards';
+import { flatStats, skillForOverall, START_OVERALL } from '@/lib/skillSlider';
 import { normalizeText } from '@/lib/utils';
 import { PlayerCard } from '@/components/cards/PlayerCard';
 import { OverallSlider } from '@/components/ui/OverallSlider';
@@ -13,15 +15,17 @@ interface Props {
   /** Aberto pela barra de ferramentas (`SorteioTools`). */
   open: boolean;
   onClose: () => void;
-  onAdd: (name: string, skill: Skill) => void;
+  onAdd: (name: string, skill: Skill, overall: number) => void;
 }
-
-const START_SKILL: Skill = 2.5;
 
 /** Botão "+ Visitante" que abre um input pra cadastrar visitantes em série. */
 export function GuestAdder({ open, onClose, onAdd }: Props) {
   const [name, setName] = useState('');
-  const [skill, setSkill] = useState<Skill>(START_SKILL);
+  /** O overall é o que se vê; o skill é o que o sorteio usa. */
+  const [level, setLevel] = useState(() => ({
+    overall: START_OVERALL,
+    skill: skillForOverall(START_OVERALL),
+  }));
   const [copying, setCopying] = useState(false);
   const [query, setQuery] = useState('');
   const inputRef = useRef<HTMLInputElement>(null);
@@ -34,9 +38,12 @@ export function GuestAdder({ open, onClose, onAdd }: Props) {
     e.preventDefault();
     const trimmed = name.trim();
     if (!trimmed) return;
-    onAdd(trimmed, skill);
+    onAdd(trimmed, level.skill, level.overall);
     setName('');
-    setSkill(START_SKILL);
+    setLevel({
+      overall: START_OVERALL,
+      skill: skillForOverall(START_OVERALL),
+    });
     inputRef.current?.focus();
   }
 
@@ -51,7 +58,8 @@ export function GuestAdder({ open, onClose, onAdd }: Props) {
   const preview: Player = {
     id: 'preview',
     name: name.trim() || 'Visitante',
-    skill,
+    skill: level.skill,
+    stats: flatStats(level.overall),
     active: true,
     guest: true,
   };
@@ -83,7 +91,10 @@ export function GuestAdder({ open, onClose, onAdd }: Props) {
           onClick={() => {
             onClose();
             setName('');
-            setSkill(START_SKILL);
+            setLevel({
+              overall: START_OVERALL,
+              skill: skillForOverall(START_OVERALL),
+            });
             setCopying(false);
             setQuery('');
           }}
@@ -99,8 +110,10 @@ export function GuestAdder({ open, onClose, onAdd }: Props) {
         </div>
         <div className="min-w-0 flex-1 space-y-2">
           <OverallSlider
-            value={skill}
-            onChange={setSkill}
+            value={level.overall}
+            onChange={(overall) =>
+              setLevel({ overall, skill: skillForOverall(overall) })
+            }
             ariaLabel="Overall do visitante"
           />
           <button
@@ -127,7 +140,8 @@ export function GuestAdder({ open, onClose, onAdd }: Props) {
                 <button
                   type="button"
                   onClick={() => {
-                    setSkill(p.skill);
+                    // O skill vem do jogador, não do número da carta.
+                    setLevel({ overall: overallOf(p), skill: p.skill });
                     setCopying(false);
                     setQuery('');
                   }}

@@ -1,18 +1,19 @@
 'use client';
 
 import { X } from 'lucide-react';
-import type { Player, Skill } from '@/types';
+import type { Player } from '@/types';
+import { overallOf } from '@/lib/cards';
 import { OverallSlider } from '@/components/ui/OverallSlider';
 import { PlayerPhoto } from '@/components/ui/PlayerPhoto';
 
 interface Props {
   guest: Player;
-  onSkill: (skill: Skill) => void;
+  onOverall: (overall: number) => void;
   onRemove: () => void;
 }
 
 /** Card de visitante: silhueta, overall e slider pra reajustar (aceita meio ponto). */
-export function GuestCard({ guest, onSkill, onRemove }: Props) {
+export function GuestCard({ guest, onOverall, onRemove }: Props) {
   return (
     <div className="flex items-center gap-3 rounded-xl border border-field bg-field/10 px-3 py-2.5">
       <PlayerPhoto
@@ -29,8 +30,8 @@ export function GuestCard({ guest, onSkill, onRemove }: Props) {
           </span>
         </div>
         <OverallSlider
-          value={guest.skill}
-          onChange={onSkill}
+          value={overallOf(guest)}
+          onChange={onOverall}
           ariaLabel={`Overall de ${guest.name}`}
         />
       </div>
