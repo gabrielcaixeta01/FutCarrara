@@ -75,14 +75,14 @@ saíram.
 - **Regras do sorteio.** `DrawRules` (juntos/separados, pares de ids) entra em
   `drawTeams` por parâmetro; `validateRules` lança erro em regra impossível e a UI
   (`RulesEditor`) avisa antes. Sem regras, mesma seed dá o mesmo resultado de antes.
-  As regras vivem na seleção em andamento (`storage.ts`, só sessão). Não há troca
-  manual de jogadores no resultado.
+  As regras vivem na seleção em andamento (`storage.ts`, só sessão). O resultado tem
+  troca manual de dois jogadores (`lib/swap.ts`), mantida pelo dono.
 - **Carta grande.** `CardViewer` (dialog modal) abre com um toque no Elenco
   e no resultado, este só com "ver overall" ligado (senão a carta entregaria o
   número escondido). Setas, teclado e arrasto andam pela lista na ordem da tela.
 - **Lesionado.** `injured: true` no `roster.ts` mostra uma cruz vermelha (`InjuryMark`) só
   no elenco e nos times do resultado, nunca nas cartas nem no sorteio. É só aviso: não muda
-  sorteio, overall nem WhatsApp.
+  sorteio nem overall.
 - **Resultado com overall** mostra a média de overall do time (`teamOverall`), na
   mesma escala dos jogadores; é só exibição.
 - **Regras ficam recolhidas** atrás de um botão até serem pedidas, pra o painel não
@@ -108,8 +108,8 @@ Decisões que continuam valendo:
 
 ## Estado de desenvolvimento
 
-**MVP pronto e no ar (Vercel).** Elenco, sorteio, resultado com WhatsApp e PWA
-instalável estão completos. A edição 2027 (seção acima) está entregue; o que resta
+**MVP pronto e no ar (Vercel).** Elenco, sorteio, resultado e PWA
+instalável estão completos. O botão de mandar pro grupo foi removido (não era usado). A edição 2027 (seção acima) está entregue; o que resta
 é manutenção, ajuste fino e a chegada das fotos reais.
 
 Antes de commitar: `npm run typecheck`, `npm run lint` e `npm run test:run`.

@@ -11,9 +11,6 @@
 import type { CardStats, Player, Skill } from '@/types';
 import { normalizeText } from '@/lib/utils';
 
-/** Nome do grupo. Vai no cabeçalho do texto do WhatsApp. */
-export const GROUP_NAME = 'Futebol Carrara';
-
 /**
  * id estável derivado do nome: "Carrara Irmão" → "carrara-irmao".
  * Estável importa: é a key do React e o id que o sorteio carrega. Nome novo =

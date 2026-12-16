@@ -2,15 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { ArrowLeftRight, Check, Copy, Eye, EyeOff, RefreshCw, Share2 } from 'lucide-react';
+import { ArrowLeftRight, Eye, EyeOff, RefreshCw } from 'lucide-react';
 import type { DrawResult } from '@/types';
 import { drawTeams } from '@/lib/balance';
 import { swapPlayers } from '@/lib/swap';
 import { hasSeenReveal, loadLastResult, saveLastResult } from '@/lib/storage';
-import { GROUP_NAME } from '@/lib/roster';
 import { teamClubs } from '@/lib/teams';
 import { cn } from '@/lib/utils';
-import { formatForWhatsApp } from '@/lib/whatsapp';
 import { CardViewer } from '@/components/cards/CardViewer';
 import { TeamCard } from '@/components/resultado/TeamCard';
 import { PackReveal } from '@/components/resultado/PackReveal';
@@ -28,15 +26,12 @@ export default function ResultadoPage() {
   // foi vista nesta sessão, e nunca com "reduzir movimento".
   const [revealing, setRevealing] = useState(false);
   const [showLevels, setShowLevels] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [confirmReshuffle, setConfirmReshuffle] = useState(false);
-  const [canShare, setCanShare] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [swapMode, setSwapMode] = useState(false);
   const [pickedId, setPickedId] = useState<string | null>(null);
 
   // sessionStorage só existe no client: por isso o resultado entra num effect.
-  // navigator idem — e decidir o rótulo do botão no render quebraria a hidratação.
   // A decisão do pacotinho sai no mesmo effect, junto com o resultado: nada de
   // um frame com os times antes do pacote (nem do pacote antes de saber).
   useEffect(() => {
@@ -46,32 +41,7 @@ export default function ResultadoPage() {
       loaded !== null && !hasSeenReveal(loaded.seed) && !prefersReducedMotion(),
     );
     setLoading(false);
-    setCanShare(typeof navigator !== 'undefined' && !!navigator.share);
   }, []);
-
-  async function sendToWhatsApp() {
-    if (!result) return;
-    const text = formatForWhatsApp(result, GROUP_NAME);
-
-    // Folha de compartilhamento nativa (celular): um toque até o WhatsApp.
-    if (canShare) {
-      try {
-        await navigator.share({ text });
-        return;
-      } catch (err) {
-        // Fechar a folha sem escolher app não é erro — e não merece fallback.
-        if (err instanceof DOMException && err.name === 'AbortError') return;
-      }
-    }
-
-    try {
-      await navigator.clipboard.writeText(text);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      // Sem share nem clipboard: não trava o app.
-    }
-  }
 
   // Troca manual: o primeiro toque seleciona, o segundo (em outro time) troca.
   // Tocar no mesmo jogador desmarca; tocar em alguém do mesmo time muda a seleção.
@@ -198,24 +168,6 @@ export default function ResultadoPage() {
           </div>
 
           <div className="space-y-3 pt-2">
-            <button
-              type="button"
-              onClick={sendToWhatsApp}
-              className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-field font-semibold text-paper transition-colors hover:bg-field-soft focus:outline-none focus-visible:ring-2 focus-visible:ring-field-soft"
-            >
-              {copied ? (
-                <Check className="size-5" />
-              ) : canShare ? (
-                <Share2 className="size-5" />
-              ) : (
-                <Copy className="size-5" />
-              )}
-              {copied
-                ? 'Copiado!'
-                : canShare
-                  ? 'Mandar pro grupo'
-                  : 'Copiar pra WhatsApp'}
-            </button>
             <button
               type="button"
               onClick={toggleSwapMode}

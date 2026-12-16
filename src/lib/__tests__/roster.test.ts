@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { ROSTER, GROUP_NAME } from '../roster';
+import { ROSTER } from '../roster';
 
 /**
  * O elenco é editado à mão no código. Estes testes são a rede de segurança
@@ -34,9 +34,5 @@ describe('ROSTER', () => {
 
   it('tem alguém ativo pra sortear', () => {
     expect(ROSTER.some((p) => p.active)).toBe(true);
-  });
-
-  it('tem nome de grupo', () => {
-    expect(GROUP_NAME.trim()).not.toBe('');
   });
 });

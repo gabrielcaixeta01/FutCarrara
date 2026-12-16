@@ -178,8 +178,8 @@ try {
     '10 jogadores nos times',
   );
   check(
-    (await page.locator('button', { hasText: /Mandar pro grupo|Copiar pra WhatsApp/ }).count()) === 1,
-    'botão de compartilhar presente',
+    (await page.locator('button', { hasText: /Mandar pro grupo|Copiar pra WhatsApp/ }).count()) === 0,
+    'sem botão de mandar pro grupo',
   );
 
   const teamOf = async (name) => {

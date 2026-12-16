@@ -17,7 +17,7 @@ Este app resolve **só o sorteio inicial**. O que acontece depois (quem entra, q
 4. Sorteia os times o mais equilibrados possível, respeitando as regras opcionais de "juntos" e "separados".
 5. Revela o resultado num "pacotinho" de cartas (só apresentação; dá pra pular).
 6. Se forem 3+ times, sorteia também quais dois começam e quem entra depois.
-7. Botão pra copiar o resultado formatado e colar no grupo do WhatsApp.
+7. Permite trocar dois jogadores de time na tela do resultado.
 
 ## O que o app NÃO faz
 
@@ -93,7 +93,6 @@ src/
 │   ├── reveal.ts             # ordem de revelação do pacotinho (seedada)
 │   ├── levels.ts             # nome dos níveis, meio ponto
 │   ├── storage.ts            # sessionStorage do resultado atual (só isso)
-│   ├── whatsapp.ts           # formata o resultado como texto
 │   ├── utils.ts              # cn(), uid()
 │   └── __tests__/            # balance, roster, cards, reveal, ...
 └── types/
@@ -118,7 +117,7 @@ npm run build      # gera ./out (static)
 - [x] Elenco estático no código
 - [x] Tela de elenco (leitura, busca, filtros)
 - [x] Tela de sorteio (grid + formatos + visitantes)
-- [x] Tela de resultado + copiar pro WhatsApp
+- [x] Tela de resultado
 - [x] PWA (instalável no celular)
 - [x] Deploy na Vercel
 - [x] Edição 2027: tema álbum, cartas por jogador, regras, pacotinho
